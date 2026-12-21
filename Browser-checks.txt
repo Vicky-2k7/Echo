@@ -1,20 +1,31 @@
 PASS launch
 PASS cinematic intro
 PASS arrival
+PASS arrival goal
+PASS mission context
+PASS latch before diary
+PASS door before diary
 PASS map
 PASS two pointers
 PASS release
 PASS walk to water
 PASS water consumed
 PASS read diary
+PASS diary leads to latch
 PASS east study
 PASS cellar
 PASS return upstairs
 PASS reload prevents duplicate items
+PASS resumed objective
 PASS unlocked door
+PASS latch installed
+PASS old save clears installed latch
 PASS attic
 PASS wrong puzzle safe
 PASS cabinet solved
+PASS escape goal
+PASS key explanation
+PASS boat unlocked
 PASS optional survivor skipped
 PASS sailing
 PASS revisit

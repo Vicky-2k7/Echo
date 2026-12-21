@@ -1,5 +1,5 @@
 const islands=[
- ['Forgotten Island','The bell keeper','Iri drew three things before she vanished. A sun over the water, a gull, then a moon. Her bells are in the west bedroom.','The first keeper, Mara Venn, hid a brass key in the wall of her house. The bell still answers her.','☀◆☾','#62794d'],
+ ['Forgotten Island','The bell keeper','“I put the skiff key back behind Mara’s bells in the west bedroom. Ring them as the day passes.” Below, Iri drew a sun, a gull and a moon.','The first keeper, Mara Venn, hid a brass key in the wall of her house. The bell still answers her.','☀◆☾','#62794d'],
  ['Whispering Forest','The silent grove','Follow the three calls from the oldest tree. Walk low under the listening branches.','Mara kept the names of those who crossed the strait. The trees learned to repeat them.','◆☾☀','#355e45'],
  ['Sunken Settlement','High water','The keeper hid the lens in the tide pool. Rest before you swim.','They flooded their own streets to drown a voice coming from the well. It kept singing.','☾☀◆','#477f87'],
  ['Cursed Village','The empty feast','Three hearths remember the dead. Light the cold ones before you ring.','The families fled in a single night. Their shadows stayed for supper.','◆☀☾◆','#916545'],

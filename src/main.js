@@ -34,7 +34,7 @@ function cinema(name){
  if(name=='intro'){sound(80,2,.22,145);sound(250,2,.09,48)}
 }
 paper.onclick=()=>{unlock();if(mode=='chart')backMap();else if(mode=='launch')home();else if(mode=='intro')arrive()}
-function arrive(){db.watched=true;save();huntIn=28;play();note('Dockside • Search the house. Tap Map to unfold your chart.',6)}
+function arrive(){db.watched=true;save();huntIn=28;play();note('Iri’s skiff is locked. Search her diary for a clue to the boat key.',6)}
 function sequenceFrame(){
  let t=elapsed,w=paper.width,h=paper.height,b=brush
  if(mode=='chart'){if(t<.6)drawMap(min(1,t*2.9));return}
@@ -48,7 +48,7 @@ function sequenceFrame(){
  if(t<3.8)drawMap(min(1,t*.86))
  else{rect(b,'rgba(3,16,28,'+min(.54,(t-3.8)*.16)+')',0,0,w,h);b.drawImage(sprites.boat,w*(.05+(t-3.8)*.082),h*.62,w*.31,h*.28)}
  if(t>7){render();rect(b,'rgba(2,13,19,'+max(0,8-t)+')',0,0,w,h)}
- label(b,t<3.8?'A map washed ashore inside a sealed bottle.':t<7?'Ten islands. One name scratched into the hull.':'Iri.',w/2,h*.96,18)
+ label(b,t<3.8?'Iri sent me her treasure map.':t<7?'Then she vanished. Only her skiff remains.':'Forgotten Island',w/2,h*.96,18)
  label(b,'Skip  ›',w*.94,32,18);if(t>8.2)arrive()
  }
 }

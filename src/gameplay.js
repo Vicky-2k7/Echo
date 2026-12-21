@@ -1,4 +1,4 @@
-const items={food:['Rations','Food · restores 43 hunger'],water:['Water','Drink · restores 48 hydration'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Latch','Key · fits the west bedroom'],key:['Brass key','Key · unlocks the next crossing']}
+const items={food:['Rations','Food · restores 43 hunger'],water:['Water','Drink · restores 48 hydration'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
 function give(n,k=1){P.bag[n]=(P.bag[n]||0)+k}
 function consume(n){
  if(!P.bag[n])return
@@ -23,11 +23,11 @@ function textPage(title,s){show('read',title,s,[['Return',play]])}
 function journal(title,body){if(!P.read.includes(title+' • '+body))P.read.push(title+' • '+body);save();textPage(title,body)}
 function ring(seq=''){
  const code=I[4]
- show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>Listen for the order in the keeper’s papers.<br>'+seq.padEnd(code.length,'·'),
+ show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?'Listen for the order in the keeper’s papers.':S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
  [...['☀','◆','☾'].map((s,j)=>[s,()=>{sound(330+j*110,.75,.14,320+j*110);let n=seq+s
  if(n.length<code.length)return ring(n)
  if(n!=code)return textPage('A hollow note','The brass pins fall back into place. The wall stays closed.')
- S.box=true;give('key');buildWorld();if(!P.i){grace=2.5;watcher.wake(true)}checkpoint();award('Bell keeper');journal(I[1],I[3]+' The brass key fits the boat lock.')}]),['Leave',play]])
+ S.box=true;give('key');buildWorld();if(!P.i){grace=2.5;watcher.wake(true)}checkpoint();award('Bell keeper');journal(I[1],P.i?I[3]+' The brass key fits the boat lock.':'Boat key recovered. '+islandLead()[1])}]),['Leave',play]])
 }
 function task(t){
  let ok=true,msg=''
@@ -61,7 +61,7 @@ function interact(){
  if(id=='camp'){P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);P.water=max(P.water,24);P.food=max(P.food,24);grace=14;panic=0;checkpoint();return note('Rested • checkpoint saved')}
  if(id=='door'){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
-  S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return
+  give('latch',-1);S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return note('West bedroom open. The bells guard the boat key.',5)
  }
  if(id=='box'){
   if(P.i&&!S.task)return note('The brass pins are stuck. Read the local log.')
@@ -86,12 +86,12 @@ function interact(){
  if(id=='fuse'){if(!P.bag.battery&&P.battery<20)return note('A cell is missing.');if(P.bag.battery)give('battery',-1);else P.battery-=20;collect(t);return note('The lights hum back to life.')}
  if(id=='cache'){give('kit');give('food');give('water');award('Salvager')}
  else give(({drawer:'latch',cell:'battery'})[id]||id)
- collect(t);note('Collected • '+t.label)
+ collect(t);if(id=='drawer')return note('Brass latch found. Fit it to the west bedroom door.',5);note('Collected • '+t.label)
 }
 function travel(){
  if(rescue)return
  if(S.box&&P.unlocked==P.i&&P.i<islands.length-1){P.unlocked++;give('key',-1);award('Open sea');save()}
- show('travel','The crossing',S.box?'Choose a charted shore.':'The next crossing requires a key. You can return to charted shores.',
+ show('travel','The crossing',P.i===0?islandLead()[1]:S.box?'Choose a charted shore.':'The next crossing requires a key. You can return to charted shores.',
  [...islands.slice(0,P.unlocked+1).map((i,n)=>[i[0],()=>{P.i=n;P.layer=0;pose(...start);buildWorld();grace=13;checkpoint();play();note(i[0])}]),['Back',play]])
 }
 function ending(){
