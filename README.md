@@ -1,10 +1,10 @@
-# Echo · Undertow 0.9 — The Drowned Chapel
+# Echo · Undertow 0.10 — The Drowned Street
 
-Start with the Field Guide. After opening the skiff choose a different shore, hold Ahead and steer around red markers. Slow between the two amber dock lights. II pauses the voyage. Progress saves at the departure shore and on landing. The dock offers only the next level and Escape. The key is used on landing.
+Start with the Field Guide. After opening the skiff choose the next level, hold Ahead and steer around red markers. Slow between the two amber dock lights. II pauses the voyage. Progress saves at the departure shore and on landing. The dock offers only the next level and Escape. The key is used on landing.
 
-On Whispering Forest read the log northwest of the dock. At the northeast glow use Low then Use. Play the bells north of the grove and take the gold key from the stand. The HUD bearing is a straight line, so go around walls.
+On Whispering Forest read the log northwest of the dock. At the white tree in the northeast tap Low, Use, then Take. The key appears at the roots. The HUD bearing is a straight line, so go around walls.
 
-On Sunken Settlement dive in the east channel. Swim around the beam, take the lens, then return to the blue light. The west air pocket refills your lungs. Use the bells in the middle house and collect the released key. The Warden’s rasp is muted in Mild.
+On Sunken Settlement dive in the east channel. Swim around the beam, take the lens, then return to the blue light. The west air pocket refills your lungs. Use the projector on the street north of the dock. Turn right to east and focus. Follow the gold trail and take the key. Pulse stuns patrolling zombies. The Warden cries out on sight. Mild mode substitutes a soft tone.
 
 The Forgotten Island now includes a furnished entry gallery, reading desk, west bell cabinet, beds and curtains, a stocked attic and a piped cellar. Restore power at the far end of the gallery. Read Iri’s diary from the front of the desk. Move close to the study drawer for the bedroom latch. Open the west door and listen for the hinges. The cellar and attic remain separate explorable areas.
 

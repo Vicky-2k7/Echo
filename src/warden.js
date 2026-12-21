@@ -67,6 +67,7 @@ const watcher=(()=>{
  function tick(dt){
   watchClock+=dt
   if(P.i)return
+  if(panic<=0||grace>0||stun>0)detection(false)
   if(panic<=0){if(mode!=='quiet'){if(mode==='search'||mode==='decoy')award('Silent passage');reset()}return}
   if(lure){lure.time-=dt;if(lure.time<=0)lure=null}
   if(grace>0||stun>0)return
@@ -81,6 +82,7 @@ const watcher=(()=>{
    mode='listen';aim=[x,y];remember=2.4
   }else if(remember>0){remember-=dt;mode='search'}
   else {mode='search';aim=null;panic=min(panic,2.4)}
+  detection(mode==="pursue")
   if(aim)navigate(...aim,dt,(mode==='pursue'?2.35:mode==='decoy'?2.5:1.38)*(.86+.14*pref.horror))
   breath-=dt
   if(breath<=0){spatial(mode==='pursue'?155:96,.42,.28,...g);spatial(605,.58,.2,...g,true);breath=mode==='pursue'?.48:1.17}
@@ -88,7 +90,7 @@ const watcher=(()=>{
  function status(){
   if(stun>0)return 'STUNNED'
   if(grace>0)return 'WARD'
-  return ({pursue:'SEEN • RUN',listen:'HEARD',search:'SEARCHING',decoy:'DISTRACTED'})[mode]||'LISTEN'
+  return ({pursue:'⚠',listen:'HEARD',search:'SEARCHING',decoy:'DISTRACTED'})[mode]||'LISTEN'
  }
  return {clear,reset,scatter,tick,wake,status,get angle(){return angle},get lure(){return lure},get builds(){return builds}}
 })()

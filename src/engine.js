@@ -540,6 +540,19 @@ function props(){
  quad([u-.09,14.97,1.29],[u+.08,14.97,1.29],[u+.08+.06*sin(T+j),14.97,.54],[u-.09+.06*sin(T+j),14.97,.54],0x795641)}
  }
  for(let [u,v,t] of stains)ellipse(u,v,.012,.076*t,.046*t,0x771916)
+ if(flock>0&&!P.layer){
+  for(let j=0;j<10;j++){
+   let q=(2.25-flock)*.61-j*.049
+   if(q<0||q>1)continue
+   let u=14.5+.55*sin(j*24+q*5),v=9.8+5.3*q,z=1.16+.11*cos(j*13+q*8)
+   tube([u,v-.06,z],[u,v+.06,z],.026,.039,0x130e1b,5)
+   for(let k of [-1,1]){
+    let tip=[u+k*.19,v-.025,z+.123*sin(T*34+j)]
+    tri([u,v+.055,z],tip,[u+k*.08,v-.09,z-.03],0x1a1321)
+    tri([u,v+.055,z],[u+k*.08,v-.09,z-.03],[u,v-.065,z],0x251627)
+   }
+  }
+ }
  if(panic>0)keeper()
 }
 function keeper(){
@@ -561,7 +574,7 @@ function keeper(){
  // Carved shell mask with a forehead seam, two recessed sockets and luminous pupils.
  tube(pt(0,.195,.876),pt(0,.203,1.04),.048,.09,0xe5cda6,12)
  if(pref.horror){
-  let jaw=.894-.026*reach-.009*sin(time*4)
+  let jaw=.883-.049*reach-.013*sin(time*6)
   tube(pt(0,.264,jaw),pt(0,.274,.95),.022,.029,0x100d12,9)
   for(let j=-2;j<=2;j++)tube(pt(.009*j,.301,.946),pt(.009*j,.303,.937-.004*cos(j*2)),.004,.001,0xd6c7a4,4)
   for(let s of [-1,1]){

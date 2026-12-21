@@ -1,6 +1,6 @@
 function submerged(){return P.i===2&&P.layer===1}
 function dive(){
- if(P.stamina<32)return note('Rest here until stamina reaches 32.',4)
+ if(P.stamina<32)return note('Stay still for 3 seconds to catch your breath, then tap Use again.',4)
  show('dive','The drowned chapel','Swim north around the fallen beam for the gold lens. Return to the blue light in the south before your 45 seconds of air run out. The air pocket in the west refills your lungs.',[
  ['Dive',()=>{
   P.layer=1;P.oxygen=45;P.stamina-=22;pose(14.5,15.5);buildWorld()

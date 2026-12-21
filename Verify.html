@@ -75,7 +75,7 @@ function terrain(u,v){
 }
 function add(id,u,v,label,kind='loot',h=.64){if(!S[id])things.push({id,u:u+.5,v:v+.5,label,kind,h})}
 function buildWorld(){
- watcher.reset();if(P.stones===undefined)P.stones=3
+ resetHaunt();watcher.reset();if(P.stones===undefined)P.stones=3
  stains=[]
  I=islands[P.i];S=P.worlds[P.i]||(P.worlds[P.i]={});things=[];trees=[];pits=[]
  maze=Array.from({length:25},(_,v)=>Array.from({length:size},(_,u)=>u==0||v==0||v==24||u==28?9:0))
@@ -85,7 +85,7 @@ function buildWorld(){
   for(let j=1;j<24;j++)for(let i=1;i<28;i++)if(i<8||i>20||j<6||j>17)maze[j][i]=P.layer==1?1:2
   if(submerged()){
    line(11,11,7,1);line(12,7,1,2);line(16,7,1,2)
-   add('surface',14,16,'Surface at blue light','lamp',1.18)
+   add('surface',14,16,'Surface at blue light','diveLight',1.18)
    add('pocket',9,10,'Breathe in air pocket','bubbles',1.12)
    add('lens',14,7,'Take chapel lens','lens',.92)
    add('plaque',19,9,'Read the drowned register','book')
@@ -112,13 +112,13 @@ function buildWorld(){
   pits=[[11.5,11.5],[5.5,15.5]]
  }else{
   let layouts=[[],[[5,4,4,10],[12,8,3,10],[18,3,4,10]],[[4,4,6,7],[12,4,5,6],[20,6,5,8]],[[4,4,6,7],[11,7,7,7],[19,4,6,7]],[[6,4,2,14],[11,2,2,12],[16,7,2,13],[21,2,2,12]],[[5,5,7,6],[16,9,6,6]],[[3,8,8,4],[12,4,4,10],[18,12,7,5]],[[6,5,3,4],[12,10,5,5],[18,4,5,6]],[[6,4,4,7],[16,3,3,8],[20,15,4,5]],[[5,4,18,14],[9,7,10,7]]]
-  for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,P.i==3?2:1)}
+  for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,[2,3].includes(P.i)?2:1)}
   function clear(u,v){for(let r=0;r<25;r++)for(let k=-r;k<=r;k++)for(let j=-r;j<=r;j++)if(!wall(u+k,v+j)&&!things.some(o=>o.u==u+k+.5&&o.v==v+j+.5))return [u+k,v+j]}
   if(P.i===1){
    if(S.task)S.rang=true
    if(!S.box)add(S.rang?'looseKey':'task',17,5,S.rang?'Brass key · Tap Take':'White tree · Low then Use',S.rang?'brass':'root',S.rang?.94:2.5)
   }else if(P.i===2){
-   add('task',19,6,'Dive for lens','lamp',1.15)
+   add('task',19,6,'Dive for lens','diveLight',1.15)
    if(!S.box){
     if(S.rang)add('looseKey',21,17,'Brass key · Tap Take','brass',.94)
     else add('projector',14,17,'Harbour projector','projector',1.14)
@@ -140,7 +140,7 @@ function buildWorld(){
  if(S.chart||S.stranger)add('cache',3,3,'Open hidden cache','loot')
  for(let j=0;j<(P.i==1?220:78);j++){
  let u=1+((j*71+P.i*13)%263)/10,v=1+((j*43+j*j*3)%185)/10
- if(!(P.i===2&&v>16)&&!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
+ if(!(P.i===1&&u>15&&u<18.6&&v<15)&&!(P.i===2&&v>16)&&!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
  g=[3.5,7.5];if(wall(...g))g=[2.5,3.5];spawnFallen()
 }
 
@@ -343,6 +343,44 @@ function wardenBreath(dt,d){
  raspDelay=2.8-near*1.54+.21*sin(P.time)
 }
 
+// A nonverbal, double-pitched cry. Build the voiced source once, then pan each call.
+let cryBuffer,cryWait=0,spotted=false,cryCount=0
+function makeCry(){
+ const rate=24000,buf=audio.createBuffer(1,rate*1.6,rate),samples=buf.getChannelData(0)
+ let phase=0,sub=0,noise=0
+ for(let j=0;j<samples.length;j++){
+  let t=j/rate,open=min(1,t*4.6)*Math.exp(-max(0,t-.42)*2.6)
+  let pitch=108+open*280+sin(t*53)*12+sin(t*91)*4
+  phase+=2*pi*pitch/rate;sub+=2*pi*(pitch*.487+5*sin(t*11))/rate
+  let v=0
+  for(let h=1;h<=9;h++){
+   let hz=h*pitch
+   let vowel=.5/(1+((hz-555-open*265)/135)**2)+.32/(1+((hz-1380)/210)**2)+.18/(1+((hz-2600)/260)**2)
+   v+=vowel*sin(phase*h)
+  }
+  noise=.69*noise+.31*(Math.random()*2-1)
+  samples[j]=Math.tanh(1.65*v+.5*sin(sub)+.37*sin(sub*3)+noise*.54)*min(1,t*36)*(1-t/1.6)**1.5*(.83+.17*sin(t*117))
+ }
+ return buf
+}
+function detection(seen){
+ let rising=seen&&!spotted;spotted=seen
+ if(!rising||cryWait>0||!master||pref.volume<=0)return
+ cryWait=5;cryCount++
+ if(!pref.horror){spatial(126,.48,.16,...g);return}
+ if(!cryBuffer)cryBuffer=makeCry()
+ let pos=sin(Math.atan2(g[1]-y,g[0]-x)-a)
+ for(let echo of [false,true]){
+  let src=audio.createBufferSource(),amp=audio.createGain()
+  src.buffer=cryBuffer;src.playbackRate.value=echo?.68:.92+.12*Math.random()
+  amp.gain.value=(echo?.069:.26)*(pref.horror===2?1.18:1)
+  src.connect(amp)
+  if(audio.createStereoPanner){let pan=audio.createStereoPanner();pan.pan.value=pos*(echo?-.52:.82);amp.connect(pan);pan.connect(master)}else amp.connect(master)
+  src.start(audio.currentTime+(echo?.18:0))
+ }
+ sound(83,.6,.17,31)
+}
+
 // render
 let W,H,depth,ground,gb,buf,px,horizon,sky=0,bob=0
 function resize(){
@@ -415,7 +453,13 @@ function render(){
  }
  for(let [u,v] of pits){let [tx,ty,d]=project(u,v,tail);if(d<.1||tx<0||tx>=W||depth[tx|0]<d-.35)continue
  oval(ctx,'#c15136',tx,ty,f*.47/d,f*.25/(d*d));oval(ctx,'#1a1112',tx,ty,f*.42/d,f*.22/(d*d))}
- let objs=things.concat(trees);if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:pref.horror?1.76:1.55})
+ let objs=things.concat(trees)
+ if(P.i===2&&!P.layer){
+  for(let z of drowned)objs.push({u:z.u,v:z.v,kind:'dead',h:1.37+(stun>0?-.43:.034*sin(P.time*6+z.u))})
+  for(let u of [5,9,13,17,21,25])objs.push({u,v:16.86,kind:'streetlight',h:1.91})
+  if(S.rang&&!S.box)for(let u=15;u<=20;u++)objs.push({u,v:17.49,kind:'amber',h:.2})
+ }
+ if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:pref.horror?1.76:1.55})
  if(P.i===9&&S.box&&!S.finale)objs.push({u:P.trial===2?25.5:3.5,v:P.trial===2?18.5:19.5,kind:'lamp',h:2.5})
  let visible=[]
  for(let t of objs){let [pos,base,d]=project(t.u,t.v,tail);if(d<.15||d>[11,17,24][pref.quality]||abs(pos-W/2)>W*.55+f*t.h/d)continue;visible.push([d,pos,base,t])}
@@ -981,6 +1025,19 @@ function props(){
  quad([u-.09,14.97,1.29],[u+.08,14.97,1.29],[u+.08+.06*sin(T+j),14.97,.54],[u-.09+.06*sin(T+j),14.97,.54],0x795641)}
  }
  for(let [u,v,t] of stains)ellipse(u,v,.012,.076*t,.046*t,0x771916)
+ if(flock>0&&!P.layer){
+  for(let j=0;j<10;j++){
+   let q=(2.25-flock)*.61-j*.049
+   if(q<0||q>1)continue
+   let u=14.5+.55*sin(j*24+q*5),v=9.8+5.3*q,z=1.16+.11*cos(j*13+q*8)
+   tube([u,v-.06,z],[u,v+.06,z],.026,.039,0x130e1b,5)
+   for(let k of [-1,1]){
+    let tip=[u+k*.19,v-.025,z+.123*sin(T*34+j)]
+    tri([u,v+.055,z],tip,[u+k*.08,v-.09,z-.03],0x1a1321)
+    tri([u,v+.055,z],[u+k*.08,v-.09,z-.03],[u,v-.065,z],0x251627)
+   }
+  }
+ }
  if(panic>0)keeper()
 }
 function keeper(){
@@ -1002,7 +1059,7 @@ function keeper(){
  // Carved shell mask with a forehead seam, two recessed sockets and luminous pupils.
  tube(pt(0,.195,.876),pt(0,.203,1.04),.048,.09,0xe5cda6,12)
  if(pref.horror){
-  let jaw=.894-.026*reach-.009*sin(time*4)
+  let jaw=.883-.049*reach-.013*sin(time*6)
   tube(pt(0,.264,jaw),pt(0,.274,.95),.022,.029,0x100d12,9)
   for(let j=-2;j<=2;j++)tube(pt(.009*j,.301,.946),pt(.009*j,.303,.937-.004*cos(j*2)),.004,.001,0xd6c7a4,4)
   for(let s of [-1,1]){
@@ -1391,6 +1448,7 @@ const watcher=(()=>{
  function tick(dt){
   watchClock+=dt
   if(P.i)return
+  if(panic<=0||grace>0||stun>0)detection(false)
   if(panic<=0){if(mode!=='quiet'){if(mode==='search'||mode==='decoy')award('Silent passage');reset()}return}
   if(lure){lure.time-=dt;if(lure.time<=0)lure=null}
   if(grace>0||stun>0)return
@@ -1405,6 +1463,7 @@ const watcher=(()=>{
    mode='listen';aim=[x,y];remember=2.4
   }else if(remember>0){remember-=dt;mode='search'}
   else {mode='search';aim=null;panic=min(panic,2.4)}
+  detection(mode==="pursue")
   if(aim)navigate(...aim,dt,(mode==='pursue'?2.35:mode==='decoy'?2.5:1.38)*(.86+.14*pref.horror))
   breath-=dt
   if(breath<=0){spatial(mode==='pursue'?155:96,.42,.28,...g);spatial(605,.58,.2,...g,true);breath=mode==='pursue'?.48:1.17}
@@ -1412,7 +1471,7 @@ const watcher=(()=>{
  function status(){
   if(stun>0)return 'STUNNED'
   if(grace>0)return 'WARD'
-  return ({pursue:'SEEN • RUN',listen:'HEARD',search:'SEARCHING',decoy:'DISTRACTED'})[mode]||'LISTEN'
+  return ({pursue:'⚠',listen:'HEARD',search:'SEARCHING',decoy:'DISTRACTED'})[mode]||'LISTEN'
  }
  return {clear,reset,scatter,tick,wake,status,get angle(){return angle},get lure(){return lure},get builds(){return builds}}
 })()
@@ -1458,6 +1517,7 @@ function update(dt){
  if(submerged()){panic=0;huntIn=20}
  else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
  else if(huntIn<0&&grace<=0){huntIn=32+Math.random()*28-P.i;panic=9+P.i+Math.random()*6;note('Something is moving…');sound(90,1,.18,34)}
+ haunt(dt);if(!active)return
  trial()
  let surface=terrain(x,y),wet=surface=='water'
  let sprint=forward>.76&&pref.sprint&&P.stamina>5&&!low&&!wet
@@ -1485,6 +1545,7 @@ function update(dt){
  if(!P.i)watcher.tick(dt)
  else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)
  let d=hypot(g[0]-x,g[1]-y)
+ if(P.i)detection(panic>0&&grace<=0&&stun<=0&&d<(low&&!torch?2.2:7)&&watcher.clear(...g,x,y))
  wardenBreath(dt,d)
  if(panic>0&&(P.i||watcher.clear(...g,x,y))&&d<.6&&stun<=0&&grace<=0){
   if(pref.horror==2||P.injury>=2)return die('The Warden took you.')
@@ -1530,10 +1591,66 @@ sprites.projector=art(160,180,b=>{
  oval(b,'#76bac6',80,60,30,30);oval(b,'#d9fbee',69,48,10,8)
 })
 
+// The drowned patrol the dry road. They cannot follow a player into the channel.
+let drowned=[],flock=0,flockWait=0
+function resetHaunt(){
+ spotted=false;cryWait=0;flock=0;flockWait=0
+ drowned=P.i===2&&!P.layer?[{u:6,v:17.44,dir:1},{u:23,v:18.36,dir:-1}]:[]
+}
+function haunt(dt){
+ cryWait-=dt;flock-=dt;flockWait-=dt
+ if(!P.i&&!P.layer&&inside()&&flockWait<=0&&y>10&&y<14.6){
+  flock=2.25;flockWait=24
+  spatial(3650,.4,.11,14,12,true);spatial(2550,.34,.065,15,13)
+ }
+ if(stun>0)return
+ for(let z of drowned){
+  let d=hypot(x-z.u,y-z.v),chasing=d<(low&&!torch?1.75:5)&&y>=16.5&&y<=20
+  if(chasing){
+   z.u=limit(z.u+dt*1.12*(x-z.u)/max(.1,d),4,25)
+   z.v=limit(z.v+dt*(y-z.v)/max(.1,d),17.1,18.9)
+   if(d<.6&&grace<=0){
+    damage(14,'The drowned dragged you under.');grace=3;z.dir*=-1
+    if(active)note('The drowned attack · Pulse stuns them. Crouch to slip past.',4)
+    return
+   }
+  }else{
+   z.u+=dt*z.dir*.54
+   if(z.u>24||z.u<5)z.dir*=-1
+  }
+ }
+}
+sprites.dead=art(128,240,b=>{
+ for(let s of [-1,1]){
+  path(b,'#222c30',64,122,64+s*26,117,64+s*19,225,64+s*30,234,64+s*6,234)
+  path(b,'#778172',64+s*24,62,64+s*46,90,64+s*49,51,64+s*54,97,64+s*42,115,64+s*16,93)
+  for(let i=0;i<4;i++)path(b,'#9fa88a',64+s*(45+i*3),63,64+s*(49+i*3),41+i,64+s*(48+i*3),70)
+ }
+ path(b,'#493832',26,58,61,46,102,66,91,151,64,135,31,152)
+ for(let j=0;j<5;j++)path(b,'#242527',35,67+j*14,90,85+j*12,47,78+j*14)
+ oval(b,'#818772',54,34,22,30,-.39)
+ for(let u of [41,60]){oval(b,'#151d20',u,31,8,6);oval(b,'#fff3b7',u,32,2,2)}
+ oval(b,'#1b1518',56,49,10,7)
+})
+sprites.streetlight=art(100,300,b=>{
+ rect(b,'#272839',45,25,10,270);rect(b,'#272839',35,264,30,35)
+ path(b,'#252a29',20,26,50,5,82,26,69,73,31,73)
+ b.shadowBlur=25;b.shadowColor='#ffb749';rect(b,'#ffdf98',33,30,34,35)
+})
+sprites.amber=art(88,88,b=>{
+ b.shadowColor='#ffbe38';b.shadowBlur=15
+ path(b,'#ffe093',12,14,72,44,12,74,31,44)
+})
+sprites.diveLight=art(110,180,b=>{
+ rect(b,'#243337',39,91,32,89);rect(b,'#647c79',24,99,62,14)
+ b.shadowColor='#47e3ff';b.shadowBlur=20;oval(b,'#70e7ff',55,69,32,37)
+ oval(b,'#e3ffff',55,69,17,23)
+})
+
 // depths
 function submerged(){return P.i===2&&P.layer===1}
 function dive(){
- if(P.stamina<32)return note('Rest here until stamina reaches 32.',4)
+ if(P.stamina<32)return note('Stay still for 3 seconds to catch your breath, then tap Use again.',4)
  show('dive','The drowned chapel','Swim north around the fallen beam for the gold lens. Return to the blue light in the south before your 45 seconds of air run out. The air pocket in the west refills your lungs.',[
  ['Dive',()=>{
   P.layer=1;P.oxygen=45;P.stamina-=22;pose(14.5,15.5);buildWorld()
@@ -1764,6 +1881,7 @@ function hud(){
  $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'||t?.id==='lens'?'Take':t?.kind=='book'?'Read':'Use'
  $('use').textContent=cool>0?Math.ceil(cool)+'s':'Pulse'
  $('danger').textContent=panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':''
+ if(spotted)$('danger').textContent='⚠'
  if(submerged())$('danger').textContent='AIR · '+Math.ceil(P.oxygen)+' s'+(P.oxygen<11?' · Surface now':'')
  $('veil').style.boxShadow=hurt>0||P.health<35?'inset 0 0 14vmin #b9211c99':'none'
 }
@@ -1848,7 +1966,7 @@ function resume(){hydrate(db.run);if(P.loss)loss();else play()}
 function newGame(){fieldGuide(home,true)}
 function beginVoyage(){db.run=fresh();hydrate(db.run);save();cinema('intro')}
 function fieldGuide(back,starting=false){
- const entries=[['<span class="pit-sample"></span>','Collapsed floor / pit','Dark round patch with a rusty rim. This is a pit. Walk around its rim or jump all the way across. Falling requires rescue or a checkpoint restart.'],['◇','Sharp debris','Jagged glass or scrap can injure you and cause bleeding. Approach carefully and use the interaction prompt to clear it.'],['✦','The Warden','A supernatural threat. Listen for warnings, retreat, crouch or use Pulse to briefly stun it.'],['♥','Survival meters','Heart shows health. Lightning shows stamina. Use bandages or kits in Bag. Rest at camp to recover.'],['↔','Movement','Drag the left joystick to move; swipe the right side to look. Jump clears small hazards; Low toggles crouching.'],['⌕','Clues and items','Read diaries, collect keys and follow the changing objective. Use appears when you are close to an interactive object.'],['☼','Tools','Lamp lights dark rooms; Map shows islands; Bag holds supplies; II pauses.'],['≈','Sailing','Hold Ahead to move. Steer with the arrows. Avoid red reef lights. Slow between the two gold dock lights.'],['+','Rescue','If incapacitated, choose checkpoint recovery or a rescue option. Online friend rescue requires a connected relay.']];
+ const entries=[['<span class="pit-sample"></span>','Collapsed floor / pit','Dark round patch with a rusty rim. This is a pit. Walk around its rim or jump all the way across. Falling requires rescue or a checkpoint restart.'],['◇','Sharp debris','Jagged glass or scrap can injure you and cause bleeding. Approach carefully and use the interaction prompt to clear it.'],['☠','The drowned','On the settlement road, tap Low and switch off the lamp to sneak. Pulse briefly stops the dead.'],['✦','The Warden','A cry and warning symbol mean it sees you. Break sight, crouch or use Pulse. Mild mode softens the sound.'],['♥','Survival meters','Heart shows health. Lightning shows stamina. Use bandages or kits in Bag. Rest at camp to recover.'],['↔','Movement','Drag the left joystick to move; swipe the right side to look. Jump clears small hazards; Low toggles crouching.'],['⌕','Clues and items','Read diaries, collect keys and follow the changing objective. Use appears when you are close to an interactive object.'],['☼','Tools','Lamp lights dark rooms; Map shows islands; Bag holds supplies; II pauses.'],['≈','Sailing','Hold Ahead to move. Steer with the arrows. Avoid red reef lights. Slow between the two gold dock lights.'],['+','Rescue','If incapacitated, choose checkpoint recovery or a rescue option. Online friend rescue requires a connected relay.']];
  show('guide','Explorer field guide','Iri disappeared while hunting treasure. Find her diary inside the bungalow to learn how to unlock her skiff.',[[starting?'Begin adventure':'Back',starting?beginVoyage:back],...(starting?[['Back to menu',back]]:[])],'<div class="guide-list">'+entries.map(([symbol,title,desc])=>'<div class="guide-entry"><span class="guide-symbol">'+symbol+'</span><div><strong>'+title+'</strong><div>'+desc+'</div></div></div>').join('')+'</div>');
 }
 function play(){unlock();release();mode='run';active=true;$('menu').hidden=$('paper').hidden=true;$('hud').hidden=false;last=performance.now();hud()}
@@ -1892,7 +2010,7 @@ function islandLead(){
  if(P.i===1||P.i===2){
  let next=islands[P.i+1][0]
  if(S.box)return P.unlocked>P.i?['Passage open · South dock','The skiff is unlocked. Choose '+next+' to continue Iri’s trail.']:['Key in bag · South dock','You have the brass key. Board the skiff at the south dock to open the route to '+next+'.']
- if(S.rang)return P.i===1?['Take key · White tree','The roots have lifted. Face the gold key at the same tree and tap Take.']:['Take key · East lock','Follow the road east to the gold key. Tap Take. Pulse stuns the dead for a moment.']
+ if(S.rang)return P.i===1?['Take key · White tree','The roots have lifted. Face the gold key at the same tree and tap Take.']:['Take key · East lock','Follow the gold trail east to the gold key. Tap Take. Pulse stuns the dead for a moment.']
  if(P.i===2&&S.task)return ['Use projector · South road','Follow the channel south. At the brass projector north of the dock tap Use. Turn the beam toward the east lock, then focus it.']
  if(!S.journal)return ['Read log · West of dock','Find the book just north of camp. The compass bearing beside your goal points straight to it. Walk around walls.']
  if(P.i===1)return [low?'Use · White tree':'White tree · Low then Use','Walk up the east side of the long grove to the glowing white tree. At its roots tap Low to crouch, then Use. The key is right there.']
@@ -2236,13 +2354,14 @@ try{
 }catch(e){console.error(e.message+' '+e.stack)}
 try{
  beginVoyage();arrive();P.time=50;pose(14.5,19.5);g=[14.5,15.5];grace=0;panic=16;low=false;pace=0;torch=false
- watcher.tick(.016);ok(watcher.status()==='SEEN • RUN','visible explorer causes pursuit')
+ watcher.tick(.016);ok(watcher.status()==='⚠','visible explorer causes pursuit')
+ ok(cryBuffer&&cryCount>0&&spotted,'sighting plays cry');let calls=cryCount
  let n=watcher.builds
  for(let i=0;i<12;i++)watcher.tick(.01)
  ok(watcher.builds===n,'path reused across twelve ticks')
  low=true;watcher.tick(.016);ok(watcher.status()==='SEARCHING','crouch breaks long sight')
- torch=true;watcher.tick(.016);ok(watcher.status()==='SEEN • RUN','light reveals crouched explorer')
- torch=false;a=0;hud();$('lure').onpointerdown();watcher.tick(.016)
+ torch=true;watcher.tick(.016);ok(watcher.status()==='⚠','light reveals crouched explorer')
+ ok(cryCount===calls,'no repeated detection cry');torch=false;a=0;hud();$('lure').onpointerdown();watcher.tick(.016)
  ok(P.stones===2&&watcher.status()==='DISTRACTED','stone distracts Warden')
  let dest=watcher.lure,dist=hypot(dest.u-g[0],dest.v-g[1])
  watcher.scatter();ok(P.stones===2,'duplicate throw prevented')
@@ -2307,6 +2426,18 @@ try{
  ok(sea.z>0&&sea.u<0,'two helm actions')
  wheel.onpointercancel({pointerId:5});throttle.onpointerup({pointerId:4});ok(!helm.size,'release helm')
  pauseGame();click('Return to shore')
+ pose(14.5,13);haunt(.01);render();ok(flock>0,'bat flight in hall')
+ P.i=2;P.layer=0;buildWorld();pose(6,17.4);grace=0;stun=2;P.health=100;haunt(.02);ok(P.health===100,'pulse stops drowned')
+ stun=0;hurt=0;haunt(.02);render();ok(P.health===86,'street ambush')
+ let wave=cryBuffer.getChannelData(0)
+ ok(wave.every(v=>Number.isFinite(v)&&Math.abs(v)<=1)&&wave.some(v=>Math.abs(v)>.2),'cry has finite audible samples')
+ beginVoyage();arrive();P.i=1;P.unlocked=1;buildWorld();grace=200
+ route('journal');click('Return');route('task');low=true;interact();click('Return');interact()
+ ok(S.box&&P.bag.key===1,'walk from forest dock to roots and take key')
+ click('Return');route('boat');click('Escape');ok(P.i===1&&P.bag.key===1,'forest escape retains key')
+ P.bag.key=0;P.i=2;pose(...start);buildWorld();grace=200;route('journal');click('Return');route('task');if(active){ok(P.stamina<32,'tired swimmer needs rest');for(let i=0;i<160;i++)update(.025);interact()}click('Dive');route('lens');route('surface')
+ grace=200;route('projector');click('Right');click('Focus');click('Return');route('looseKey');click('Return');route('boat')
+ ok(P.bag.key>0&&mode==='travel','walk through settlement route')
  console.error('HOUSE TOTAL '+count)
 }catch(e){console.error('FAILED '+e.stack)}
 

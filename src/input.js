@@ -43,6 +43,7 @@ function hud(){
  $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'||t?.id==='lens'?'Take':t?.kind=='book'?'Read':'Use'
  $('use').textContent=cool>0?Math.ceil(cool)+'s':'Pulse'
  $('danger').textContent=panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':''
+ if(spotted)$('danger').textContent='⚠'
  if(submerged())$('danger').textContent='AIR · '+Math.ceil(P.oxygen)+' s'+(P.oxygen<11?' · Surface now':'')
  $('veil').style.boxShadow=hurt>0||P.health<35?'inset 0 0 14vmin #b9211c99':'none'
 }

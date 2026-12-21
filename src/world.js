@@ -27,7 +27,7 @@ function terrain(u,v){
 }
 function add(id,u,v,label,kind='loot',h=.64){if(!S[id])things.push({id,u:u+.5,v:v+.5,label,kind,h})}
 function buildWorld(){
- watcher.reset();if(P.stones===undefined)P.stones=3
+ resetHaunt();watcher.reset();if(P.stones===undefined)P.stones=3
  stains=[]
  I=islands[P.i];S=P.worlds[P.i]||(P.worlds[P.i]={});things=[];trees=[];pits=[]
  maze=Array.from({length:25},(_,v)=>Array.from({length:size},(_,u)=>u==0||v==0||v==24||u==28?9:0))
@@ -37,7 +37,7 @@ function buildWorld(){
   for(let j=1;j<24;j++)for(let i=1;i<28;i++)if(i<8||i>20||j<6||j>17)maze[j][i]=P.layer==1?1:2
   if(submerged()){
    line(11,11,7,1);line(12,7,1,2);line(16,7,1,2)
-   add('surface',14,16,'Surface at blue light','lamp',1.18)
+   add('surface',14,16,'Surface at blue light','diveLight',1.18)
    add('pocket',9,10,'Breathe in air pocket','bubbles',1.12)
    add('lens',14,7,'Take chapel lens','lens',.92)
    add('plaque',19,9,'Read the drowned register','book')
@@ -64,13 +64,13 @@ function buildWorld(){
   pits=[[11.5,11.5],[5.5,15.5]]
  }else{
   let layouts=[[],[[5,4,4,10],[12,8,3,10],[18,3,4,10]],[[4,4,6,7],[12,4,5,6],[20,6,5,8]],[[4,4,6,7],[11,7,7,7],[19,4,6,7]],[[6,4,2,14],[11,2,2,12],[16,7,2,13],[21,2,2,12]],[[5,5,7,6],[16,9,6,6]],[[3,8,8,4],[12,4,4,10],[18,12,7,5]],[[6,5,3,4],[12,10,5,5],[18,4,5,6]],[[6,4,4,7],[16,3,3,8],[20,15,4,5]],[[5,4,18,14],[9,7,10,7]]]
-  for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,P.i==3?2:1)}
+  for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,[2,3].includes(P.i)?2:1)}
   function clear(u,v){for(let r=0;r<25;r++)for(let k=-r;k<=r;k++)for(let j=-r;j<=r;j++)if(!wall(u+k,v+j)&&!things.some(o=>o.u==u+k+.5&&o.v==v+j+.5))return [u+k,v+j]}
   if(P.i===1){
    if(S.task)S.rang=true
    if(!S.box)add(S.rang?'looseKey':'task',17,5,S.rang?'Brass key · Tap Take':'White tree · Low then Use',S.rang?'brass':'root',S.rang?.94:2.5)
   }else if(P.i===2){
-   add('task',19,6,'Dive for lens','lamp',1.15)
+   add('task',19,6,'Dive for lens','diveLight',1.15)
    if(!S.box){
     if(S.rang)add('looseKey',21,17,'Brass key · Tap Take','brass',.94)
     else add('projector',14,17,'Harbour projector','projector',1.14)
@@ -92,7 +92,7 @@ function buildWorld(){
  if(S.chart||S.stranger)add('cache',3,3,'Open hidden cache','loot')
  for(let j=0;j<(P.i==1?220:78);j++){
  let u=1+((j*71+P.i*13)%263)/10,v=1+((j*43+j*j*3)%185)/10
- if(!(P.i===2&&v>16)&&!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
+ if(!(P.i===1&&u>15&&u<18.6&&v<15)&&!(P.i===2&&v>16)&&!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
  g=[3.5,7.5];if(wall(...g))g=[2.5,3.5];spawnFallen()
 }
 

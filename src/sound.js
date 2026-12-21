@@ -86,3 +86,41 @@ function wardenBreath(dt,d){
  spatial(91+near*15,.58,level*.39,...g)
  raspDelay=2.8-near*1.54+.21*sin(P.time)
 }
+
+// A nonverbal, double-pitched cry. Build the voiced source once, then pan each call.
+let cryBuffer,cryWait=0,spotted=false,cryCount=0
+function makeCry(){
+ const rate=24000,buf=audio.createBuffer(1,rate*1.6,rate),samples=buf.getChannelData(0)
+ let phase=0,sub=0,noise=0
+ for(let j=0;j<samples.length;j++){
+  let t=j/rate,open=min(1,t*4.6)*Math.exp(-max(0,t-.42)*2.6)
+  let pitch=108+open*280+sin(t*53)*12+sin(t*91)*4
+  phase+=2*pi*pitch/rate;sub+=2*pi*(pitch*.487+5*sin(t*11))/rate
+  let v=0
+  for(let h=1;h<=9;h++){
+   let hz=h*pitch
+   let vowel=.5/(1+((hz-555-open*265)/135)**2)+.32/(1+((hz-1380)/210)**2)+.18/(1+((hz-2600)/260)**2)
+   v+=vowel*sin(phase*h)
+  }
+  noise=.69*noise+.31*(Math.random()*2-1)
+  samples[j]=Math.tanh(1.65*v+.5*sin(sub)+.37*sin(sub*3)+noise*.54)*min(1,t*36)*(1-t/1.6)**1.5*(.83+.17*sin(t*117))
+ }
+ return buf
+}
+function detection(seen){
+ let rising=seen&&!spotted;spotted=seen
+ if(!rising||cryWait>0||!master||pref.volume<=0)return
+ cryWait=5;cryCount++
+ if(!pref.horror){spatial(126,.48,.16,...g);return}
+ if(!cryBuffer)cryBuffer=makeCry()
+ let pos=sin(Math.atan2(g[1]-y,g[0]-x)-a)
+ for(let echo of [false,true]){
+  let src=audio.createBufferSource(),amp=audio.createGain()
+  src.buffer=cryBuffer;src.playbackRate.value=echo?.68:.92+.12*Math.random()
+  amp.gain.value=(echo?.069:.26)*(pref.horror===2?1.18:1)
+  src.connect(amp)
+  if(audio.createStereoPanner){let pan=audio.createStereoPanner();pan.pan.value=pos*(echo?-.52:.82);amp.connect(pan);pan.connect(master)}else amp.connect(master)
+  src.start(audio.currentTime+(echo?.18:0))
+ }
+ sound(83,.6,.17,31)
+}

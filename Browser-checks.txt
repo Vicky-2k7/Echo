@@ -126,9 +126,11 @@ PASS shore and room sound layers
 PASS camera range
 PASS distance control
 PASS visible explorer causes pursuit
+PASS sighting plays cry
 PASS path reused across twelve ticks
 PASS crouch breaks long sight
 PASS light reveals crouched explorer
+PASS no repeated detection cry
 PASS stone distracts Warden
 PASS duplicate throw prevented
 PASS Warden moves to sound
@@ -161,3 +163,11 @@ PASS Pulse silences breath
 PASS helm fills viewport
 PASS two helm actions
 PASS release helm
+PASS bat flight in hall
+PASS pulse stops drowned
+PASS street ambush
+PASS cry has finite audible samples
+PASS walk from forest dock to roots and take key
+PASS forest escape retains key
+PASS tired swimmer needs rest
+PASS walk through settlement route

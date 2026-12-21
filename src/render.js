@@ -69,7 +69,13 @@ function render(){
  }
  for(let [u,v] of pits){let [tx,ty,d]=project(u,v,tail);if(d<.1||tx<0||tx>=W||depth[tx|0]<d-.35)continue
  oval(ctx,'#c15136',tx,ty,f*.47/d,f*.25/(d*d));oval(ctx,'#1a1112',tx,ty,f*.42/d,f*.22/(d*d))}
- let objs=things.concat(trees);if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:pref.horror?1.76:1.55})
+ let objs=things.concat(trees)
+ if(P.i===2&&!P.layer){
+  for(let z of drowned)objs.push({u:z.u,v:z.v,kind:'dead',h:1.37+(stun>0?-.43:.034*sin(P.time*6+z.u))})
+  for(let u of [5,9,13,17,21,25])objs.push({u,v:16.86,kind:'streetlight',h:1.91})
+  if(S.rang&&!S.box)for(let u=15;u<=20;u++)objs.push({u,v:17.49,kind:'amber',h:.2})
+ }
+ if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:pref.horror?1.76:1.55})
  if(P.i===9&&S.box&&!S.finale)objs.push({u:P.trial===2?25.5:3.5,v:P.trial===2?18.5:19.5,kind:'lamp',h:2.5})
  let visible=[]
  for(let t of objs){let [pos,base,d]=project(t.u,t.v,tail);if(d<.15||d>[11,17,24][pref.quality]||abs(pos-W/2)>W*.55+f*t.h/d)continue;visible.push([d,pos,base,t])}

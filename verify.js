@@ -158,13 +158,14 @@ try{
 }catch(e){console.error(e.message+' '+e.stack)}
 try{
  beginVoyage();arrive();P.time=50;pose(14.5,19.5);g=[14.5,15.5];grace=0;panic=16;low=false;pace=0;torch=false
- watcher.tick(.016);ok(watcher.status()==='SEEN • RUN','visible explorer causes pursuit')
+ watcher.tick(.016);ok(watcher.status()==='⚠','visible explorer causes pursuit')
+ ok(cryBuffer&&cryCount>0&&spotted,'sighting plays cry');let calls=cryCount
  let n=watcher.builds
  for(let i=0;i<12;i++)watcher.tick(.01)
  ok(watcher.builds===n,'path reused across twelve ticks')
  low=true;watcher.tick(.016);ok(watcher.status()==='SEARCHING','crouch breaks long sight')
- torch=true;watcher.tick(.016);ok(watcher.status()==='SEEN • RUN','light reveals crouched explorer')
- torch=false;a=0;hud();$('lure').onpointerdown();watcher.tick(.016)
+ torch=true;watcher.tick(.016);ok(watcher.status()==='⚠','light reveals crouched explorer')
+ ok(cryCount===calls,'no repeated detection cry');torch=false;a=0;hud();$('lure').onpointerdown();watcher.tick(.016)
  ok(P.stones===2&&watcher.status()==='DISTRACTED','stone distracts Warden')
  let dest=watcher.lure,dist=hypot(dest.u-g[0],dest.v-g[1])
  watcher.scatter();ok(P.stones===2,'duplicate throw prevented')
@@ -229,5 +230,17 @@ try{
  ok(sea.z>0&&sea.u<0,'two helm actions')
  wheel.onpointercancel({pointerId:5});throttle.onpointerup({pointerId:4});ok(!helm.size,'release helm')
  pauseGame();click('Return to shore')
+ pose(14.5,13);haunt(.01);render();ok(flock>0,'bat flight in hall')
+ P.i=2;P.layer=0;buildWorld();pose(6,17.4);grace=0;stun=2;P.health=100;haunt(.02);ok(P.health===100,'pulse stops drowned')
+ stun=0;hurt=0;haunt(.02);render();ok(P.health===86,'street ambush')
+ let wave=cryBuffer.getChannelData(0)
+ ok(wave.every(v=>Number.isFinite(v)&&Math.abs(v)<=1)&&wave.some(v=>Math.abs(v)>.2),'cry has finite audible samples')
+ beginVoyage();arrive();P.i=1;P.unlocked=1;buildWorld();grace=200
+ route('journal');click('Return');route('task');low=true;interact();click('Return');interact()
+ ok(S.box&&P.bag.key===1,'walk from forest dock to roots and take key')
+ click('Return');route('boat');click('Escape');ok(P.i===1&&P.bag.key===1,'forest escape retains key')
+ P.bag.key=0;P.i=2;pose(...start);buildWorld();grace=200;route('journal');click('Return');route('task');if(active){ok(P.stamina<32,'tired swimmer needs rest');for(let i=0;i<160;i++)update(.025);interact()}click('Dive');route('lens');route('surface')
+ grace=200;route('projector');click('Right');click('Focus');click('Return');route('looseKey');click('Return');route('boat')
+ ok(P.bag.key>0&&mode==='travel','walk through settlement route')
  console.error('HOUSE TOTAL '+count)
 }catch(e){console.error('FAILED '+e.stack)}

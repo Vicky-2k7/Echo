@@ -38,6 +38,7 @@ function update(dt){
  if(submerged()){panic=0;huntIn=20}
  else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
  else if(huntIn<0&&grace<=0){huntIn=32+Math.random()*28-P.i;panic=9+P.i+Math.random()*6;note('Something is moving…');sound(90,1,.18,34)}
+ haunt(dt);if(!active)return
  trial()
  let surface=terrain(x,y),wet=surface=='water'
  let sprint=forward>.76&&pref.sprint&&P.stamina>5&&!low&&!wet
@@ -65,6 +66,7 @@ function update(dt){
  if(!P.i)watcher.tick(dt)
  else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)
  let d=hypot(g[0]-x,g[1]-y)
+ if(P.i)detection(panic>0&&grace<=0&&stun<=0&&d<(low&&!torch?2.2:7)&&watcher.clear(...g,x,y))
  wardenBreath(dt,d)
  if(panic>0&&(P.i||watcher.clear(...g,x,y))&&d<.6&&stun<=0&&grace<=0){
   if(pref.horror==2||P.injury>=2)return die('The Warden took you.')

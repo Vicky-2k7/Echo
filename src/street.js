@@ -30,3 +30,59 @@ sprites.projector=art(160,180,b=>{
  rect(b,'#9f7146',24,26,111,70);oval(b,'#332928',80,60,38,38)
  oval(b,'#76bac6',80,60,30,30);oval(b,'#d9fbee',69,48,10,8)
 })
+
+// The drowned patrol the dry road. They cannot follow a player into the channel.
+let drowned=[],flock=0,flockWait=0
+function resetHaunt(){
+ spotted=false;cryWait=0;flock=0;flockWait=0
+ drowned=P.i===2&&!P.layer?[{u:6,v:17.44,dir:1},{u:23,v:18.36,dir:-1}]:[]
+}
+function haunt(dt){
+ cryWait-=dt;flock-=dt;flockWait-=dt
+ if(!P.i&&!P.layer&&inside()&&flockWait<=0&&y>10&&y<14.6){
+  flock=2.25;flockWait=24
+  spatial(3650,.4,.11,14,12,true);spatial(2550,.34,.065,15,13)
+ }
+ if(stun>0)return
+ for(let z of drowned){
+  let d=hypot(x-z.u,y-z.v),chasing=d<(low&&!torch?1.75:5)&&y>=16.5&&y<=20
+  if(chasing){
+   z.u=limit(z.u+dt*1.12*(x-z.u)/max(.1,d),4,25)
+   z.v=limit(z.v+dt*(y-z.v)/max(.1,d),17.1,18.9)
+   if(d<.6&&grace<=0){
+    damage(14,'The drowned dragged you under.');grace=3;z.dir*=-1
+    if(active)note('The drowned attack · Pulse stuns them. Crouch to slip past.',4)
+    return
+   }
+  }else{
+   z.u+=dt*z.dir*.54
+   if(z.u>24||z.u<5)z.dir*=-1
+  }
+ }
+}
+sprites.dead=art(128,240,b=>{
+ for(let s of [-1,1]){
+  path(b,'#222c30',64,122,64+s*26,117,64+s*19,225,64+s*30,234,64+s*6,234)
+  path(b,'#778172',64+s*24,62,64+s*46,90,64+s*49,51,64+s*54,97,64+s*42,115,64+s*16,93)
+  for(let i=0;i<4;i++)path(b,'#9fa88a',64+s*(45+i*3),63,64+s*(49+i*3),41+i,64+s*(48+i*3),70)
+ }
+ path(b,'#493832',26,58,61,46,102,66,91,151,64,135,31,152)
+ for(let j=0;j<5;j++)path(b,'#242527',35,67+j*14,90,85+j*12,47,78+j*14)
+ oval(b,'#818772',54,34,22,30,-.39)
+ for(let u of [41,60]){oval(b,'#151d20',u,31,8,6);oval(b,'#fff3b7',u,32,2,2)}
+ oval(b,'#1b1518',56,49,10,7)
+})
+sprites.streetlight=art(100,300,b=>{
+ rect(b,'#272839',45,25,10,270);rect(b,'#272839',35,264,30,35)
+ path(b,'#252a29',20,26,50,5,82,26,69,73,31,73)
+ b.shadowBlur=25;b.shadowColor='#ffb749';rect(b,'#ffdf98',33,30,34,35)
+})
+sprites.amber=art(88,88,b=>{
+ b.shadowColor='#ffbe38';b.shadowBlur=15
+ path(b,'#ffe093',12,14,72,44,12,74,31,44)
+})
+sprites.diveLight=art(110,180,b=>{
+ rect(b,'#243337',39,91,32,89);rect(b,'#647c79',24,99,62,14)
+ b.shadowColor='#47e3ff';b.shadowBlur=20;oval(b,'#70e7ff',55,69,32,37)
+ oval(b,'#e3ffff',55,69,17,23)
+})
