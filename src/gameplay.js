@@ -61,7 +61,7 @@ function interact(){
  if(id=='camp'){P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);P.water=max(P.water,24);P.food=max(P.food,24);grace=14;panic=0;checkpoint();return note('Rested • checkpoint saved')}
  if(id=='door'){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
-  S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return
+  S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return
  }
  if(id=='box'){
   if(P.i&&!S.task)return note('The brass pins are stuck. Read the local log.')

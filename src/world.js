@@ -50,7 +50,7 @@ function buildWorld(){
   add('fuse',14,6,'Restore lights','lamp');add('portrait',15,11,'Family portrait','frame',.91)
   add('box',9,10,'Bell cabinet','altar',1.25);add('bed',10,6,'Hide by bed','bed',.8)
   add('drawer',17,7,'Brass latch','loot');add('chair',19,11,'Broken chair','chair',.9)
-  for(let [u,v,kind,h] of [[17.4,12.8,'table',.88],[20.4,8.4,'bed',.95],[10.9,12.8,'chair',.88],[8.5,5.7,'table',1],[13.5,5.5,'stove',1.5],[12.8,17.8,'crate',.45]])trees.push({u,v,kind,h})
+  for(let [u,v,kind,h] of [[20.4,8.4,'bed',.95],[10.9,12.8,'chair',.88],[8.5,5.7,'table',1],[13.5,5.5,'stove',1.5],[12.8,17.8,'crate',.45]])trees.push({u,v,kind,h})
   pits=[[11.5,11.5],[5.5,15.5]]
  }else{
   let layouts=[[],[[5,4,4,10],[12,8,3,10],[18,3,4,10]],[[4,4,6,7],[12,4,5,6],[20,6,5,8]],[[4,4,6,7],[11,7,7,7],[19,4,6,7]],[[6,4,2,14],[11,2,2,12],[16,7,2,13],[21,2,2,12]],[[5,5,7,6],[16,9,6,6]],[[3,8,8,4],[12,4,4,10],[18,12,7,5]],[[6,5,3,4],[12,10,5,5],[18,4,5,6]],[[6,4,4,7],[16,3,3,8],[20,15,4,5]],[[5,4,18,14],[9,7,10,7]]]
@@ -72,4 +72,14 @@ function buildWorld(){
  let u=1+((j*71+P.i*13)%263)/10,v=1+((j*43+j*j*3)%185)/10
  if(!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
  g=[3.5,7.5];if(wall(...g))g=[2.5,3.5];spawnFallen()
+}
+
+// Half-extents include clearance for the explorer's hips. Old saves can walk out.
+const furniture=[
+ [[18.5,12.5,.625,.38],[17.53,7.5,.625,.38],[10.5,6.5,.48,.61],[20.4,8.4,.48,.61],[14.5,5.31,.55,.37],[8.5,5.7,.48,.28]],
+ [[9.55,7.51,.625,.38],[18.5,8.18,.52,.36]],
+ [[18.56,7.53,.625,.38],[10,6.35,.5,.34],[11,6.35,.5,.34],[18,6.35,.5,.34],[19,6.35,.5,.34]]
+]
+function furnished(u,v){
+ return !P.i&&furniture[P.layer].some(([i,j,w,h])=>abs(u-i)<w&&abs(v-j)<h)
 }

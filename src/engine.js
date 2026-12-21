@@ -56,7 +56,144 @@ function bake(){
  grain[j*256+k]=limit(137+29*b+14*sin(a*3.68)+16*sin(a*.2)+82*(rand()-.5)-44*(rand()<.032),20,250)
  }
 }
+// Each furnishing is built from the same geometry primitives as the terrain.
+// Small-scale silhouettes go into the static mesh once per room.
+function fitHouse(){
+ const oak=0x613b25,dark=0x342522,brass=0xb88648,linen=0xc1ab87,paint=0x435859
+ function panel(u,v,z,dx,dy,dz,c){box(u,v,z,dx,dy,dz,c)}
+ function lamp(u,v,z){
+  tube([u,v,1.67],[u,v,z+.13],.01,.01,dark)
+  tube([u,v,z+.09],[u,v,z+.16],.126,.043,brass,10)
+  tube([u,v,z-.09],[u,v,z+.088],.069,.069,0xffb75f,9,2.3)
+  tube([u,v,z-.12],[u,v,z-.09],.091,.091,dark,10)
+  for(let k of [-1,1])panel(u+.065*k,v+.032,z-.09,.01,.01,.19,dark)
+ }
+ function shelving(u,v,n){
+  panel(u,v,.01,n,.13,1.38,dark)
+  for(let j of [-1,1])panel(u+j*n*.49,v+.09,0,.045,.25,1.4,oak)
+  for(let i=0;i<6;i++){
+   let h=.095+i*.244
+   panel(u,v+.09,h,n,.28,.033,oak)
+   if(i===5)continue
+   let stop=u+n*.46
+   for(let q=u-n*.45;q<stop-.064;){
+    let w=.025+rand()*.05,H=.122+rand()*.079
+    if(rand()>.21){
+     let c=[0x833c2a,0x635436,0x3b5153,0x714038,0x947045][floor(rand()*5)]
+     panel(q,v+.171,h+.033,w,.134,H,c)
+     if(rand()<.65)panel(q,v+.24,h+.026+H*.8,w,.006,.009,brass)
+    }
+    q+=w+.01
+   }
+  }
+ }
+ function rug(u,v,l,w){
+  for(let [k,c] of [0x372421,0x95582e,0xc19e6c,0x402a24,0x732d22].entries())
+   panel(u,v,.002+k*.001,w-.051*k,l-.051*k,.001,c)
+  for(let i=0;i<floor(l/.45)-1;i++){
+   let z=v-l/2+.42+i*.45
+   for(let sign of [-1,1]){
+    let q=u+sign*w*.27
+    quad([q-.093,z,.009],[q,z+.16,.009],[q+.093,z,.009],[q,z-.16,.009],0xc29156)
+    tri([q-.07,z,.01],[q,z+.09,.01],[q+.07,z,.01],0x3a423e)
+   }
+  }
+  for(let k of [-1,1])for(let j=0;j<30;j++)panel(u+w*(j/30-.48),v+l*.5*k,.004,.009,.11,.004,linen)
+ }
+ function portraitAt(u,v,z){
+  panel(u,v,z,.65,.056,.68,dark)
+  panel(u,v+.034,z+.026,.595,.03,.628,brass)
+  panel(u,v+.056,z+.05,.54,.02,.58,0x614537)
+  for(let i of [-1,0,1]){
+   let h=z+.4-.084*(i==0),q=u+i*.148
+   tube([q,v+.074,h-.081],[q,v+.075,h+.061],.043,.064,0xc89f71,8)
+   tube([q,v+.074,z+.102],[q,v+.074,h-.086],.092,.054,0x323636)
+   panel(q,v+.145,h-.004,.117,.01,.018,0x231c1a)
+  }
+ }
+ function chest(u,v){
+  panel(u,v,0,.88,.41,.5,dark)
+  for(let j=0;j<3;j++){
+   panel(u,v+.21,.043+j*.14,.805,.06,.127,oak)
+   for(let k of [-1,1])panel(u+k*.22,v+.25,.093+j*.14,.062,.03,.024,brass)
+  }
+  panel(u,v,.5,.94,.55,.038,0x856143)
+ }
+ function desk(u,v){
+  for(let j of [-1,1])for(let k of [-1,1])panel(u+j*.444,v+k*.193,0,.053,.053,.41,oak)
+  panel(u,v,.41,1.06,.525,.055,oak)
+  for(let i=0;i<5;i++)box(u+.086*sin(i*4),v,.466+i*.004,.295,.193,.004,linen,i*.172)
+  tube([u+.37,v,.47],[u+.37,v,.6],.043,.036,0x30504b)
+  tube([u+.37,v,.6],[u+.37,v,.665],.018,.018,0x475c42)
+ }
+ function barrel(u,v){
+  tube([u,v,0],[u,v,.59],.207,.21,oak,12)
+  for(let h of [.06,.45,.54])tube([u,v,h],[u,v,h+.028],.218,.219,0x292f30,12)
+ }
+ if(P.layer===1){
+  for(let u of [8.23,12.7,19.41]){
+   tube([u,6,1.39],[u,18,1.39],.078,.078,0x825637,9)
+   for(let v of [7,10,13,16])tube([u,v,1.39],[u,v+.08,1.39],.098,.098,0x354446)
+  }
+  for(let j=0;j<7;j++)barrel(8.32+j*.55,6.4)
+  for(let j=0;j<4;j++)barrel(20.66,11.7+.55*j)
+  for(let k=0;k<9;k++)panel(9.09+k*.1,15.11,0,.036,.05,1.27,0x3a4040)
+  desk(9.55,7.51);chest(18.5,8.18);lamp(11.2,8.1,1.18);lamp(17.9,13.1,1.16)
+  return
+ }
+ if(P.layer===2){
+  for(let v=6.4;v<18;v+=1.7){
+   panel(14.5,v,1.4,13,.096,.161,oak)
+   for(let k of [-1,1])tube([14.5+k*6.4,v,.32],[14.5+k*4.91,v,1.54],.071,.061,dark,4)
+  }
+  for(let u of [10,11,18,19])chest(u,6.35)
+  portraitAt(10.33,6.71,.64);shelving(12,6.15,1.1);desk(18.56,7.53);lamp(14.75,13.85,1.28)
+  rug(15.45,12.4,3.4,1.43)
+  return
+ }
+ // Entry hall with an asymmetrical gallery and a path of brass lamps.
+ for(let v=5.33;v<14;v+=1.28){
+  panel(14.5,v,1.49,12.93,.112,.176,dark)
+  if(abs(v-9)>.82&&v<13){
+   for(let u of [13.03,15.97]){
+    panel(u,v,0,.103,.104,1.5,oak);panel(u,v,.04,.16,.143,.23,dark)
+    panel(u,v,1.36,.17,.164,.14,oak)
+   }
+  }
+ }
+ for(let u of [13.015,15.985]){
+  for(let j=0;j<31;j++){
+   let v=5.12+j*.25;if(v>8.94&&v<10.05)continue
+   panel(u,v,.085,.074,.23,.48,j%2?0x424a42:0x39433d)
+   panel(u,v,.55,.103,.252,.031,brass)
+  }
+  for(let j of [6.51,7.8,10.55,11.85]){
+   panel(u,j,.75,.12,.66,.53,dark);panel(u,j,.78,.133,.58,.46,brass)
+   panel(u,j,.8,.148,.54,.41,paint)
+   for(let k=0;k<6;k++)panel(u,j-.21+.082*k,.814,.15,.069,.23*abs(sin(k*7+j)),0x182927)
+  }
+ }
+ for(let v of [7,10.7,13.3])lamp(14.5,v,1.287)
+ rug(14.5,9.95,7.46,1.62)
+ shelving(13.63,5.11,.91);shelving(15.37,5.11,.91)
+ portraitAt(14.5,5.08,.63);chest(14.5,5.31)
+ desk(18.5,12.5);rug(18.91,12.48,2.11,2.39)
+ shelving(19.48,11.09,1.72);portraitAt(17.84,11.09,.6)
+ lamp(18.68,12.35,1.24);lamp(9.64,10.65,1.22)
+ desk(17.53,7.5);shelving(18.11,5.12,1.67);chest(20.13,5.3)
+ rug(9.65,11.38,2.99,1.68);chest(8.65,9.33);portraitAt(8.75,9.12,.72)
+ for(let k of [9.5,11.5,17.5,19.5]){
+  tube([k-.61,13.92,1.45],[k+.61,13.92,1.45],.013,.013,brass)
+  for(let j of [-1,1])for(let i=0;i<7;i++){
+   let u=k+j*(.314+.041*i)
+   let b=.29+.11*rand()
+   quad([u,13.887,b],[u+.045,13.909,b-.03],[u+.045,13.909,1.442],[u,13.887,1.442],i%2?0x854436:0x693129)
+  }
+ }
+}
+
 function terrainMesh(){
+ fitHouse()
  const timber=0x614333,trim=0x472e25
  for(let v=0;v<25;v++)for(let u=0;u<29;u++){
  let k=maze[v][u],mat=terrain(u+.5,v+.5)
@@ -336,11 +473,18 @@ function explorer(X,Y,r,player=true){
 
 }
 function props(){
+ if(!P.layer){
+ let t=S.open?limit((P.time-(S.openedAt??-10))/.83,0,1):0,angle=t*t*(3-2*t)*1.52
+ let X=12.5-.5*sin(angle),Y=9+.5*cos(angle)
+ box(X,Y,0,.084,1,1.68,0x442820,angle)
+ for(let k of [-1,1])for(let z of [.13,.89])box(X+.045*k*cos(angle),Y+.045*k*sin(angle),z,.028,.76,.63,0x663e25,angle)
+ box(X+.086*cos(angle)-.347*sin(angle),Y+.086*sin(angle)+.347*cos(angle),.674,.094,.056,.065,0xe0a658,angle)
+ }
  for(let o of things.concat(trees)){
  let {u,v,kind,id}=o;if(kind=='tree'||hypot(u-x,v-y)>17)continue
  let mat=0x784729
  if(kind=="hazard"){for(let j=0;j<9;j++){let r=j*2.4;tri([u+cos(r)*.18,v+sin(r)*.19,.017],[u+cos(r+.7)*.21,v+sin(r+.7)*.2,.017],[u+cos(r)*.067,v+sin(r)*.11,.04+.08*sin(r)**2],j%2?0xb1f1ff:0xac552f,1.6)}continue}
- if(kind=='door'){box(u,v,0,.12,1,1.7,mat);box(u+.08,v+.36,.64,.1,.09,.1,0xd59e4a);continue}
+ if(kind=='door')continue
  if(kind=='person'){explorer(u,v,pi*.68,false);continue}
  if(kind=='boat'){v+=.54;let lift=.015*sin(T*1.3)
  for(let q of [-1,1]){
@@ -353,14 +497,33 @@ function props(){
  if(kind=='bed'||kind=='chair'||kind=='table'){
  let h=kind=='table'?.47:.28,w=kind=='chair'?.36:.82,d=kind=='bed'?1:.39
  box(u,v,h,w,d,.067,mat);for(let m of [-1,1])for(let n of [-1,1])box(u+m*w*.43,v+n*d*.42,0,.041,.043,h,mat)
- if(kind=='bed'){box(u,v,h+.07,w,d,.09,0x887869);box(u,v-.3,h+.16,.54,.2,.08,0xb9aa8a)}
+ if(kind=='bed'){
+ box(u,v,h+.07,w,d,.09,0xb5a185);box(u,v-.3,h+.16,.54,.2,.08,0xd3bc91,-.11)
+ box(u,v-.5,.01,w,.06,.62,0x61371f)
+ for(let j=0;j<13;j++)box(u+(.5-j/12)*w,v+.197,h+.143,.073,.61,.039+.016*sin(j*2),j%3?0x354b50:0x495c61)
+ for(let k of [-1,1])box(u+k*.403,v+.195,.11,.025,.607,.34,0x344549)
+ }
  if(kind=='chair')box(u,v-.17,h,.34,.05,.47,mat)
  continue}
- if(kind=='altar'){box(u,v,0,.66,.43,.56,mat);for(let j=-1;j<=1;j++)tube([u+j*.178,v,.58],[u+j*.178,v,.81],.083,.036,0xf8b95c);continue}
- if(kind=='frame'||kind=='book'){box(u,v,.02,.32,.23,.071,mat);box(u,v,.095,.26,.18,.02,0xf6ce87,0,2)}
+ if(kind=='altar'){
+ box(u,v,0,.66,.43,.53,mat);box(u,v,.53,.71,.46,.05,0x39241c)
+ for(let k of [-1,1])box(u+.296*k,v+.227,.03,.027,.03,.49,0xb5813c)
+ for(let j=-1;j<=1;j++){let q=u+j*.209
+ tube([q,v,.59],[q,v,.63],.095,.076,0xe9aa40);tube([q,v,.63],[q,v,.746],.076,.05,0xc58b34);tube([q,v,.747],[q,v,.784],.038,.019,0xf4c77a)}
+ continue}
+ if(kind==='book'){
+ let level=['journal','chart','diary'].includes(id)?.49:.02
+ box(u,v,level,.29,.21,.038,0x492820,.16);box(u,v,level+.04,.258,.185,.014,0xe5c991,.16,1.3)
+ for(let j=0;j<5;j++)box(u,v-.054+j*.023,level+.056,.165,.005,.003,0x55392b,.16)
+ }else if(kind==='frame'){
+ box(u,v,.01,.29,.044,.28,mat);box(u,v+.023,.04,.24,.019,.22,0xdec38c)
+ for(let k of [-1,1])tube([u+.054*k,v+.045,.059],[u+.054*k,v+.045,.17],.046,.024,0x51342e)
+ }else if(id==='drawer'){
+ box(u,v,.491,.23,.087,.045,0xc99c4d);tube([u-.07,v,.55],[u+.07,v,.55],.019,.019,0xffd894)
+ }
  else if(id=='water'){tube([u,v,.01],[u,v,.29],.081,.061,0x75acbc);tube([u,v,.29],[u,v,.35],.04,.04,0xd8decc)}
  else {box(u,v,.01,.33,.27,.23,mat);for(let j of [-1,1])box(u+j*.11,v,.01,.03,.28,.245,0xc19b65)}
- if(id)tube([u,v,.39],[u,v,.47+.028*sin(T*3)],.023,.003,0xffda72,5,3)
+ let star=["journal","chart","diary","drawer","kit"].includes(id)?.61:.39;if(id)tube([u,v,star],[u,v,star+.08+.028*sin(T*3)],.023,.003,0xffda72,5,3)
  }
  for(let [u,v] of pits){ellipse(u,v,.015,.47,.47,0xc45a30,1.45);ellipse(u,v,.018,.423,.42,0x100c0b)}
  if(!P.layer){
@@ -466,7 +629,13 @@ function drawSoftware(data){
  if(!P.layer&&mode!="outfit")for(let lx of [13.6,15.4])warm+=.92/(.58+((fx-lx)**2+(fy-15.94)**2+(fz-1.09)**2)*2)
  let room=mode!='outfit'&&inside(fx,fy),lit=room?(S.fuse?.84:.47):light
  let textile=data===batch,woodTone=data[t+3]>data[t+5]*1.29&&data[t+3]>data[t+4]&&data[t+5]>8
- if(room)warm+=.9/(.5+(fx-14.5)**2+(fy-13.8)**2+(fz-1.2)**2)
+ if(room){
+ let nearestY=fy>12?13.3:fy>8.85?10.7:7
+ let lampX=fx>17?18.68:fx<12?9.64:14.5
+ if(fx>17)nearestY=12.35
+ if(fx<12)nearestY=10.65
+ warm+=(S.fuse?1.1:.78)/(.48+(fx-lampX)**2+(fy-nearestY)**2+(fz-1.29)**2)
+ }
  let wallFace=abs(data[t+2]-data[t+8])+abs(data[t+2]-data[t+14])>.05
  let red=data[t+3]*(lit+warm),green=data[t+4]*(lit+warm*.56),blue=data[t+5]*(lit+.12+warm*.18)
  for(let i=2;i<q.length;i++){
@@ -537,7 +706,9 @@ function setupGPU(){
  float weave=texture2D(material,world.xy*2.8+world.z*3.).r-.5;
  float albedo=1.+(color.r>color.b*1.29?wood*.56:weave*.26);
  float contact=1.-.48*(1.-smoothstep(.04,.28,distance(actor,world.xy)))*(1.-step(.012,world.z));
- if(interior){vec3 q=world-vec3(14.5,13.8,1.2);warm+=.9/(.5+dot(q,q));}
+ if(interior){float hh=world.y>12.?13.3:(world.y>8.85?10.7:7.);
+ vec3 source=world.x>17.?vec3(18.68,12.35,1.29):(world.x<12.?vec3(9.64,10.65,1.29):vec3(14.5,hh,1.29));
+ vec3 q=world-source;warm+=(house>.8?1.1:.78)/(.48+dot(q,q));}
  float grain=.94+.09*fract(sin(dot(floor(world*89.),vec3(4.51,9.71,7.23)))*498.13);
  float cone=lamp*smoothstep(.935,.993,dot(normalize(diff),dir))*max(0.,1.5-d*.12);
  vec3 finalColor=color*grain*albedo*contact*(vec3(base)*mix(vec3(1.1,1.,.93),vec3(.46,.55,.69),occlusion)+vec3(cone)+vec3(1.,.58,.22)*warm+vec3(.0,.0,.11));

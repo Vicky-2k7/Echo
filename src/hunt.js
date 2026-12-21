@@ -42,7 +42,7 @@ function update(dt){
  let sprint=forward>.76&&pref.sprint&&P.stamina>5&&!low&&!wet
  let speed=(low?1.45:wet?1.95:sprint?5.45:3.05)*(1-P.injury*.13)*(rescue?.carry?.81:1)
  let dx=(forward*cos(a)-side*sin(a))*dt*speed,dy=(forward*sin(a)+side*cos(a))*dt*speed
- let clear=(u,v)=>[-.17,.17].every(i=>[-.17,.17].every(j=>!wall(u+i,v+j)))
+ let clear=(u,v)=>(!furnished(u,v)||furnished(x,y))&&[-.17,.17].every(i=>[-.17,.17].every(j=>!wall(u+i,v+j)))
  let oldX=x,oldY=y;if(clear(x+dx,y))x+=dx;if(clear(x,y+dy))y+=dy
  let travelled=hypot(x-oldX,y-oldY);walk+=travelled*3;pace+=(travelled/max(.001,dt)-pace)*min(1,dt*12)
  if(!P.i){

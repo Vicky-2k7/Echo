@@ -1,8 +1,16 @@
+# Echo · Undertow 0.8 — Salt House
+
+The Forgotten Island now includes a furnished entry gallery, reading desk, west bell cabinet, beds and curtains, a stocked attic and a piped cellar. Restore power at the far end of the gallery. Read Iri’s diary from the front of the desk. Move close to the study drawer for the bedroom latch. Open the west door and listen for the hinges. The cellar and attic remain separate explorable areas.
+
+The explorer has a new portrait view, hair and facial geometry, harness and jacket details, smoother directional response, crouch transitions and landing compression. The motion is procedural. Large pieces of furniture obstruct movement. Small props and hanging decorations remain visual details. The portrait view is available on the first island and does not change the save. The static mesh is editable independently. The game uses its own procedural mesh so edits to the GLB do not automatically change gameplay.
+
+Run python3 build.py --test to regenerate the main game, Android asset and isolated test page. Browser-checks.txt is the latest Qt WebEngine software-renderer run. The separate relay test uses localhost and simulated clients. Physical device performance and Android compilation are unverified.
+
 ## Character inspection
 
 On the Forgotten Island pause and select Explorer. Drag to rotate and use Portrait to inspect the face. The repository includes a static mesh in assets/Explorer.glb. The animated model is generated in src/engine.js.
 
-# Undertow • mobile development build 0.7 Echo
+
 
 This is a playable expansion of Nightfall. The original game is unchanged. The new adventure uses a different save format. Old maze runs stay in Nightfall.
 
@@ -22,13 +30,13 @@ Run python3 build.py to rebuild. The sound file in audio/ouch.wav is embedded du
 The test log lists the assertions from Qt WebEngine in software mode. Keep automation separate from your real save. Browser restrictions prevented direct phone audio and vibration testing. The preview is a timed input sequence with cuts and no HUD. Its 20 fps export is independent of real device speed.
 
 
-The browser entry point inside this folder is Undertow.html. The separate single-file copy named Undertow-Echo.html contains the same game. Echo uses the Lantern save slot at the same web origin. New file URLs, devices and different addresses may have separate storage. Back up existing progress before starting a new game. Use a single tab per player.
+The browser entry point inside this folder is Undertow.html. The separate single-file copy named Undertow-Salt.html contains the same game. Echo uses the Lantern save slot at the same web origin. New file URLs, devices and different addresses may have separate storage. Back up existing progress before starting a new game. Use a single tab per player.
 
 Settings → Follow camera toggles first and third person. Near walls the view switches to first person. The first island uses animated 3D meshes with a WebGL renderer and a CPU fallback. The human is procedurally articulated, with a field bag, boots and individual limb poses. This is a stylized model. The movement is calculated from stride, joint angles and action state. It is not motion capture. Shading uses directional tones, lamp falloff, a torch cone, atmospheric coloring and simple contact shadows. Props are decorative where not interactive and some clipping remains.
 
 Try collecting the blue bottle to the right of the dock. Go through the main entrance and watch for glinting shards just inside. Approach and clear them, jump over them or step on them. A cut costs health, triggers a synthesized reaction and leaves temporary marks. Untreated bleeding lasts 18 game seconds. Open Bag and tap Bandage to stop it. Blood marks are transient and the injury persists. Spatial sound uses a listener-relative Web Audio panner on selected noises including distant knocks, surf and pickups. Some sounds remain centered. Tap the page to enable sound. The voice clip was synthesized using FFmpeg Flite with the RMS voice. Use headphones to compare left and right while turning.
 
-The 96 software-renderer checks include cuts, debris removal, bleed persistence, treatment, jumping, the synthetic voice buffer, panner construction, pickups, stride, attic and basement. The GPU shaders were separately compiled and linked under OpenGL ES. Actual WebGL playback, speaker output, phone performance and Android compilation remain unverified. The gameplay clip is an automated sequence at 20 frames per second with camera cuts. The preview uses an offline rendering of the game sound graph, including synthesized voice, at selected positions and lighting conditions. It is not a live audio capture or a device frame rate measurement.
+The 111 software-renderer checks include cuts, debris removal, bleed persistence, treatment, jumping, the synthetic voice buffer, panner construction, pickups, stride, attic and basement. The GPU shaders were separately compiled and linked under OpenGL ES. Actual WebGL playback, speaker output, phone performance and Android compilation remain unverified. The gameplay clip is an automated sequence at 20 frames per second with camera cuts. The preview uses an offline rendering of the game sound graph, including synthesized voice, at selected positions and lighting conditions. It is not a live audio capture or a device frame rate measurement.
 
 ## Start playing
 Open Undertow.html in a browser with JavaScript enabled. Turn the phone sideways. Some file previews block scripts or storage. For more reliable saves use the Wi-Fi instructions below. Tap the opening screen to enable sound. Use the same browser, address and port when you return. Local saves do not sync between phones.
@@ -52,7 +60,7 @@ Open Android in Android Studio with Android SDK 35, JDK 17 and Gradle 8.9 availa
 Edit src/state.js for the temporary brand. The launcher label is in Android/app/src/main/AndroidManifest.xml. src/world.js holds chapters and layouts. gameplay.js and trials.js contain interactions and objectives. hunt.js handles survival and pursuit. art.js and render.js build the original procedural artwork. input.js, main.js, sound.js, relay.js and ui.js handle the other game systems. Run python3 build.py to regenerate both HTML copies.
 
 ## Verification
-Run python3 build.py --test then open Verify.html in a landscape browser. Inspect the console for ECHO TOTAL 96 and any errors. This automated test uses separate QA storage. Run python3 test_relay.py with port 8787 free for the temporary database and HTTP tests.
+Run python3 build.py --test then open Verify.html in a landscape browser. Inspect the console for HOUSE TOTAL 111 and any errors. This automated test uses separate QA storage. Run python3 test_relay.py with port 8787 free for the temporary database and HTTP tests.
 
 The browser suite ran under Qt WebEngine at 844 × 390. It exercises the menu, simulated simultaneous pointer events, movement along calculated routes, inventory, documents, progression, restoration from serialized storage, injury, loss, local rescues and an ending. It uses direct positioning for some interactions and later islands, changes the clock for weather objectives and supplies prerequisite state for the last vault. It does not represent ten uninterrupted human playthroughs. The audio graph was constructed, but actual output and haptics require a physical device. The relay test uses localhost HTTP clients and a real process restart. No two physical phones were tested.
 

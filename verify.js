@@ -6,12 +6,12 @@ function route(id){
  let target=things.find(t=>t.id==id),q=[[floor(x),floor(y),[]]],visited=new Set()
  for(let [u,v,path] of q){
  if(visited.has(u+','+v))continue;visited.add(u+','+v)
- if(u==floor(target.u)&&v==floor(target.v)){
+ if(u==floor(target.u)&&v==floor(target.v)||furnished(target.u,target.v)&&hypot(target.u-u-.5,target.v-v-.5)<=1.16){
  for(let [i,j] of path){let dx=i+.5-x,dy=j+.5-y;a=Math.atan2(dy,dx);forward=.94;let d=hypot(dx,dy),l=0
  while(d>.065&&l++<100){update(.012);if(!active)throw Error('unexpected loss '+id);d=hypot(i+.5-x,j+.5-y)}
- if(l>=100)throw Error('stuck '+id);forward=0}
- interact();return}
- for(let [i,j] of [[u+1,v],[u-1,v],[u,v-1],[u,v+1]])if(!wall(i,j)&&!pits.some(([a,b])=>floor(a)==i&&floor(b)==j))q.push([i,j,[...path,[i,j]]])
+ if(l>=100)throw Error('stuck '+id+' at '+x+','+y+' targeting '+i+','+j);forward=0}
+ a=Math.atan2(target.v-y,target.u-x);if(nearest()!==target)throw Error('wrong focus '+id);interact();return}
+ for(let [i,j] of [[u+1,v],[u-1,v],[u,v-1],[u,v+1]])if(!wall(i,j)&&!furnished(i+.5,j+.5)&&!pits.some(([a,b])=>floor(a)==i&&floor(b)==j))q.push([i,j,[...path,[i,j]]])
  }
  throw Error('unreachable '+id)
 }
@@ -181,4 +181,16 @@ try{
  ok(true,'gait geometry')
  pose(...start);ok(!motion.land&&!motion.roll,'reset motion')
  console.error('MOTION TOTAL '+count)
+}catch(e){console.error('FAILED '+e.stack)}
+try{
+ newGame();arrive();pose(18.5,13.35);forward=.52
+ for(let i=0;i<36;i++)update(.015)
+ forward=0
+ ok(!furnished(x,y)&&y>12.87&&y<13.2,'desk stops movement')
+ ok(nearest()?.id==='journal','diary in reach from desk edge')
+ interact();ok(mode==='read'&&S.journal,'read from desk');click('Return')
+ pose(18.5,12.5);side=1;for(let j=0;j<28;j++)update(.015);side=0
+ ok(!furnished(x,y),'old save can leave furniture')
+ pose(14.5,13.5);pref.follow=false;P.time=160;render();hud()
+ console.error('HOUSE TOTAL '+count)
 }catch(e){console.error('FAILED '+e.stack)}
