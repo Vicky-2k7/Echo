@@ -1,3 +1,7 @@
+## Character inspection
+
+On the Forgotten Island pause and select Explorer. Drag to rotate and use Portrait to inspect the face. The repository includes a static mesh in assets/Explorer.glb. The animated model is generated in src/engine.js.
+
 # Undertow • mobile development build 0.7 Echo
 
 This is a playable expansion of Nightfall. The original game is unchanged. The new adventure uses a different save format. Old maze runs stay in Nightfall.

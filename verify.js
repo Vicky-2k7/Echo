@@ -157,3 +157,12 @@ try{
  newGame();arrive();P.time=175;ttl=0;pref.quality=2;layout();pose(14.5,18);watcher.wake();g=[14.5,16.3];grace=0;watcher.tick(.2);grace=6;torch=true;render();hud()
  console.error('ECHO TOTAL '+count)
 }catch(e){console.error('FAILED '+e.message+' '+e.stack)}
+try{
+ newGame();arrive();pauseGame();click('Explorer')
+ ok(mode==='outfit'&&!active,'inspect while paused')
+ $('detail').click();coast.draw();ok(kit.distance<1,'portrait zoom')
+ let mesh=coast.asset()
+ ok(mesh.length>18000&&mesh.length%18===0&&mesh.every(Number.isFinite),'finite explorer geometry')
+ $('closeGear').click();ok(mode==='pause','close inspection')
+ console.error('CHARACTER CHECKS '+count)
+}catch(e){console.error('FAILED '+e.stack)}

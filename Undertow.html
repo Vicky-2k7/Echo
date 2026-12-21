@@ -21,10 +21,10 @@ h1,h2{font:normal clamp(24px,8vmin,62px) Georgia;letter-spacing:.035em;margin:1v
 #msg{color:#fcd18e;user-select:text}label{display:flex;align-items:center;justify-content:space-between;min-height:37px;border-bottom:1px solid #e5d7b81c}
 #paper{z-index:3}#rotate{display:none;z-index:5}[hidden]{display:none!important}
 @media(orientation:portrait){#rotate{display:flex;background:#08111b;justify-content:center;text-align:center}}
-</style>
+#gear{position:fixed;left:0;top:0;width:100%;height:100%;padding:6vh 5vw}#gear button{margin:6px}#gear aside{position:absolute;bottom:6%;right:5%}#gear small{display:block}</style>
 <canvas id=c></canvas><div id=veil></div>
 <div id=hud hidden><div id=stats></div><div id=goal></div><div id=compass></div><div id=danger></div><div id=tip></div><div id=dot>+</div><div id=pad><span>RUN</span><div id=stick></div></div><button id=lure hidden>Stone</button><button id=use>Pulse</button><button id=jump>Jump</button><button id=turn>180°</button><button id=duck>Low</button><button id=light>Lamp</button><button id=act hidden>Use</button><div id=tools><button id=bag>Bag</button><button id=map>Map</button><button id=pause>II</button></div></div>
-<div id=menu hidden><section id=panel></section></div><canvas id=paper hidden></canvas><div id=rotate>↻ &nbsp; Turn your phone sideways</div>
+<div id=menu hidden><section id=panel></section></div><section hidden id=gear><small>FIELD KIT</small><p>Drag to rotate</p><aside><button id=detail>Portrait</button><button id=closeGear>Back</button></aside></section><canvas id=paper hidden></canvas><div id=rotate>↻ &nbsp; Turn your phone sideways</div>
 <script>// state
 const $=s=>document.getElementById(s),ctx=$('c').getContext('2d',{alpha:false}),pi=Math.PI,{sin,cos,hypot,floor,abs,min,max}=Math,limit=(a,b,c)=>max(b,min(a,c))
 let random=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('')
@@ -549,27 +549,69 @@ function explorer(X,Y,r,player=true){
  if(prev)for(let i=0;i<n;i++){let j=(i+1)%n;quad(prev[i],prev[j],chain[j],chain[i],c)}
  prev=chain
  }}
- let coat=player?0x9c5130:0x55705e,pants=0x3a474c,flesh=0xb77952,leather=0x39261f,strap=0x574033
+ let coat=player?0x965027:0x55705e,pants=0x3a474c,flesh=0xbf8057,leather=0x39261f,strap=0x574033
  let shoulders=hips+.254+.005*sin(T*2.4)-.045*crouch
  skin([[0,0,hips-.075,.093,.07],[0,0,hips-.02,.105,.078],[0,lean*.45,hips+.063,.088,.068],[0,lean,shoulders-.06,.127,.076],[0,lean,shoulders,.143,.066],[0,lean,shoulders+.036,.062,.048],[0,lean,shoulders+.042,.008,.014]],coat,16)
+ for(let j=0;j<6;j++){
+ let u=lean*(.52+j*.084)+.074
+ let anchor=pt(0,u,hips+.06+j*.028)
+ box(anchor[0],anchor[1],anchor[2],.012,.009,.02,0x523423,r)
+ }
+ for(let k of [-1,1]){
+ let q=pt(.048*k,lean*.88+.069,shoulders-.114)
+ box(q[0],q[1],q[2],.018,.043,.053,0x7b4021,r)
+ box(q[0],q[1],q[2]+.04,.022,.048,.016,0xb86332,r)
+ }
  skin([[0,0,hips-.01,.109,.084],[0,0,hips+.023,.108,.083]],leather)
  // Jacket darts, collar, waist folds and stitched hem
  for(let j=0;j<4;j++)skin([[0,lean*.42,hips+.019+j*.013,.107-j*.004,.082-j*.003],[0,lean*.44,hips+.027+j*.013,.098-j*.003,.078-j*.003]],j%2?0x81391d:coat,16)
  skin([[0,lean,shoulders-.01,.091,.076],[0,lean-.01,shoulders+.023,.082,.067],[0,lean-.014,shoulders+.044,.073,.061],[0,lean,shoulders+.029,.051,.051]],0x473128,16)
- let head=shoulders+.112+.004*s*cos(t),neck=lean+.018
- skin([[0,lean,shoulders,.043,.04],[0,neck,head-.068,.037,.039],[0,neck+.014,head-.053,.043,.052],[0,neck+.01,head-.025,.058,.064],[0,neck,head+.018,.061,.067],[0,neck,head+.066,.048,.053],[0,neck,head+.08,.008,.013]],flesh,14)
- skin([[0,neck-.033,head-.043,.044,.039],[0,neck-.012,head+.019,.064,.069],[0,neck-.003,head+.053,.062,.066],[0,neck,head+.082,.035,.038],[0,neck,head+.088,.001,.001]],0x211919,16)
- // Individually tapered locks follow head motion.
- for(let f=0;f<32;f++){
- let angle=f*2.39996,dx=cos(angle),dy=sin(angle),z=.019+.018*sin(f*17)
- let root=pt(dx*.046,neck+dy*.046,head+.067),tip=pt(dx*.066-.01,neck+dy*.072,head+z-.034+.04*dy)
- tube(root,tip,.017,.004,f%4==0?0x503027:0x2d201e,5)
+ let head=shoulders+.109+.004*s*cos(t),neck=lean+.018
+ // Portrait mesh. Local coordinates are shared by the in-game and field views.
+ const face=(u,v,z)=>pt(u,neck+v,head+z)
+ function ovalPart(u,v,z,w,d,h,c,n=12){
+  let rows=[]
+  for(let j=0;j<7;j++){let b=pi*(j/6-.5);rows.push([u,neck+v,head+z+h*sin(b),w*cos(b),d*cos(b)])}
+  skin(rows,c,n)
  }
- tube(pt(0,neck+.067,head+.009),pt(0,neck+.083,head-.021),.006,.009,flesh)
- tube(pt(-.018,neck+.063,head-.033),pt(.018,neck+.063,head-.033),.002,.002,0x59322a)
+ skin([[0,lean,shoulders,.044,.039],[0,neck,head-.074,.036,.04],[0,neck+.018,head-.062,.027,.04],[0,neck+.017,head-.052,.043,.052],[0,neck+.011,head-.021,.054,.056],[0,neck+.006,head-.006,.058,.062],[0,neck+.005,head+.012,.058,.058],[0,neck,head+.026,.059,.066],[0,neck-.002,head+.059,.052,.055],[0,neck,head+.079,.019,.026]],flesh,24)
+ // Scarf and chest webbing
+ skin([[0,lean,shoulders-.019,.088,.083],[0,lean+.01,shoulders+.013,.082,.077],[0,lean+.005,shoulders+.024,.067,.069],[0,lean+.004,shoulders+.04,.062,.06]],0x6b2923,24)
+ for(let j=0;j<4;j++)tube(pt(-.058,lean+.037,shoulders+.014+j*.006),pt(.026,lean+.079,shoulders-.012+j*.006),.006,.005,0xa3422b,7)
  for(let k of [-1,1]){
- tube(pt(.06*k,neck,head-.021),pt(.061*k,neck,head+.008),.01,.009,flesh)
- tube(pt(.013*k,neck+.064,head+.007),pt(.043*k,neck+.052,head+.01),.004,.005,0x311e1a)
+ let A=pt(.085*k,lean+.027,shoulders+.016),B=pt(.072*k,lean+.071,shoulders-.058),C=pt(.061*k,lean*.56+.068,hips+.053)
+ tube(A,B,.016,.014,leather);tube(B,C,.014,.012,leather)
+ tube(plus(B,sub(C,B),.2),plus(B,sub(C,B),.31),.017,.017,0xcc9b57)
+ for(let j=0;j<3;j++)tube(pt(k*.116,lean+.032,shoulders-.03-j*.009),pt(k*.142,lean+.024,shoulders-.042-j*.009),.004,.004,0x66361e,5)
+ }
+ // Sideburns, hairline and swept fringe
+ skin([[0,neck-.033,head-.046,.037,.038],[0,neck-.03,head-.01,.055,.05],[0,neck-.018,head+.031,.062,.062],[0,neck-.006,head+.057,.064,.071],[0,neck-.009,head+.081,.045,.048],[0,neck,head+.094,.003,.004]],0x261b18,22)
+ for(let j=0;j<54;j++){
+ let angle=j*2.39996,dx=cos(angle),dy=sin(angle)
+ let root=face(dx*.041,dy*.047-.009,.078+.006*sin(j*4))
+ let mid=face(dx*.059-.007,dy*.063-.006,.048+.013*sin(j*7))
+ let tip=face(dx*.058-.009,dy*.065-.005,.002+.042*dy+.011*cos(j*16))
+ let pigment=[0x39261c,0x261c1a,0x19171a,0x4a3022][j%4]
+ tube(root,mid,.013,.009,pigment,5);tube(mid,tip,.009,.001,pigment,5)
+ }
+ tube(face(0,.061,.02),face(0,.078,-.019),.004,.009,0xd09263,10)
+ ovalPart(0,.071,-.019,.012,.008,.006,0xc78457)
+ ovalPart(0,.065,-.036,.019,.005,.003,0x733b32)
+ ovalPart(0,.065,-.04,.014,.004,.0025,0xac614e)
+ let blinkNow=sin(T*1.82)>.993||hurt>1.53
+ for(let k of [-1,1]){
+ ovalPart(.058*k,-.003,-.008,.009,.012,.019,0xae6543)
+ ovalPart(.063*k,.004,-.006,.004,.007,.011,0x744330)
+ let ex=.024*k
+ ovalPart(ex,.059,.003,.013,.004,.005,0x593421)
+ if(!blinkNow){
+ ovalPart(ex,.061,.003,.0105,.003,.0032,0xba9c7a)
+ ovalPart(ex,.065,.003,.0039,.002,.0039,0x221d19)
+ ovalPart(ex+.001,.067,.004,.001,.0007,.001,0xe8dca7,6)}
+ tube(face(.009*k,.066,.013),face(.033*k,.058,.019),.0037,.004,0x352620)
+ tube(face(.033*k,.058,.019),face(.047*k,.044,.014),.004,.0015,0x352620)
+ // Sideburn and jaw contour
+ tube(face(.054*k,.016,-.014),face(.049*k,.022,-.034),.005,.002,0x563323,6)
  // Foot support phase, bent-knee solution and roll from heel to toe.
  let cycle=t+k*pi/2,step=s*sin(cycle)*(forward<-.2?-1:1),swing=max(0,cos(cycle))
  let lift=swing*swing*s*(.079+.096*run)*(k<0&&P.injury?.49:1)+dz*(k<0?.36:.09)
@@ -749,6 +791,7 @@ function tileScene(){
  }
 }
 function drawTiles(gl=null){
+ if(mode==="outfit")return
  for(let c of cells){
  let dx=c.u-eye[0],dy=c.v-eye[1],dist=dx*cos(a)+dy*sin(a)
  if(dist< -c.r||dist-c.r>26)continue
@@ -773,8 +816,8 @@ function drawSoftware(data){
  for(let k of q){k[2]=1/k[2];k[0]=w*.5+focal*k[0]*k[2];k[1]=h*.5-focal*k[1]*k[2]}
  let fx=data[t],fy=data[t+1],fz=data[t+2]
  let warm=0
- if(!P.layer)for(let lx of [13.6,15.4])warm+=.92/(.58+((fx-lx)**2+(fy-15.94)**2+(fz-1.09)**2)*2)
- let room=inside(fx,fy),lit=room?(S.fuse?.84:.47):light
+ if(!P.layer&&mode!="outfit")for(let lx of [13.6,15.4])warm+=.92/(.58+((fx-lx)**2+(fy-15.94)**2+(fz-1.09)**2)*2)
+ let room=mode!='outfit'&&inside(fx,fy),lit=room?(S.fuse?.84:.47):light
  let textile=data===batch,woodTone=data[t+3]>data[t+5]*1.29&&data[t+3]>data[t+4]&&data[t+5]>8
  if(room)warm+=.9/(.5+(fx-14.5)**2+(fy-13.8)**2+(fz-1.2)**2)
  let wallFace=abs(data[t+2]-data[t+8])+abs(data[t+2]-data[t+14])>.05
@@ -795,7 +838,7 @@ function drawSoftware(data){
  let X=eye[0]+(vx+(col-w*.5)*rx)/z,Y=eye[1]+(vy+(col-w*.5)*ry)/z,Z=eye[2]+vz/z
  let u=((X+Z*1.35+1)*32+.5)|0,v=((Y+Z*.84+1)*32+.5)|0
  let iz=(v<<10)+u,ref=Z*48+3
- let shade=room?0:((shadow[iz]>ref)+(shadow[iz+1]>ref)+(shadow[iz+1024]>ref)+(shadow[iz+1025]>ref))*.25
+ let shade=room||mode=='outfit'?0:((shadow[iz]>ref)+(shadow[iz+1]>ref)+(shadow[iz+1024]>ref)+(shadow[iz+1025]>ref))*.25
  let pattern=grain[((((wallFace?Z:Y)*194|0)&255)<<8)+(((X+Y*.19)*91|0)&255)]-130
  let gain=(1-fog)*(1+pattern*(textile?.00083:woodTone?.00255:.0013))*(1-shade*.49)
  if(!room&&Z<.008)gain*=1-.43*max(0,1-((X-x)*3.9)**2-((Y-y)*5)**2)
@@ -827,7 +870,7 @@ function setupGPU(){
  uniform float ambient,haze,lamp,house;
  uniform sampler2D sunDepth,material;
  uniform vec2 actor;
- uniform float below;
+ uniform float below,studioMode;
  uniform vec3 eye,dir;
  varying vec3 world,color;
  void main(){
@@ -851,6 +894,7 @@ function setupGPU(){
  float grain=.94+.09*fract(sin(dot(floor(world*89.),vec3(4.51,9.71,7.23)))*498.13);
  float cone=lamp*smoothstep(.935,.993,dot(normalize(diff),dir))*max(0.,1.5-d*.12);
  vec3 finalColor=color*grain*albedo*contact*(vec3(base)*mix(vec3(1.1,1.,.93),vec3(.46,.55,.69),occlusion)+vec3(cone)+vec3(1.,.58,.22)*warm+vec3(.0,.0,.11));
+ if(studioMode>.5)finalColor=color*albedo*vec3(1.16,1.1,1.14);
  gl_FragColor=vec4(mix(finalColor,vec3(.37,.48,.54),min(.92,d*haze)),1.);
  }`]]){
  let shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader)
@@ -866,7 +910,7 @@ function drawGPU(moving,rebuild){
  let loc=n=>gl.getUniformLocation(program,n)
  for(let [k,v] of Object.entries({eye,dir,right,up}))gl.uniform3fv(loc(k),v)
  for(let [k,v] of Object.entries({ambient:light,haze,lamp:+torch,house:S.fuse?.91:.58}))gl.uniform1f(loc(k),v)
- gl.uniform1f(loc('below'),P.layer?1:0);gl.uniform2f(loc('actor'),x,y)
+ gl.uniform1f(loc('studioMode'),mode==='outfit'?1:0);gl.uniform1f(loc('below'),P.layer?1:0);gl.uniform2f(loc('actor'),x,y)
  if(rebuild){
  if(!shadowTex){shadowTex=gl.createTexture();grainTex=gl.createTexture()}
  for(let [tex,n,arr,k] of [[shadowTex,N,shadow,0],[grainTex,256,grain,1]]){
@@ -883,7 +927,7 @@ function drawGPU(moving,rebuild){
  }
 }
 function draw(){
- let rebuild=false
+ let rebuild=false,studio=mode==="outfit"
  if(!canvas){canvas=document.createElement('canvas');setupGPU();if(!gpu){canvas=document.createElement('canvas');context=canvas.getContext('2d')}}
  if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=new Float32Array(w*h)}}
  if(layer!==maze){batch=[];seed=164;terrainMesh();scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
@@ -899,15 +943,22 @@ function draw(){
  let u=x+(eye[0]-sa*s-x)*j,v=y+(eye[1]+ca*s-y)*j
  if(wall(u-.11,v)||wall(u+.11,v)||wall(u,v+.11)||wall(u,v-.11)){safe=false;break}}
  if(safe){eye[0]-=sa*s;eye[1]+=ca*s}}
- let tilt=(fp?-.135:-.169-min(.052,max(0,1.8-dist)*.1))-pitch*1.48
+ if(studio){fp=false;eye=[x-ca*kit.distance,y-sa*kit.distance,kit.height];T=elapsed;light=1.13;haze=0}
+ let tilt=studio?0:(fp?-.135:-.169-min(.052,max(0,1.8-dist)*.1))-pitch*1.48
  dir=[ca*cos(tilt),sa*cos(tilt),sin(tilt)];right=[-sa,ca,0];up=cross(dir,right)
  focal=w/(2*Math.tan(pref.fov*pi/360)+pace*.018)
  vista(ctx,w,h,T,.5+Math.tan(tilt)*focal/h,light*.8)
- batch=[];props();if(!fp){portrait=true;explorer(x,y,a);portrait=false}
+ if(studio){
+ let grad=ctx.createRadialGradient(w*.48,h*.35,5,w*.5,h*.5,w*.67)
+ grad.addColorStop(0,'#526764');grad.addColorStop(.55,'#12272c');grad.addColorStop(1,'#030c12')
+ rect(ctx,grad,0,0,w,h);focal=h*.93
+ }
+ batch=[];if(!studio)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
  if(gpu&&!gpu.isContextLost())drawGPU(new Float32Array(batch),rebuild)
  else if(context){image.data.fill(0);zbuf.fill(0);drawTiles();drawSoftware(batch);context.putImageData(image,0,0)}
  else {canvas=null;layer=null;gpu=null;return}
  ctx.drawImage(canvas,0,0)
+ if(studio)return
  for(let lx of [13.6,15.4]){
  let q=sub([lx,15.94,1.08],eye),d=dot(q,dir)
  if(P.layer||d<.28||y<15)continue
@@ -947,7 +998,11 @@ function draw(){
  if(blink>0)rect(ctx,'rgba(200,220,245,'+blink+')',0,0,w,h)
  if(fp&&gesture>0)hand(ctx,w*.7,h*(1-.21*sin(pi*gesture/.9)),h*.14,1)
 }
-return {draw,mode:()=>gpu?'webgl':'software'}
+function asset(){
+ let before=batch;batch=[];explorer(0,0,pi/2,true)
+ let raw=batch;batch=before;return raw
+}
+return {draw,asset,mode:()=>gpu?'webgl':'software'}
 })()
 
 // injury
@@ -1415,7 +1470,7 @@ function newGame(){db.run=fresh();hydrate(db.run);save();cinema('intro')}
 function play(){unlock();release();mode='run';active=true;$('menu').hidden=$('paper').hidden=true;$('hud').hidden=false;last=performance.now();hud()}
 function pauseGame(){
  if(!active)return
- save();show('pause','Shelter',I[0], [['Resume',play],['Settings',()=>settings(play)],['Journal',journalList],...(rescue?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
+ save();show('pause','Shelter',I[0], [['Resume',play],...(P.i===0?[['Explorer',outfit]]:[]),['Settings',()=>settings(play)],['Journal',journalList],...(rescue?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
 }
 function journalList(){show('journal','Field notes',P.read.map(s=>s.replace(/</g,'&lt;')).join('<br><br>')||'No documents yet.',[['Back',play]])}
 function profile(){let p=db.run;show('profile','Explorer','Private rescues • '+db.wins+'<br>Islands charted • '+(p?p.unlocked+1:0)+'<br>Survivors helped • '+Object.values(p?.worlds||{}).filter(w=>w.stranger).length+'<br>Documents • '+(p?.read.length||0),[['Back',home]])}
@@ -1430,6 +1485,21 @@ function settings(back){
  show('prefs','Settings','Changes save automatically.',[['Done',back]],fields.map(([k,label,l,h])=>'<label>'+label+(Array.isArray(l)?'<select id=p-'+k+'>'+l.map((v,i)=>'<option value="'+(k=='fps'?v:i)+'">'+v+'</option>').join('')+'</select>':h?'<input id=p-'+k+' type=range min='+l+' max='+h+'>':'<input id=p-'+k+' type=checkbox>')+'</label>').join(''))
  for(let [k] of fields){let el=$('p-'+k),prop=el.type=='checkbox'?'checked':'value';el[prop]=pref[k];el.oninput=()=>{pref[k]=prop=='checked'?el.checked:+el.value;layout();unlock();store()}}
 }
+
+const kit={yaw:pi-.38,height:.49,distance:1.08}
+function outfit(){
+ mode='outfit';$('menu').hidden=true;$('gear').hidden=false;elapsed=0;coast.draw()
+}
+$('closeGear').onclick=()=>{$('gear').hidden=true;play();pauseGame()}
+$('detail').onclick=()=>{
+ let zoom=kit.distance>1
+ kit.distance=zoom?.55:1.08;kit.height=zoom?.71:.49
+ $('detail').textContent=zoom?'Full body':'Portrait'
+}
+let orbitX=null
+$('gear').onpointerdown=e=>{if(e.target.tagName!=='BUTTON')orbitX=e.clientX}
+$('gear').onpointermove=e=>{if(orbitX!==null){kit.yaw+=(e.clientX-orbitX)*6/innerWidth;orbitX=e.clientX}}
+$('gear').onpointerup=$('gear').onpointercancel=()=>orbitX=null
 
 // main
 function hand(b,x,y,s,dir){
@@ -1494,7 +1564,7 @@ function frame(now){
  if(active){while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
  render();if(now>uiClock){hud();uiClock=now+95}}
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()
- else if(mode=='home')landscape(elapsed)
+ else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
 }
 document.title=brand.title;onresize=()=>{resize();if(!active&&mode!='home')render();if(mode=='chart')drawMap()}
 hydrate(fresh());layout();cinema('launch');requestAnimationFrame(frame)

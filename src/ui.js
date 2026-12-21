@@ -19,7 +19,7 @@ function newGame(){db.run=fresh();hydrate(db.run);save();cinema('intro')}
 function play(){unlock();release();mode='run';active=true;$('menu').hidden=$('paper').hidden=true;$('hud').hidden=false;last=performance.now();hud()}
 function pauseGame(){
  if(!active)return
- save();show('pause','Shelter',I[0], [['Resume',play],['Settings',()=>settings(play)],['Journal',journalList],...(rescue?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
+ save();show('pause','Shelter',I[0], [['Resume',play],...(P.i===0?[['Explorer',outfit]]:[]),['Settings',()=>settings(play)],['Journal',journalList],...(rescue?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
 }
 function journalList(){show('journal','Field notes',P.read.map(s=>s.replace(/</g,'&lt;')).join('<br><br>')||'No documents yet.',[['Back',play]])}
 function profile(){let p=db.run;show('profile','Explorer','Private rescues • '+db.wins+'<br>Islands charted • '+(p?p.unlocked+1:0)+'<br>Survivors helped • '+Object.values(p?.worlds||{}).filter(w=>w.stranger).length+'<br>Documents • '+(p?.read.length||0),[['Back',home]])}
@@ -34,3 +34,18 @@ function settings(back){
  show('prefs','Settings','Changes save automatically.',[['Done',back]],fields.map(([k,label,l,h])=>'<label>'+label+(Array.isArray(l)?'<select id=p-'+k+'>'+l.map((v,i)=>'<option value="'+(k=='fps'?v:i)+'">'+v+'</option>').join('')+'</select>':h?'<input id=p-'+k+' type=range min='+l+' max='+h+'>':'<input id=p-'+k+' type=checkbox>')+'</label>').join(''))
  for(let [k] of fields){let el=$('p-'+k),prop=el.type=='checkbox'?'checked':'value';el[prop]=pref[k];el.oninput=()=>{pref[k]=prop=='checked'?el.checked:+el.value;layout();unlock();store()}}
 }
+
+const kit={yaw:pi-.38,height:.49,distance:1.08}
+function outfit(){
+ mode='outfit';$('menu').hidden=true;$('gear').hidden=false;elapsed=0;coast.draw()
+}
+$('closeGear').onclick=()=>{$('gear').hidden=true;play();pauseGame()}
+$('detail').onclick=()=>{
+ let zoom=kit.distance>1
+ kit.distance=zoom?.55:1.08;kit.height=zoom?.71:.49
+ $('detail').textContent=zoom?'Full body':'Portrait'
+}
+let orbitX=null
+$('gear').onpointerdown=e=>{if(e.target.tagName!=='BUTTON')orbitX=e.clientX}
+$('gear').onpointermove=e=>{if(orbitX!==null){kit.yaw+=(e.clientX-orbitX)*6/innerWidth;orbitX=e.clientX}}
+$('gear').onpointerup=$('gear').onpointercancel=()=>orbitX=null
