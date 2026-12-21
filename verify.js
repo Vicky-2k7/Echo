@@ -1,0 +1,159 @@
+let count=0
+function ok(v,n){if(!v)throw Error('FAILED '+n);count++;console.error('PASS '+n)}
+function click(t){let e=[...document.querySelectorAll('#choices button')].find(e=>e.textContent==t);if(!e)throw Error(mode+' missing '+t);e.click()}
+function at(id){let t=things.find(t=>t.id==id);if(!t)throw Error('Missing '+id);x=t.u;y=t.v;interact()}
+function route(id){
+ let target=things.find(t=>t.id==id),q=[[floor(x),floor(y),[]]],visited=new Set()
+ for(let [u,v,path] of q){
+ if(visited.has(u+','+v))continue;visited.add(u+','+v)
+ if(u==floor(target.u)&&v==floor(target.v)){
+ for(let [i,j] of path){let dx=i+.5-x,dy=j+.5-y;a=Math.atan2(dy,dx);forward=.94;let d=hypot(dx,dy),l=0
+ while(d>.065&&l++<100){update(.012);if(!active)throw Error('unexpected loss '+id);d=hypot(i+.5-x,j+.5-y)}
+ if(l>=100)throw Error('stuck '+id);forward=0}
+ interact();return}
+ for(let [i,j] of [[u+1,v],[u-1,v],[u,v-1],[u,v+1]])if(!wall(i,j)&&!pits.some(([a,b])=>floor(a)==i&&floor(b)==j))q.push([i,j,[...path,[i,j]]])
+ }
+ throw Error('unreachable '+id)
+}
+try{
+elapsed=1;sequenceFrame();ok(mode=='launch','launch')
+home();db.run=null;home();click('New Game');elapsed=2;sequenceFrame();ok(mode=='intro','cinematic '+mode)
+paper.click();ok(active,'arrival')
+$('map').click();drawMap();ok(!paper.hidden,'map');paper.click()
+let ev=(type,id,u,v)=>$('c').dispatchEvent(new PointerEvent('pointer'+type,{pointerId:id,clientX:u,clientY:v,bubbles:true}))
+let startA=a;ev('down',1,143,280);ev('down',2,480,140);ev('move',1,143,192);ev('move',2,560,150);update(.02);ok(forward>.8&&a>startA&&y<21.5,'two pointers')
+ev('up',1,143,192);ev('up',2,560,150);ok(!forward,'release')
+newGame();arrive();route('water');ok(P.bag.water==2,'walk to water')
+bag();$('item-water').click();ok(P.bag.water==1&&P.water>99,'water consumed')
+route('journal');ok(mode=='read'&&P.read.length==1,'read diary');click('Return')
+route('drawer');ok(P.bag.latch,'east study')
+route('cellar');ok(P.layer==1,'cellar')
+route('diary');click('Return');route('return');ok(P.layer==0,'return upstairs')
+save();db=JSON.parse(localStorage.getItem(slot));resume();ok(!things.some(t=>t.id=='water'||t.id=='drawer')&&P.bag.latch,'reload prevents duplicate items')
+at('door');x=13.5;ok(S.open,'unlocked door')
+route('attic');ok(P.layer==2,'attic')
+route('chart');click('Return');route('return')
+route('box');click('◆');click('◆');click('◆');ok(mode=='read'&&!P.loss,'wrong puzzle safe');click('Return')
+interact();for(let s of I[4])click(s)
+ok(S.box&&P.bag.key,'cabinet solved');click('Return')
+route('boat');ok(P.unlocked==1&&!S.stranger,'optional survivor skipped');click('Whispering Forest');ok(P.i==1,'sailing')
+at('boat');click('Forgotten Island');ok(S.box&&!things.some(t=>t.id=='box'),'revisit')
+at('stranger');click('Give water');ok(S.stranger&&things.some(t=>t.id=='cache'),'survivor reward');click('Return')
+at('camp');P.water=P.food=0;P.health=1;for(let i=0;i<160&&active;i++)update(.025)
+ok(mode=='loss','empty supplies');click('Checkpoint');ok(P.health>=60&&P.food>0,'checkpoint')
+damage(20,'hurt');consume('bandage');ok(!P.injury,'bandage');grace=0;[x,y]=pits[0];update(.01);ok(mode=='loss','trap')
+click('Pass this phone');at('bandage');at('fallen');ok(rescue.carry,'stabilized');at('boat');ok(mode=='found','extraction');click('Continue')
+ok(P===db.run&&S.stranger&&!P.loss,'resume after rescue')
+pauseGame();click('Settings');$('p-quality').value='0';$('p-quality').oninput();click('Done');ok(W==480,'graphics preset')
+pref.quality=1;layout();pose(...start);render();hud();console.error('COMPLETE '+count)
+}catch(e){console.error(e.message+' '+e.stack)}
+function paths(){
+ let reachable=new Set(),q=[[14,21]]
+ for(let [u,v] of q){if(reachable.has(u+','+v))continue;reachable.add(u+','+v)
+ for(let [i,j] of [[u+1,v],[u-1,v],[u,v-1],[u,v+1]])if(!wall(i,j)&&!pits.some(([a,b])=>floor(a)==i&&floor(b)==j))q.push([i,j])}
+ for(let t of things)if(!reachable.has([floor(t.u),floor(t.v)].join(',')))throw Error('BLOCKED '+P.i+' '+t.id)
+}
+try{
+ newGame();arrive();P.unlocked=1
+ for(let n=1;n<10;n++){
+ P.i=n;buildWorld();paths();render()
+ at('journal');click('Return')
+ if(n==1)low=true
+ if(n==3)at('south')
+ if(n==3||n==7)at('east')
+ if(n==4)at('rope')
+ if(n==6)P.time=174
+ if(n==8)P.time=pi*8-P.seed
+ if(n==9)P.worlds[0]={box:true}
+ at('task');if(n==2){for(let z=0;z<3;z++)click('Descend');click('Pry lens free')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
+ at('box');for(let s of I[4])click(s);ok(S.box,'key '+n);click('Return')
+ if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9)click(islands[n+1][0])
+ }
+ click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)
+}catch(e){console.error(e.message+' '+e.stack)}
+newGame();arrive()
+try{
+ pref.sprint=true;low=false;grace=0;panic=30;g=[x,y-1.7];let prev=P.health
+ for(let i=0;i<90&&P.health==prev;i++)update(.025)
+ ok(P.health<prev&&P.injury,'Warden pursuit and injury')
+ $('use').onpointerdown();ok(stun>0,'pulse')
+ $('jump').onpointerdown();ok(air>0,'jump')
+ $('duck').onpointerdown();ok(low,'crouch')
+ $('light').onpointerdown();let bat=P.battery;update(.1);ok(P.battery<bat,'lamp drain')
+ give('food');P.food=5;consume('food');ok(P.food==48,'food use')
+ P.time=180;let dark=day();P.time=60;ok(day()>dark,'daylight')
+ let s=P.seed;P.seed=0;P.time=24;ok(rain(),'squall');P.seed=s
+ for(let v of ['stone','grass','wood','mud','sand','water'])footstep(v)
+ ok(!!master,'audio graph')
+ P.i=0;P.layer=0;buildWorld();at('cellar');die('test');click('Pass this phone');at('bandage');at('cellar');at('fallen');ok(rescue.carry,'cellar search')
+ at('return');at('boat');click('Continue');ok(P.layer===1,'restore cellar')
+ home();click('Player Profile');ok(mode=='profile','profile');click('Back');click('Achievements');ok(mode=='awards','awards')
+ click('Back');click('Continue Adventure');ok(P.layer==1,'continue')
+ console.error('ALL CHECKS '+count)
+}catch(e){console.error(e.message+' '+e.stack)}
+newGame();arrive();render();hud()
+try{
+ newGame();arrive();pose(14.76,13.75);forward=.78
+ for(let j=0;j<8;j++)update(.024)
+ ok(P.bleed>0&&P.health<89&&P.injury===1&&S.glass,'glass contact injury')
+ ok(stains.length>0&&ouchBuffer.duration>.32,'blood and voice PCM')
+ forward=0;let before=P.health;update(.025);ok(P.health<before,'bleed tick')
+ save();db=JSON.parse(localStorage.getItem(slot));resume();ok(P.bleed>0&&S.glass&&!things.some(t=>t.id=='glass'),'bleed persistence')
+ consume('bandage');ok(!P.bleed&&!P.injury,'bandage stops blood loss')
+ newGame();arrive();pose(14.76,13.96);interact();ok(S.glass&&!P.bleed,'safe debris removal')
+ newGame();arrive();pose(14.76,13.1);air=.47;update(.02);ok(P.health===100&&!S.glass,'jump clears hazard')
+ spatial(700,.3,.2,x+3,y+2,true);ok(master&&audio.createPanner,'spatial audio node')
+ pref.follow=false;render();pref.follow=true;render();console.error('3D '+coast.mode()+' TOTAL '+count)
+}catch(e){console.error(e.message+' '+e.stack)}
+newGame();arrive();P.seed=57;ttl=0;render();hud()
+try{
+ let beforeHealth=P.health;at('water');render();ok(gesture>0&&lastPickup.id==='water','pickup motion');pose(14.5,18.7);forward=1;for(let n=0;n<18;n++)update(.024);render();ok(pace>0&&walk>0,'3D stride')
+ pose(14.5,10.5);render();at('cellar');render();ok(P.layer==1,'3D basement')
+ at('return');at('attic');render();ok(P.layer==2,'3D attic')
+ damage(19,'test');render();ok(P.health<beforeHealth&&P.wound=='arm','arm injury')
+ console.error('FINAL '+count)
+}catch(e){console.error(e.message+' '+e.stack)}
+newGame();arrive();P.seed=57;ttl=0;render();hud()
+try{
+ P.seed=18;P.time=182;pose(14.5,21.5);forward=.7
+ let z=stridePhase
+ for(let k=0;k<18;k++)update(.02)
+ ok(stridePhase>z,'distance advances stride')
+ forward=0;z=stridePhase;update(.02);ok(stridePhase===z,'still feet at rest')
+ pose(14.5,21.5);render()
+ ok(coastLayers.length===4&&roomSend,'shore and room sound layers')
+ ok(pref.camera>=155&&pref.camera<=275,'camera range')
+ let p=path=>document.getElementById(path)
+ pauseGame();click('Settings');p('p-camera').value=240;p('p-camera').oninput();click('Done')
+ ok(pref.camera===240,'distance control')
+ pref.camera=208;render();console.error('DUSK COMPLETE '+count)
+}catch(e){console.error(e.message+' '+e.stack)}
+try{
+ newGame();arrive();P.time=50;pose(14.5,19.5);g=[14.5,15.5];grace=0;panic=16;low=false;pace=0;torch=false
+ watcher.tick(.016);ok(watcher.status()==='SEEN • RUN','visible explorer causes pursuit')
+ let n=watcher.builds
+ for(let i=0;i<12;i++)watcher.tick(.01)
+ ok(watcher.builds===n,'path reused across twelve ticks')
+ low=true;watcher.tick(.016);ok(watcher.status()==='SEARCHING','crouch breaks long sight')
+ torch=true;watcher.tick(.016);ok(watcher.status()==='SEEN • RUN','light reveals crouched explorer')
+ torch=false;a=0;hud();$('lure').onpointerdown();watcher.tick(.016)
+ ok(P.stones===2&&watcher.status()==='DISTRACTED','stone distracts Warden')
+ let dest=watcher.lure,dist=hypot(dest.u-g[0],dest.v-g[1])
+ watcher.scatter();ok(P.stones===2,'duplicate throw prevented')
+ for(let i=0;i<10;i++)watcher.tick(.025)
+ ok(hypot(dest.u-g[0],dest.v-g[1])<dist,'Warden moves to sound')
+ render();save();db=JSON.parse(localStorage.getItem(slot));resume()
+ ok(P.stones===2&&!watcher.lure,'stone inventory restored')
+ pose(13.5,11.5);g=[11.5,11.5];panic=10;grace=0;torch=true;pace=0;low=false
+ ok(!watcher.clear(x,y,...g),'wall blocks sight')
+ watcher.tick(.025);ok(watcher.status()==='SEARCHING','wall hides light')
+ pace=4;watcher.tick(.025);ok(watcher.status()==='HEARD','running heard across wall')
+ let startStone=P.stones;a=Math.PI;watcher.scatter()
+ ok(P.stones===startStone,'wall blocks stone without spending')
+ at('camp');ok(P.stones===3&&panic===0,'camp replenishes stones')
+ pose(9.5,10.5);ring();for(let c of I[4])click(c)
+ ok(S.box&&panic>0&&grace>0,'key triggers escape with a head start')
+ click('Return');ok(!P.loss,'bell alone cannot cause loss')
+ newGame();arrive();P.time=175;ttl=0;pref.quality=2;layout();pose(14.5,18);watcher.wake();g=[14.5,16.3];grace=0;watcher.tick(.2);grace=6;torch=true;render();hud()
+ console.error('ECHO TOTAL '+count)
+}catch(e){console.error('FAILED '+e.message+' '+e.stack)}

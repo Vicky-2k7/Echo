@@ -1,0 +1,96 @@
+PASS launch
+PASS cinematic intro
+PASS arrival
+PASS map
+PASS two pointers
+PASS release
+PASS walk to water
+PASS water consumed
+PASS read diary
+PASS east study
+PASS cellar
+PASS return upstairs
+PASS reload prevents duplicate items
+PASS unlocked door
+PASS attic
+PASS wrong puzzle safe
+PASS cabinet solved
+PASS optional survivor skipped
+PASS sailing
+PASS revisit
+PASS survivor reward
+PASS empty supplies
+PASS checkpoint
+PASS bandage
+PASS trap
+PASS stabilized
+PASS extraction
+PASS resume after rescue
+PASS graphics preset
+PASS task 1
+PASS key 1
+PASS task 2
+PASS key 2
+PASS task 3
+PASS key 3
+PASS task 4
+PASS key 4
+PASS task 5
+PASS key 5
+PASS task 6
+PASS key 6
+PASS task 7
+PASS key 7
+PASS task 8
+PASS key 8
+PASS task 9
+PASS key 9
+PASS chase beacons
+PASS ending
+PASS Warden pursuit and injury
+PASS pulse
+PASS jump
+PASS crouch
+PASS lamp drain
+PASS food use
+PASS daylight
+PASS squall
+PASS audio graph
+PASS cellar search
+PASS restore cellar
+PASS profile
+PASS awards
+PASS continue
+PASS glass contact injury
+PASS blood and voice PCM
+PASS bleed tick
+PASS bleed persistence
+PASS bandage stops blood loss
+PASS safe debris removal
+PASS jump clears hazard
+PASS spatial audio node
+PASS pickup motion
+PASS 3D stride
+PASS 3D basement
+PASS 3D attic
+PASS arm injury
+PASS distance advances stride
+PASS still feet at rest
+PASS shore and room sound layers
+PASS camera range
+PASS distance control
+PASS visible explorer causes pursuit
+PASS path reused across twelve ticks
+PASS crouch breaks long sight
+PASS light reveals crouched explorer
+PASS stone distracts Warden
+PASS duplicate throw prevented
+PASS Warden moves to sound
+PASS stone inventory restored
+PASS wall blocks sight
+PASS wall hides light
+PASS running heard across wall
+PASS wall blocks stone without spending
+PASS camp replenishes stones
+PASS key triggers escape with a head start
+PASS bell alone cannot cause loss

@@ -1,0 +1,14 @@
+import wave,base64
+from pathlib import Path
+root=Path(__file__).resolve().parent
+js='\n'.join('// '+n+'\n'+(root/'src'/f'{n}.js').read_text() for n in 'state world art sound render engine injury warden hunt trials gameplay input relay ui main'.split())
+with wave.open(str(root/'audio/ouch.wav')) as voice: js=js.replace('__OUCH__',base64.b64encode(voice.readframes(voice.getnframes())).decode())
+(root/'Undertow.html').write_text((root/'shell.html').read_text().replace('/*bundle*/',js))
+(root/'Android/app/src/main/assets/Undertow.html').write_bytes((root/'Undertow.html').read_bytes())
+if __name__=='__main__':
+ import sys
+ if '--test' in sys.argv:
+  bundle=(root/'Undertow.html').read_text()
+  checks=(root/'verify.js').read_text()
+  testing=bundle.replace("slot='meridian-lantern-1'","slot='meridian-lantern-qa'").replace('</script>', '\n'+checks+'\n</script>')
+  (root/'Verify.html').write_text(testing)

@@ -1,0 +1,58 @@
+function chase(dt){
+ let q=[[floor(x),floor(y)]],next={},gx=floor(g[0]),gy=floor(g[1])
+ next[q[0]]=null
+ for(let i=0;i<q.length;i++){let [u,v]=q[i];if(u==gx&&v==gy)break
+ for(let k of [[u+1,v],[u-1,v],[u,v+1],[u,v-1]])if(!(k in next)&&!wall(...k)){q.push(k);next[k]=q[i]}}
+ let cell=next[[gx,gy]],tx=cell?cell[0]+.5:x,ty=cell?cell[1]+.5:y
+ let ratio=min(1,dt*(1.7+P.i*.095+(rescue?.carry?.45:0))/max(.001,hypot(tx-g[0],ty-g[1])))
+ g[0]+=(tx-g[0])*ratio;g[1]+=(ty-g[1])*ratio
+}
+let stridePhase=0,stepIndex=0
+let beat=0,foot=0,eventIn=5,huntIn=22,hurt=0,auto=0
+function day(){return .5+.5*sin(P.time*pi/120)}
+function rain(){return sin((P.time+P.seed)/16)>.47}
+function damage(d,why){
+ if(hurt>0)return
+ P.health-=d;harmScene(why);hurt=1.8;P.injury=limit(P.injury+1,0,2);sound(165,.4,.26,32);buzz(80)
+ if(P.health<=0)die(why);else note('Injured • use a bandage')
+}
+function update(dt){
+ if(innerWidth<innerHeight)return pauseGame()
+ P.time+=dt;stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
+ if(eventIn<=0){eventIn=2+Math.random()*6;ambience()}
+ if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
+ else if(huntIn<0&&grace<=0){huntIn=32+Math.random()*28-P.i;panic=9+P.i+Math.random()*6;note('Something is moving…');sound(90,1,.18,34)}
+ trial()
+ let surface=terrain(x,y),wet=surface=='water'
+ let sprint=forward>.76&&pref.sprint&&P.stamina>5&&!low&&!wet
+ let speed=(low?1.45:wet?1.95:sprint?5.45:3.05)*(1-P.injury*.13)*(rescue?.carry?.81:1)
+ let dx=(forward*cos(a)-side*sin(a))*dt*speed,dy=(forward*sin(a)+side*cos(a))*dt*speed
+ let clear=(u,v)=>[-.17,.17].every(i=>[-.17,.17].every(j=>!wall(u+i,v+j)))
+ let oldX=x,oldY=y;if(clear(x+dx,y))x+=dx;if(clear(x,y+dy))y+=dy
+ let travelled=hypot(x-oldX,y-oldY);walk+=travelled*3;pace+=(travelled/max(.001,dt)-pace)*min(1,dt*12)
+ if(!P.i){
+ stridePhase+=travelled*pi/(low?.31:pace>3.3?.69:.49)
+ let step=floor(stridePhase/pi)
+ if(step>stepIndex&&air<=0){footstep(surface);stepIndex=step}
+ }
+ if(P.i&&walk>foot){foot=walk+pi;footstep(surface)}
+ tickInjury(dt);if(!active)return
+ P.food=max(0,P.food-dt*(.093+pace*.011));P.water=max(0,P.water-dt*(.14+pace*.018))
+ if(wet&&air>0)air=max(0,air-dt);P.stamina=limit(P.stamina+dt*(sprint?-12:wet&&pace>.4?-9:P.food<18||P.water<18?3:13),0,100)
+ if(torch){P.battery=max(0,P.battery-dt*.46);if(!P.battery)torch=false}
+ if(P.water<=0||P.food<=0||wet&&P.stamina<=0)P.health-=dt*(wet?6:.4)
+ if(P.health<=0)return die('Exhaustion overtook you.')
+ air=max(0,air-dt)
+ if(grace<=0&&air<.045&&pits.some(([u,v])=>hypot(x-u,y-v)<.42))return die('The ground collapsed.')
+ if(!P.i)watcher.tick(dt)
+ else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)
+ let d=hypot(g[0]-x,g[1]-y)
+ if(panic>0&&(P.i||watcher.clear(...g,x,y))&&d<.6&&stun<=0&&grace<=0){
+  if(pref.horror==2||P.injury>=2)return die('The Warden took you.')
+  damage(pref.horror?38:21,'The Warden took you.');grace=3;stun=3
+  if(!active)return
+ }
+ beat-=dt
+ if(beat<0&&(P.health<40||panic>0&&d<9||P.stamina<20)){beat=.44+min(.6,d*.06);sound(69,.23,.19,39,sin(Math.atan2(g[1]-y,g[0]-x)-a));if(P.stamina<20)sound(720,.6,.12,40,0,true)}
+ auto+=dt;if(auto>5){auto=0;save()}
+}

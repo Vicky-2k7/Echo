@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Islands</title><style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#07161c;color:#fff8da;font:13px system-ui, Arial, sans-serif;overflow:hidden;letter-spacing:.3px}
+canvas,#veil,#hud,#menu,#paper,#rotate{position:fixed;inset:0;width:100%;height:100%}
+#veil{background:radial-gradient(ellipse,transparent 35%,#01080f55 75%,#01080fbd);pointer-events:none}
+button,input,select{pointer-events:auto;font:600 clamp(10px,2.8vmin,15px) system-ui, Arial, sans-serif;letter-spacing:.6px;color:#f6ead3;background:#102429d9;border:1px solid #dbc59378;border-radius:5px;padding:10px 14px;min-height:36px}
+button:active,button.hot{background:#edcb8d;color:#0b242a}button:disabled{opacity:.43}input{user-select:text;max-width:175px}input[type=range]{padding:0;vertical-align:middle}
+#hud{pointer-events:none;text-shadow:0 1px 4px black;font-size:clamp(10px,2.9vmin,15px)}
+#hud>*{position:absolute}#hud button,#pad{border-radius:50%;width:13vmin;height:13vmin;min-height:0;padding:0;font-size:clamp(9px,2.6vmin,14px);box-shadow:inset 0 0 0 3px #ffffff12;background:#08181f91}
+#pad{left:9%;bottom:11%;width:34vmin;height:34vmin;border:1px solid #ffffff66;background:#15202c44;display:grid;place-items:center}#stick{width:44%;height:44%;border-radius:50%;background:#eee9dc55;border:1px solid #fff9}#pad span{position:absolute;top:-18px;font-size:10px}
+#hud #act{right:7%;bottom:21%;width:19vmin;height:19vmin;border-color:#f6c177;color:#ffe4a5;background:#332714bf}
+#lure{right:13%;bottom:46%;color:#ffc781}#jump{right:4%;bottom:44%}#turn{right:4%;bottom:5%}#duck{right:13%;bottom:5%}#use{right:19%;bottom:24%}#light{right:21%;bottom:7%}
+#tools{top:5%;right:4%;display:flex;gap:5px}#tools button{width:11vmin;height:11vmin}
+#stats{left:4%;top:5%;background:linear-gradient(90deg,#06141bd9,transparent);padding:5px 10px;border-left:2px solid #ffc36e}#stats b{display:inline-block;height:4px;width:8vmin;background:#30414a;margin:0 4px;vertical-align:middle}i{display:block;height:100%;background:#83d4ba}
+#goal{left:4%;top:20%;max-width:32%;color:#ffe2a5}#compass,#danger,#dot,#tip{left:50%;transform:translateX(-50%);text-align:center}#compass{top:6%;letter-spacing:2px}#danger{bottom:5%;color:#ffd38e}#tip{top:63%;background:#071319be;padding:6px;max-width:36%}#tip:empty{display:none}#dot{top:48%;font-size:18px}
+#hud.mirror{transform:scaleX(-1)}#hud.mirror button,#hud.mirror #stats,#hud.mirror #goal{transform:scaleX(-1)}#hud.mirror :is(#compass,#tip,#dot,#danger){transform:translateX(-50%) scaleX(-1)}
+#menu,#rotate{display:flex;align-items:center;padding:3vh 7%;background:linear-gradient(90deg,#020f16f5,#071822ad 47%,#08141a11)}
+#panel{max-height:94vh;overflow-y:auto;width:min(560px,76vw);padding:2vh 1vw;scrollbar-width:thin}#panel,#panel *{touch-action:pan-y}
+h1,h2{font:normal clamp(24px,8vmin,62px) Georgia;letter-spacing:.035em;margin:1vh 0}h1{font-size:clamp(35px,13vmin,88px)}small{color:#ecc989;letter-spacing:3px;font-weight:bold}p{font-size:clamp(12px,3.35vmin,17px);line-height:1.45;max-width:490px;margin:2vh 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;max-width:390px;gap:6px}.grid button{text-align:left}
+#msg{color:#fcd18e;user-select:text}label{display:flex;align-items:center;justify-content:space-between;min-height:37px;border-bottom:1px solid #e5d7b81c}
+#paper{z-index:3}#rotate{display:none;z-index:5}[hidden]{display:none!important}
+@media(orientation:portrait){#rotate{display:flex;background:#08111b;justify-content:center;text-align:center}}
+</style>
+<canvas id=c></canvas><div id=veil></div>
+<div id=hud hidden><div id=stats></div><div id=goal></div><div id=compass></div><div id=danger></div><div id=tip></div><div id=dot>+</div><div id=pad><span>RUN</span><div id=stick></div></div><button id=lure hidden>Stone</button><button id=use>Pulse</button><button id=jump>Jump</button><button id=turn>180°</button><button id=duck>Low</button><button id=light>Lamp</button><button id=act hidden>Use</button><div id=tools><button id=bag>Bag</button><button id=map>Map</button><button id=pause>II</button></div></div>
+<div id=menu hidden><section id=panel></section></div><canvas id=paper hidden></canvas><div id=rotate>↻ &nbsp; Turn your phone sideways</div>
+<script>/*bundle*/</script></html>

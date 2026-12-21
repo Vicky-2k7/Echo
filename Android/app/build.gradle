@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'adventure.meridian'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'adventure.meridian'
+        minSdk 26
+        targetSdk 35
+        versionCode 7
+        versionName '0.7'
+    }
+}
