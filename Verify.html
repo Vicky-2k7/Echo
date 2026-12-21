@@ -62,6 +62,7 @@ let maze,things,trees,pits,S,I
 function wall(u,v){return maze[floor(v)]?.[floor(u)]!==0}
 function inside(u=x,v=y){return P.layer||(!P.i&&u>=7&&u<22&&v>=4&&v<15)}
 function terrain(u,v){
+ if(submerged())return 'water'
  if(P.layer)return P.layer==1?'stone':'wood'
  if(inside(u,v)||abs(u-14.5)<1.2&&v>=18)return 'wood'
  if(P.i==2&&u>7&&u<22&&v<17||P.i==8&&v>11&&v<15&&(abs(u-14.5)>.68||v>12.3&&v<13.3))return 'water'
@@ -81,6 +82,14 @@ function buildWorld(){
  const hut=(u,v,w,h,t)=>{line(u,v,w,1,t);line(u,v+h-1,w,1,t);line(u,v,1,h,t);line(u+w-1,v,1,h,t);line(u+floor(w/2),v+h-1,1,1,0)}
  if(P.layer){
   for(let j=1;j<24;j++)for(let i=1;i<28;i++)if(i<8||i>20||j<6||j>17)maze[j][i]=P.layer==1?1:2
+  if(submerged()){
+   line(11,11,7,1);line(12,7,1,2);line(16,7,1,2)
+   add('surface',14,16,'Surface at blue light','lamp',1.18)
+   add('pocket',9,10,'Breathe in air pocket','bubbles',1.12)
+   add('lens',14,7,'Take chapel lens','lens',.92)
+   add('plaque',19,9,'Read the drowned register','book')
+   g=[9.5,8.5];spawnFallen();return
+  }
   line(13,7,1,8);line(16,10,4,1)
   add('return',14,16,'Return downstairs','stairs')
   if(P.layer==1){add('diary',9,7,'Read cellar diary','book');add('kit',18,8,'Medical kit');add('tunnel',9,15,'Open storm drain','stairs')}
@@ -204,6 +213,16 @@ sprites.brass=art(140,190,b=>{
  oval(b,'#191a1d',70,170,63,13);rect(b,'#47362a',32,122,76,46);rect(b,'#906445',21,114,98,12)
  b.shadowColor='#ffbc55';b.shadowBlur=16;b.strokeStyle='#ffcf68';b.lineWidth=8
  b.beginPath();b.arc(64,32,18,0,pi*2);b.stroke();rect(b,'#ffda79',60,49,9,56);rect(b,'#ffda79',68,79,13,7);rect(b,'#ffda79',68,95,18,8)
+})
+sprites.lens=art(180,180,b=>{
+ path(b,'#253738',14,177,28,144,64,136,79,88,101,88,116,136,152,144,166,177)
+ b.shadowBlur=21;b.shadowColor='#ffc059'
+ oval(b,'#ecb74d',90,71,52,56);oval(b,'#58462b',90,71,45,49)
+ oval(b,'#55c1c9',90,71,39,43);oval(b,'#b7ffec',78,58,22,11,-.81)
+})
+sprites.bubbles=art(120,220,b=>{
+ b.strokeStyle='#aefff3';b.lineWidth=3
+ for(let j=0;j<18;j++){b.beginPath();b.arc(60+sin(j*7)*38,j*12+8,4+j%7,0,2*pi);b.stroke()}
 })
 
 // sound
@@ -373,7 +392,8 @@ function render(){
  if(!indoor&&rain()){rect(ctx,'#73909a30',0,0,W,H);rainFX(P.time,70)}
  if(!indoor)for(let j=0;j<4;j++){let k=(P.time*29+j*32)%W,m=H*.14+sin(P.time+j)*5;path(ctx,'#152729',k-7,m-3*sin(P.time*9),k,m+3,k+7,m-3*sin(P.time*9),k,m)}
  if(indoor){for(let q=0;q<18+pref.quality*15;q++)oval(ctx,'#ffe1a844',W*(.5+.48*sin(q*316+P.time*.043)),H*(.5+.46*cos(q*172+P.time*.12)),.8,.8);if(!S.fuse&&pref.flash&&sin(P.time*4)>.96)rect(ctx,'#08060967',0,0,W,H)}
- if(gesture>0||torch){let u=W*.69,v=H*(.91+.16*(gesture>0?cos(gesture*7):0));hand(ctx,u,v,H*.11,1);if(torch)rect(ctx,'#252e2c',u-H*.034,v-H*.15,H*.076,H*.2);if(gesture>0){let img=actionName=='water'?'#6aabb4':actionName=='food'?'#d39350':'#e8d6af';rect(ctx,img,u-H*.044,v-H*.135,H*.084,H*.14);if(actionName=='bandage'||actionName=='kit'){rect(ctx,'#953221',u-H*.028,v-H*.076,H*.054,H*.014);rect(ctx,'#953221',u-H*.008,v-H*.097,H*.014,H*.054)}}if(gesture>0)label(ctx,actionName,u,v-H*.18,H*.038)}
+ if(gesture>0||torch){let u=W*.69,v=H*(.91+.16*(gesture>0?cos(gesture*7):0));hand(ctx,u,v,H*.11,1);if(torch)rect(ctx,'#252e2c',u-H*.034,v-H*.15,H*.076,H*.2);if(gesture>0){let img='#e8d6af';rect(ctx,img,u-H*.044,v-H*.135,H*.084,H*.14);if(actionName=='bandage'||actionName=='kit'){rect(ctx,'#953221',u-H*.028,v-H*.076,H*.054,H*.014);rect(ctx,'#953221',u-H*.008,v-H*.097,H*.014,H*.054)}}if(gesture>0)label(ctx,actionName,u,v-H*.18,H*.038)}
+ if(submerged())underwater()
  if(blink>0)rect(ctx,'rgba(146,230,255,'+blink+')',0,0,W,H)
 }
 
@@ -1384,8 +1404,9 @@ function damage(d,why){
 function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
  P.time+=dt;stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
- if(eventIn<=0){eventIn=2+Math.random()*6;ambience()}
- if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
+ if(!submerged()&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
+ if(submerged()){panic=0;huntIn=20}
+ else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
  else if(huntIn<0&&grace<=0){huntIn=32+Math.random()*28-P.i;panic=9+P.i+Math.random()*6;note('Something is moving…');sound(90,1,.18,34)}
  trial()
  let surface=terrain(x,y),wet=surface=='water'
@@ -1403,6 +1424,7 @@ function update(dt){
  if(P.i&&walk>foot){foot=walk+pi;footstep(surface)}
  tickInjury(dt);if(!active)return
 
+ if(submerged())return diveTick(dt)
  if(wet&&air>0)air=max(0,air-dt);P.stamina=limit(P.stamina+dt*(sprint?-12:wet&&pace>.4?-9:13),0,100)
  if(torch){P.battery=max(0,P.battery-dt*.46);if(!P.battery)torch=false}
  if(wet&&P.stamina<=0)P.health-=dt*6
@@ -1423,6 +1445,58 @@ function update(dt){
  auto+=dt;if(auto>5){auto=0;save()}
 }
 
+// depths
+function submerged(){return P.i===2&&P.layer===1}
+function dive(){
+ if(P.stamina<32)return note('Rest here until stamina reaches 32.',4)
+ show('dive','The drowned chapel','Swim north around the fallen beam for the gold lens. Return to the blue light in the south before your 45 seconds of air run out. The air pocket in the west refills your lungs.',[
+ ['Dive',()=>{
+  P.layer=1;P.oxygen=45;P.stamina-=22;pose(14.5,15.5);buildWorld()
+  panic=0;grace=6;air=0;save();play();sound(360,1,.23,60,0,true)
+ }],['Stay ashore',play]])
+}
+function surface(forced=false){
+ P.layer=0;delete P.oxygen;pose(19.5,7.5,pi/2)
+ if(S.lens)S.task=true
+ buildWorld();panic=0;huntIn=18;grace=7;P.stamina=max(P.stamina,35)
+ sound(740,.7,.15,82,0,true)
+ if(forced){hurt=0;damage(12,'You ran out of air.')}
+ else note(S.task?'Lens secured. Enter the central house from the south.':'Back at the channel. The lens is still below.',5)
+ save()
+}
+function diveTick(dt){
+ let old=P.oxygen
+ P.oxygen-=dt
+ if(P.oxygen<=0)return surface(true)
+ if(floor(old/3)!==floor(P.oxygen/3))sound(255,.56,.12,70,0,true)
+ if(P.oxygen<10&&floor(old)!==floor(P.oxygen))sound(80,.32,.14,34)
+ air=0;P.stamina=max(32,P.stamina)
+ auto+=dt;if(auto>3){auto=0;save()}
+}
+function underwater(){
+ let t=P.time
+ let light=ctx.createLinearGradient(0,0,0,H)
+ light.addColorStop(0,'#45d8d361');light.addColorStop(.56,'#05546752');light.addColorStop(1,'#001322ac')
+ rect(ctx,light,0,0,W,H)
+ for(let i=0;i<7;i++){
+ let u=W*(.5+.6*sin(i*11+.075*t-a))
+ path(ctx,'#a5fcf50c',u,0,u+W*.05,0,u+W*.24,H*.94,u+W*.08,H*.94)
+ }
+ for(let i=0;i<47;i++){
+ let y1=H-((i*91+t*(13+i%12))%H)
+ oval(ctx,'#c2fff95c',W*(.5+.48*sin(i*72-a))+.015*W*sin(t+i),y1,1+i%2,1.35+i%2)
+ }
+}
+function trailBearing(){
+ if(rescue||P.i<1||P.i>2)return ''
+ let id=submerged()?(S.lens?'surface':'lens'):S.box?'boat':S.rang?'looseKey':!S.journal?'journal':!S.task?'task':'box'
+ let o=things.find(o=>o.id===id)
+ if(!o)return ''
+ let dx=o.u-x,dy=o.v-y,d=hypot(dx,dy)
+ if(d<1.5)return ' · nearby'
+ return ' · '+['E','SE','S','SW','W','NW','N','NE'][(Math.round(Math.atan2(dy,dx)*4/pi)+8)%8]+' '+Math.ceil(d)+' m'
+}
+
 // trials
 // On terrain crossings stamina and time run in the world. The player chooses when to commit.
 function climb(t){
@@ -1437,17 +1511,6 @@ function climb(t){
  }
  next()
 }
-function dive(t){
- let breath=5,depth=0
- function swim(){
- show('dive','Beneath the tide','Depth '+depth+' m • Air '+breath+'<br>'+(depth==3?'A lens glints in a doorway.':'A staircase leads down into the sea.'),[
- [depth==3?'Pry lens free':'Descend',()=>{if(P.stamina<8||breath<=1){play();damage(12,'You ran out of air.');return}
- P.stamina-=8;breath--;sound(525,.42,.25,50,0,true)
- if(depth==3){collect(t);play();note('Lens secured. You surface beside the stairs.')}else{depth++;swim()}}],
- ['Surface',play]])
- }
- swim()
-}
 function trial(){
  if(!S.box||P.i!==9||S.finale||rescue)return
  if(!P.trial){P.trial=1;save()}
@@ -1456,7 +1519,7 @@ function trial(){
 }
 
 // gameplay
-const items={bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
+const items={lens:['Chapel lens','Fits the central house bell cabinet'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
 function give(n,k=1){P.bag[n]=(P.bag[n]||0)+k}
 function consume(n){
  if(!P.bag[n])return
@@ -1479,7 +1542,7 @@ function textPage(title,s){show('read',title,s,[['Return',play]])}
 function journal(title,body){if(!P.read.includes(title+' • '+body))P.read.push(title+' • '+body);save();textPage(title,body)}
 function ring(seq=''){
  const code=I[4]
- show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?(S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.'):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
+ show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?((P.i===2&&S.fitted?'Lens fitted. ':'')+(S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.')):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
  [...['☀','◆','☾'].map((s,j)=>[s,()=>{sound(330+j*110,.75,.14,320+j*110);let n=seq+s
  if(n.length<code.length)return ring(n)
  if(n!=code)return textPage('A hollow note','The brass pins fall back into place. The wall stays closed.')
@@ -1509,6 +1572,10 @@ function interact(){
  if(!active)return
  let t=nearest();if(!t)return
  let id=t.id
+ if(id==='surface')return surface()
+ if(id==='pocket'){P.oxygen=45;save();sound(630,.6,.13,60,0,true);return note('Air replenished · 45 seconds')}
+ if(id==='lens'){give('lens');collect(t);return note('Lens in bag · Return to the blue light in the south.',4)}
+ if(id==='plaque'){collect(t);return journal('A register sealed in wax','Iri crossed out every name on the list of the drowned. Underneath she wrote, “Then who was singing in the well?”')}
  if(t.kind=='hazard'){collect(t);note('Sharp debris cleared');return}
  if(id=='fallen'){if(!P.bag.bandage&&!P.bag.kit)return note('A bandage or kit is needed. Search the west beach.')
  give(P.bag.bandage?'bandage':'kit',-1);rescue.carry=true;collect(t);panic=40;return note('Carry them back to the skiff.')}
@@ -1529,6 +1596,9 @@ function interact(){
  }
  if(id=='box'){
   if(P.i&&!S.task)return note(P.i<=2?islandLead()[1]:'The brass pins are stuck. Read the local log.',6)
+  if(P.i===2&&P.bag.lens){
+   give('lens',-1);S.fitted=true;save();sound(442,.7,.17,888)
+  }
   return ring()
  }
  if(id=='task'&&P.i==2)return dive(t)
@@ -1602,12 +1672,15 @@ function hud(){
  let t=nearest(),vals=[['♥',P.health,'#ec8872'],['ϟ',P.stamina,'#8ee0cc']]
  $('stats').innerHTML=vals.map(([n,v,c])=>n+'<b><i style="background:'+c+';width:'+Math.ceil(v)+'%"></i></b>').join('')
  $('goal').textContent=rescue?(rescue.carry?'Return to the skiff':'Find the fallen • '+rescue.where):P.i<=2?islandLead()[0]:P.i==9&&S.box&&!S.finale?(P.trial==2?'East beach beacon':'West beach beacon'):S.box?'Return to the skiff':I[0]
+ $('goal').textContent+=trailBearing()
+ $('jump').hidden=$('duck').hidden=$('use').hidden=submerged()
  let heading=(a*180/pi+450)%360
  $('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+floor(heading)+'°'
  $('tip').textContent=t?.id==='looseKey'?t.label:pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
- $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'?'Take':t?.kind=='book'?'Read':'Use'
+ $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'||t?.id==='lens'?'Take':t?.kind=='book'?'Read':'Use'
  $('use').textContent=cool>0?Math.ceil(cool)+'s':'Pulse'
  $('danger').textContent=panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':''
+ if(submerged())$('danger').textContent='AIR · '+Math.ceil(P.oxygen)+' s'+(P.oxygen<11?' · Surface now':'')
  $('veil').style.boxShadow=hurt>0||P.health<35?'inset 0 0 14vmin #b9211c99':'none'
 }
 $('lure').onpointerdown=watcher.scatter
@@ -1731,12 +1804,14 @@ $('gear').onpointerup=$('gear').onpointercancel=()=>orbitX=null
 
 // Derive guidance from the world so old saves and out-of-order finds stay accurate.
 function islandLead(){
+ if(submerged())return S.lens?['Surface · Blue light','The lens is in your bag. Swim around either end of the beam and use the blue light in the south.']:['Find the gold lens','Swim around the fallen beam to the north. The bubbles in the west mark breathable air. The blue light in the south leads back out.']
  if(P.i===1||P.i===2){
  let next=islands[P.i+1][0]
  if(S.box)return P.unlocked>P.i?['Passage open · South dock','The skiff is unlocked. Choose '+next+' to continue Iri’s trail.']:['Key in bag · South dock','You have the brass key. Board the skiff at the south dock to open the route to '+next+'.']
  if(S.rang)return ['Take key · Bell stand','The bells released the brass key. Return to the bell stand in the north, face the gold key and tap Take.']
  if(!S.journal)return ['Read log · Near camp','Find the book just north of the camp, west of the dock. It explains how to free the boat key to '+next+'.']
  if(P.i===1)return S.task?['Bells · North of grove','Go around the long central grove to its north end. Ring the bells in the order recorded in the log.']:['Listen · Northeast roots','Circle east around the long grove. At the glowing roots in the northeast, tap Low, then Use to release the bell mechanism.']
+ if(S.fitted)return ['Ring the bells','The lens is in place. Play the notes from the log.']
  return S.task?['Bells · Central house','Enter the middle house from the south. Use the bells to fit the lens, then play the notes from your log.']:['Dive · East channel','Swim to the light between the middle and eastern houses. Dive for the lens that opens the bell cabinet.']
  }
  if(S.box)return P.unlocked>0
@@ -2005,8 +2080,11 @@ try{
  if(n==6)P.time=174
  if(n==8)P.time=pi*8-P.seed
  if(n==9)P.worlds[0]={box:true}
- at('task');if(n==2){for(let z=0;z<3;z++)click('Descend');click('Pry lens free')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
- at('box');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
+ at('task');if(n==2){click('Dive');render();hud();ok(submerged()&&$('danger').textContent.includes('AIR'),'chapel air')
+ P.oxygen=.01;update(.025);ok(!P.layer&&P.health===88&&!S.task,'air failure surfaces safely')
+ at('task');click('Dive');route('pocket');ok(P.oxygen===45,'breathe');route('plaque');click('Return');route('lens')
+ save();resume();ok(submerged()&&S.lens&&P.bag.lens===1&&!things.some(o=>o.id==='lens'),'lens survives reload');route('surface');ok(!P.layer&&S.task,'swim out with lens')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
+ at('box');if(n===2)ok(S.fitted&&!P.bag.lens,'lens fitted');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
  if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){click(islands[n+1][0]);cross()}
  }
  click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)

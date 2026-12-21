@@ -58,12 +58,14 @@ $('gear').onpointerup=$('gear').onpointercancel=()=>orbitX=null
 
 // Derive guidance from the world so old saves and out-of-order finds stay accurate.
 function islandLead(){
+ if(submerged())return S.lens?['Surface · Blue light','The lens is in your bag. Swim around either end of the beam and use the blue light in the south.']:['Find the gold lens','Swim around the fallen beam to the north. The bubbles in the west mark breathable air. The blue light in the south leads back out.']
  if(P.i===1||P.i===2){
  let next=islands[P.i+1][0]
  if(S.box)return P.unlocked>P.i?['Passage open · South dock','The skiff is unlocked. Choose '+next+' to continue Iri’s trail.']:['Key in bag · South dock','You have the brass key. Board the skiff at the south dock to open the route to '+next+'.']
  if(S.rang)return ['Take key · Bell stand','The bells released the brass key. Return to the bell stand in the north, face the gold key and tap Take.']
  if(!S.journal)return ['Read log · Near camp','Find the book just north of the camp, west of the dock. It explains how to free the boat key to '+next+'.']
  if(P.i===1)return S.task?['Bells · North of grove','Go around the long central grove to its north end. Ring the bells in the order recorded in the log.']:['Listen · Northeast roots','Circle east around the long grove. At the glowing roots in the northeast, tap Low, then Use to release the bell mechanism.']
+ if(S.fitted)return ['Ring the bells','The lens is in place. Play the notes from the log.']
  return S.task?['Bells · Central house','Enter the middle house from the south. Use the bells to fit the lens, then play the notes from your log.']:['Dive · East channel','Swim to the light between the middle and eastern houses. Dive for the lens that opens the bell cabinet.']
  }
  if(S.box)return P.unlocked>0

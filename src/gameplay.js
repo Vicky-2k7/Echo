@@ -1,4 +1,4 @@
-const items={bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
+const items={lens:['Chapel lens','Fits the central house bell cabinet'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
 function give(n,k=1){P.bag[n]=(P.bag[n]||0)+k}
 function consume(n){
  if(!P.bag[n])return
@@ -21,7 +21,7 @@ function textPage(title,s){show('read',title,s,[['Return',play]])}
 function journal(title,body){if(!P.read.includes(title+' • '+body))P.read.push(title+' • '+body);save();textPage(title,body)}
 function ring(seq=''){
  const code=I[4]
- show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?(S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.'):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
+ show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?((P.i===2&&S.fitted?'Lens fitted. ':'')+(S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.')):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
  [...['☀','◆','☾'].map((s,j)=>[s,()=>{sound(330+j*110,.75,.14,320+j*110);let n=seq+s
  if(n.length<code.length)return ring(n)
  if(n!=code)return textPage('A hollow note','The brass pins fall back into place. The wall stays closed.')
@@ -51,6 +51,10 @@ function interact(){
  if(!active)return
  let t=nearest();if(!t)return
  let id=t.id
+ if(id==='surface')return surface()
+ if(id==='pocket'){P.oxygen=45;save();sound(630,.6,.13,60,0,true);return note('Air replenished · 45 seconds')}
+ if(id==='lens'){give('lens');collect(t);return note('Lens in bag · Return to the blue light in the south.',4)}
+ if(id==='plaque'){collect(t);return journal('A register sealed in wax','Iri crossed out every name on the list of the drowned. Underneath she wrote, “Then who was singing in the well?”')}
  if(t.kind=='hazard'){collect(t);note('Sharp debris cleared');return}
  if(id=='fallen'){if(!P.bag.bandage&&!P.bag.kit)return note('A bandage or kit is needed. Search the west beach.')
  give(P.bag.bandage?'bandage':'kit',-1);rescue.carry=true;collect(t);panic=40;return note('Carry them back to the skiff.')}
@@ -71,6 +75,9 @@ function interact(){
  }
  if(id=='box'){
   if(P.i&&!S.task)return note(P.i<=2?islandLead()[1]:'The brass pins are stuck. Read the local log.',6)
+  if(P.i===2&&P.bag.lens){
+   give('lens',-1);S.fitted=true;save();sound(442,.7,.17,888)
+  }
   return ring()
  }
  if(id=='task'&&P.i==2)return dive(t)

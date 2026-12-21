@@ -35,12 +35,15 @@ function hud(){
  let t=nearest(),vals=[['♥',P.health,'#ec8872'],['ϟ',P.stamina,'#8ee0cc']]
  $('stats').innerHTML=vals.map(([n,v,c])=>n+'<b><i style="background:'+c+';width:'+Math.ceil(v)+'%"></i></b>').join('')
  $('goal').textContent=rescue?(rescue.carry?'Return to the skiff':'Find the fallen • '+rescue.where):P.i<=2?islandLead()[0]:P.i==9&&S.box&&!S.finale?(P.trial==2?'East beach beacon':'West beach beacon'):S.box?'Return to the skiff':I[0]
+ $('goal').textContent+=trailBearing()
+ $('jump').hidden=$('duck').hidden=$('use').hidden=submerged()
  let heading=(a*180/pi+450)%360
  $('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+floor(heading)+'°'
  $('tip').textContent=t?.id==='looseKey'?t.label:pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
- $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'?'Take':t?.kind=='book'?'Read':'Use'
+ $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'||t?.id==='lens'?'Take':t?.kind=='book'?'Read':'Use'
  $('use').textContent=cool>0?Math.ceil(cool)+'s':'Pulse'
  $('danger').textContent=panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':''
+ if(submerged())$('danger').textContent='AIR · '+Math.ceil(P.oxygen)+' s'+(P.oxygen<11?' · Surface now':'')
  $('veil').style.boxShadow=hurt>0||P.health<35?'inset 0 0 14vmin #b9211c99':'none'
 }
 $('lure').onpointerdown=watcher.scatter

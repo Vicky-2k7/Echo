@@ -11,17 +11,6 @@ function climb(t){
  }
  next()
 }
-function dive(t){
- let breath=5,depth=0
- function swim(){
- show('dive','Beneath the tide','Depth '+depth+' m • Air '+breath+'<br>'+(depth==3?'A lens glints in a doorway.':'A staircase leads down into the sea.'),[
- [depth==3?'Pry lens free':'Descend',()=>{if(P.stamina<8||breath<=1){play();damage(12,'You ran out of air.');return}
- P.stamina-=8;breath--;sound(525,.42,.25,50,0,true)
- if(depth==3){collect(t);play();note('Lens secured. You surface beside the stairs.')}else{depth++;swim()}}],
- ['Surface',play]])
- }
- swim()
-}
 function trial(){
  if(!S.box||P.i!==9||S.finale||rescue)return
  if(!P.trial){P.trial=1;save()}

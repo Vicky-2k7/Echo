@@ -70,3 +70,13 @@ sprites.brass=art(140,190,b=>{
  b.shadowColor='#ffbc55';b.shadowBlur=16;b.strokeStyle='#ffcf68';b.lineWidth=8
  b.beginPath();b.arc(64,32,18,0,pi*2);b.stroke();rect(b,'#ffda79',60,49,9,56);rect(b,'#ffda79',68,79,13,7);rect(b,'#ffda79',68,95,18,8)
 })
+sprites.lens=art(180,180,b=>{
+ path(b,'#253738',14,177,28,144,64,136,79,88,101,88,116,136,152,144,166,177)
+ b.shadowBlur=21;b.shadowColor='#ffc059'
+ oval(b,'#ecb74d',90,71,52,56);oval(b,'#58462b',90,71,45,49)
+ oval(b,'#55c1c9',90,71,39,43);oval(b,'#b7ffec',78,58,22,11,-.81)
+})
+sprites.bubbles=art(120,220,b=>{
+ b.strokeStyle='#aefff3';b.lineWidth=3
+ for(let j=0;j<18;j++){b.beginPath();b.arc(60+sin(j*7)*38,j*12+8,4+j%7,0,2*pi);b.stroke()}
+})

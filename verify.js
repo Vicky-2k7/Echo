@@ -87,8 +87,11 @@ try{
  if(n==6)P.time=174
  if(n==8)P.time=pi*8-P.seed
  if(n==9)P.worlds[0]={box:true}
- at('task');if(n==2){for(let z=0;z<3;z++)click('Descend');click('Pry lens free')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
- at('box');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
+ at('task');if(n==2){click('Dive');render();hud();ok(submerged()&&$('danger').textContent.includes('AIR'),'chapel air')
+ P.oxygen=.01;update(.025);ok(!P.layer&&P.health===88&&!S.task,'air failure surfaces safely')
+ at('task');click('Dive');route('pocket');ok(P.oxygen===45,'breathe');route('plaque');click('Return');route('lens')
+ save();resume();ok(submerged()&&S.lens&&P.bag.lens===1&&!things.some(o=>o.id==='lens'),'lens survives reload');route('surface');ok(!P.layer&&S.task,'swim out with lens')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
+ at('box');if(n===2)ok(S.fitted&&!P.bag.lens,'lens fitted');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
  if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){click(islands[n+1][0]);cross()}
  }
  click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)

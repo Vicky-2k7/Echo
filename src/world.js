@@ -14,6 +14,7 @@ let maze,things,trees,pits,S,I
 function wall(u,v){return maze[floor(v)]?.[floor(u)]!==0}
 function inside(u=x,v=y){return P.layer||(!P.i&&u>=7&&u<22&&v>=4&&v<15)}
 function terrain(u,v){
+ if(submerged())return 'water'
  if(P.layer)return P.layer==1?'stone':'wood'
  if(inside(u,v)||abs(u-14.5)<1.2&&v>=18)return 'wood'
  if(P.i==2&&u>7&&u<22&&v<17||P.i==8&&v>11&&v<15&&(abs(u-14.5)>.68||v>12.3&&v<13.3))return 'water'
@@ -33,6 +34,14 @@ function buildWorld(){
  const hut=(u,v,w,h,t)=>{line(u,v,w,1,t);line(u,v+h-1,w,1,t);line(u,v,1,h,t);line(u+w-1,v,1,h,t);line(u+floor(w/2),v+h-1,1,1,0)}
  if(P.layer){
   for(let j=1;j<24;j++)for(let i=1;i<28;i++)if(i<8||i>20||j<6||j>17)maze[j][i]=P.layer==1?1:2
+  if(submerged()){
+   line(11,11,7,1);line(12,7,1,2);line(16,7,1,2)
+   add('surface',14,16,'Surface at blue light','lamp',1.18)
+   add('pocket',9,10,'Breathe in air pocket','bubbles',1.12)
+   add('lens',14,7,'Take chapel lens','lens',.92)
+   add('plaque',19,9,'Read the drowned register','book')
+   g=[9.5,8.5];spawnFallen();return
+  }
   line(13,7,1,8);line(16,10,4,1)
   add('return',14,16,'Return downstairs','stairs')
   if(P.layer==1){add('diary',9,7,'Read cellar diary','book');add('kit',18,8,'Medical kit');add('tunnel',9,15,'Open storm drain','stairs')}

@@ -34,8 +34,9 @@ function damage(d,why){
 function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
  P.time+=dt;stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
- if(eventIn<=0){eventIn=2+Math.random()*6;ambience()}
- if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
+ if(!submerged()&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
+ if(submerged()){panic=0;huntIn=20}
+ else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
  else if(huntIn<0&&grace<=0){huntIn=32+Math.random()*28-P.i;panic=9+P.i+Math.random()*6;note('Something is moving…');sound(90,1,.18,34)}
  trial()
  let surface=terrain(x,y),wet=surface=='water'
@@ -53,6 +54,7 @@ function update(dt){
  if(P.i&&walk>foot){foot=walk+pi;footstep(surface)}
  tickInjury(dt);if(!active)return
 
+ if(submerged())return diveTick(dt)
  if(wet&&air>0)air=max(0,air-dt);P.stamina=limit(P.stamina+dt*(sprint?-12:wet&&pace>.4?-9:13),0,100)
  if(torch){P.battery=max(0,P.battery-dt*.46);if(!P.battery)torch=false}
  if(wet&&P.stamina<=0)P.health-=dt*6
