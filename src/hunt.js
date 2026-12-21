@@ -1,3 +1,18 @@
+// Body weight stays on the support leg through each foot plant.
+const motion={turn:0,crouch:0,lean:0,land:0,roll:0,previous:0,airborne:false,
+ reset(){this.previous=a;this.turn=this.crouch=this.lean=this.land=this.roll=0;this.airborne=false},
+ advance(dt){
+ const wrap=Math.atan2(sin(a-this.previous),cos(a-this.previous))
+ this.previous=a
+ const blend=1-Math.exp(-dt*10)
+ this.turn+=(limit(wrap/max(.001,dt)*.085,-.44,.44)-this.turn)*blend
+ this.crouch+=((low?1:0)-this.crouch)*(1-Math.exp(-dt*9))
+ this.lean+=(limit(forward,-1,1)*min(1,pace/4.8)-this.lean)*blend
+ this.roll+=(side*min(1,pace/2.8)-this.roll)*blend
+ this.land*=Math.exp(-dt*9)
+ if(this.airborne&&air<=0){this.land=1;footstep(terrain(x,y));buzz(12)}
+ this.airborne=air>0
+ }}
 function chase(dt){
  let q=[[floor(x),floor(y)]],next={},gx=floor(g[0]),gy=floor(g[1])
  next[q[0]]=null
@@ -43,6 +58,7 @@ function update(dt){
  if(P.water<=0||P.food<=0||wet&&P.stamina<=0)P.health-=dt*(wet?6:.4)
  if(P.health<=0)return die('Exhaustion overtook you.')
  air=max(0,air-dt)
+ if(!P.i)motion.advance(dt)
  if(grace<=0&&air<.045&&pits.some(([u,v])=>hypot(x-u,y-v)<.42))return die('The ground collapsed.')
  if(!P.i)watcher.tick(dt)
  else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)

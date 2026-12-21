@@ -98,3 +98,10 @@ PASS inspect while paused
 PASS portrait zoom
 PASS finite explorer geometry
 PASS close inspection
+PASS crouch blends
+PASS head leads turn
+PASS strafe weight transfer
+PASS landing compression
+PASS landing settles
+PASS gait geometry
+PASS reset motion

@@ -166,3 +166,19 @@ try{
  $('closeGear').click();ok(mode==='pause','close inspection')
  console.error('CHARACTER CHECKS '+count)
 }catch(e){console.error('FAILED '+e.stack)}
+try{
+ newGame();arrive();low=true;update(.023)
+ ok(motion.crouch>0&&motion.crouch<1,'crouch blends')
+ a+=1;update(.02);ok(motion.turn>.01,'head leads turn')
+ side=.8;for(let j=0;j<12;j++)update(.02)
+ ok(motion.roll>.1,'strafe weight transfer')
+ side=0;air=.035;update(.02);update(.02);ok(motion.land>.9,'landing compression')
+ for(let j=0;j<26;j++)update(.02)
+ ok(motion.land<.02,'landing settles')
+ for(let v of [0,.25,.55,.95,1,1.4,2,3,4,5]){
+  stridePhase=v;pace=4.5;let m=coast.asset();if(!m.every(Number.isFinite))throw Error('nonfinite gait')
+ }
+ ok(true,'gait geometry')
+ pose(...start);ok(!motion.land&&!motion.roll,'reset motion')
+ console.error('MOTION TOTAL '+count)
+}catch(e){console.error('FAILED '+e.stack)}

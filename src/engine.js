@@ -169,13 +169,22 @@ function terrainMesh(){
 // Mesh rings cross the joints, so the skin stays continuous throughout a stride.
 function explorer(X,Y,r,player=true){
  let t=player?stridePhase:0,s=player?min(1,pace/2.8):0,run=player?limit((pace-3)/2,0,1):0
- if(player)r+=.073*s*sin(t)+.23*side
+ if(player)r+=.073*s*sin(t)+.23*motion.roll-motion.turn*.53
  let touch=player&&gesture>0?sin(gesture*pi/.9):0,drink=['water','food','bandage','kit'].includes(actionName)
- let crouch=player?limit(bob/.21+touch*(drink?0:.81),0,1):.6
+ let crouch=player?limit(motion.crouch+motion.land*.38+touch*(drink?0:.81),0,1):.6
  let recoil=player?limit(hurt-.96,0,.8):0,limp=player&&P.injury?max(0,sin(t))*.048:0
  let dz=player&&air>0?.37*sin(air*pi/.67):0
- let hips=.484-.18*crouch-.018*s*cos(2*t)-limp*s,lean=.025+run*.075+.12*crouch-recoil*.075
- function pt(u,v,z){return [X-sin(r)*u+cos(r)*v,Y+cos(r)*u+sin(r)*v,z+dz]}
+ let hips=.484-.18*crouch-.018*s*cos(2*t)-limp*s,lean=.027+run*.054+.035*motion.lean+.118*crouch-recoil*.085
+ function pt(u,v,z){
+ let yaw=r
+ if(player){
+  let p=limit((z-hips)/.26,0,1),q=limit((z-hips-.253)/.065,0,1)
+  yaw+=.105*s*cos(t)*(p-.55)+q*motion.turn*.8
+  u+=.017*s*sin(t)+p*.038*motion.roll+.02*recoil*p
+  z+=.022*motion.roll*u-p*.022*motion.land
+ }
+ return [X-sin(yaw)*u+cos(yaw)*v,Y+cos(yaw)*u+sin(yaw)*v,z+dz]
+ }
  function skin(rows,c,n=10){
  let prev
  for(let [u,v,z,w,d] of rows){
@@ -248,10 +257,13 @@ function explorer(X,Y,r,player=true){
  // Sideburn and jaw contour
  tube(face(.054*k,.016,-.014),face(.049*k,.022,-.034),.005,.002,0x563323,6)
  // Foot support phase, bent-knee solution and roll from heel to toe.
- let cycle=t+k*pi/2,step=s*sin(cycle)*(forward<-.2?-1:1),swing=max(0,cos(cycle))
+ let cycle=t+k*pi/2,swing=max(0,cos(cycle))
+ let planted=2*Math.asin(sin(cycle))/pi
+ let stride=cos(cycle)>0?sin(cycle):planted
+ let step=s*stride*(forward<-.2?-1:1)*max(.17,1-abs(motion.roll)*.81)
  let lift=swing*swing*s*(.079+.096*run)*(k<0&&P.injury?.49:1)+dz*(k<0?.36:.09)
- let ankle=step*(.156+run*.045)-.022-.04*crouch-.057*run*swing
- let footX=.061*k+side*s*sin(cycle)*.082,kx=(.053*k+footX)*.5
+ let ankle=step*(.206+run*.038-.067*crouch)-.022-.04*crouch-.057*run*swing
+ let footX=.061*k+motion.roll*s*stride*.118,kx=(.053*k+footX)*.5
  let fall=hips-(.078+lift),span=max(.02,hypot(fall,ankle)),bend=Math.sqrt(max(0,.212**2-(span*.5)**2))
  let knee=ankle*.5+bend*fall/span,kz=hips-fall*.5+bend*ankle/span
  skin([[.053*k,0,hips,.057,.073],[kx*.44+.053*k*.56,knee*.39,hips*.62+.38*kz,.055,.067],[kx,knee*.86,kz+.05,.045,.055],[kx,knee,kz,.046,.046],[kx,knee-.009,kz-.021,.045,.051],[kx,knee-.003,kz-.035,.039,.044],[kx*.54+footX*.46,ankle*.44+knee*.56,.59*kz+.41*(.08+lift),.044,.05],[footX,ankle,.097+lift,.032,.034]],pants,12)
@@ -261,15 +273,15 @@ function explorer(X,Y,r,player=true){
  skin([[footX,ankle+.022,.007+lift,.039,.075],[footX,ankle+.022,.021+lift,.041,.075]],0x1e2022)
  skin([[footX,ankle+.022,.021+lift,.04,.074],[footX,ankle+.024,.042+lift,.041,.072],[footX,ankle,.071+lift,.034,.044],[footX,ankle,.116+lift,.039,.039],[footX,ankle,.124+lift,.035,.036]],0x503427,12)
  for(let j=0;j<2;j++)skin([[footX,ankle,.094+lift+j*.017,.041,.042],[footX,ankle,.104+lift+j*.017,.039,.04]],0x342721)
- let arm=-step*(.107+run*.065),reach=k==1?touch:0,el=lean+arm-.032+reach*.126,wrist=el+.065+.16*reach+.065*run
- let ez=shoulders-.145+.08*reach,wz=ez-.119+.095*run+reach*(drink?.222:-.07)
+ let arm=-step*(.092+run*.054),reach=k==1?touch:0,el=lean+arm-.032+reach*.126,wrist=el+.065+.16*reach+.065*run
+ let ez=shoulders-.145+.08*reach,wz=ez-.119+.123*run+.023*s*sin(cycle+.73)+reach*(drink?.222:-.07)
  if(torch&&k==1&&player){wz=shoulders-.075;wrist+=.1}
  let outer=.15*k+side*.017
  let med=drink&&actionName!='water'&&actionName!='food'
  let usePose=touch*Number(drink)
  if(k==1&&drink){outer*=1-.73*usePose;wrist+=usePose*((med?.14:.084)+lean-wrist);wz+=usePose*((med?shoulders-.14:head-.034)-wz)}
  if(k==-1&&med){outer+=.163*touch;wrist+=.085*touch;wz+=.139*touch}
- let elbowX=k*(.151+.032*run+.016*touch)+.005*sin(T*2.2)
+ let elbowX=k*(.154+.032*run+.016*touch+dz*.09)+.005*sin(T*2.2)
  skin([[.115*k,lean,shoulders+.011,.028,.029],[.131*k,lean,shoulders-.025,.052,.055],[elbowX,el,ez,.034,.038],[elbowX,el+.01,ez-.012,.039,.04]],coat)
  let toss=player&&k==1&&watcher.lure?limit((4.2-watcher.lure.time)/.54,0,1):0
  let hand=pt(outer,wrist+sin(pi*toss)*.223,wz+sin(toss*pi)*.28)
@@ -297,7 +309,7 @@ function explorer(X,Y,r,player=true){
  tube(pt(.077*k,lean-.067,shoulders-.084),pt(.082*k,lean,shoulders+.023),.019,.016,strap)
  }
  // Canvas pack follows the torso with secondary bounce.
- let pack=lean-.095-.009*s*sin(2*t),top=shoulders-.013+.009*s*cos(2*t)
+ let pack=lean-.095-.011*s*sin(2*t-.42),top=shoulders-.013+.011*s*cos(2*t-.42)-.022*motion.land
  skin([[0,pack,top-.235,.068,.035],[0,pack,top-.219,.097,.058],[0,pack,top-.064,.102,.069],[0,pack,top-.018,.091,.054],[0,pack,top,.046,.031]],0x5e5036,14)
  skin([[0,pack-.044,top-.206,.076,.02],[0,pack-.056,top-.19,.083,.032],[0,pack-.057,top-.114,.081,.035],[0,pack-.053,top-.098,.07,.031]],0x776447,14)
  skin([[0,pack-.028,top-.123,.078,.069],[0,pack-.028,top-.066,.102,.065],[0,pack-.02,top-.016,.09,.054]],0x7f694a,12)
@@ -568,9 +580,12 @@ function draw(){
  if(layer!==maze){batch=[];seed=164;terrainMesh();scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
  T=P.time;light=.28+.77*day();haze=(rain()?.039:.019)*(inside()?.65:1)
  let ca=cos(a),sa=sin(a),dist=0
- bob+=((low?.21:0)-bob)*.25
+ bob=motion.crouch*.21+(pref.shake?.048*motion.land:0)
  if(pref.follow!==false)for(let d=.06;d<(pref.camera/100);d+=.06){if(wall(x-ca*d,y-sa*d))break;dist=d}
- let fp=dist<.5
+ if(dist<follow)follow=dist
+ else follow+=min(dist-follow,.085)
+ dist=follow
+ let fp=dist<.65
  if(fp)dist=0
  eye=[x-ca*dist,y-sa*dist,.842+dist*.16-bob+(pref.shake?.009*sin(walk):0)+(air?.26*sin(air*pi/.67):0)]
  if(!fp){let s=min(.32,dist*.16);let safe=true
