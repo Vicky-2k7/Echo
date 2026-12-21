@@ -33,6 +33,7 @@ function damage(d,why){
 }
 function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
+ easeLook(dt)
  P.time+=dt;stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
  if(!submerged()&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
  if(submerged()){panic=0;huntIn=20}

@@ -1,16 +1,33 @@
 let left=null,right=null,rx,ry,ox,oy
-function release(){left=right=null;side=forward=0;$('stick').style.transform=''}
+// Retain only the unfinished part of a drag. Time-based damping is independent of event rate.
+let lookX=0,lookY=0
+function easeLook(dt){
+ const k=1-Math.exp(-dt*66)
+ a+=lookX*k;pitch=limit(pitch+lookY*k,-.4,.4)
+ lookX*=1-k;lookY*=1-k
+ if(abs(lookX)<.00001)lookX=0
+ if(abs(lookY)<.00001)lookY=0
+}
+function release(){lookX=lookY=0;left=right=null;side=forward=0;$('stick').style.transform=''}
 function moveStick(e){let dx=e.clientX-ox,dy=e.clientY-oy,r=$('pad').offsetWidth*.43,m=max(r,hypot(dx,dy));side=dx/m;forward=-dy/m;$('stick').style.transform='translate('+side*r*(pref.lefty?-1:1)+'px,'+-forward*r+'px)'}
 onpointerdown=e=>{
  if(!active||e.target.closest('button'))return
- if((pref.lefty?innerWidth-e.clientX:e.clientX)<innerWidth*.44&&left===null){left=e.pointerId;let b=$('pad').getBoundingClientRect();ox=b.x+b.width/2;oy=b.y+b.height/2;if(hypot(e.clientX-ox,e.clientY-oy)>b.width*.61){ox=e.clientX;oy=e.clientY}moveStick(e)}
+ if(e.isTrusted&&e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId)
+ const cursor=e.pointerType==='mouse'
+ let pad=$('pad').getBoundingClientRect()
+ if((!cursor||hypot(e.clientX-pad.x-pad.width/2,e.clientY-pad.y-pad.height/2)<pad.width*.66)&&(pref.lefty?innerWidth-e.clientX:e.clientX)<innerWidth*.44&&left===null){left=e.pointerId;let b=$('pad').getBoundingClientRect();ox=b.x+b.width/2;oy=b.y+b.height/2;if(hypot(e.clientX-ox,e.clientY-oy)>b.width*.61){ox=e.clientX;oy=e.clientY}moveStick(e)}
  else if(right===null){right=e.pointerId;rx=e.clientX;ry=e.clientY}
 }
 onpointermove=e=>{
  if(e.pointerId===left)moveStick(e)
- if(e.pointerId===right){a+=(e.clientX-rx)*pref.sensitivity/innerWidth;pitch=limit(pitch+(e.clientY-ry)*pref.sensitivity/5/innerHeight,-.32,.32);rx=e.clientX;ry=e.clientY}
+ if(e.pointerId===right){
+  const scale=pref.sensitivity*.32/innerHeight
+  lookX+=(pref.reverseX?1:-1)*(e.clientX-rx)*scale
+  lookY=limit(lookY+(pref.reverseY?1:-1)*(e.clientY-ry)*scale/1.48,-.4-pitch,.4-pitch)
+  rx=e.clientX;ry=e.clientY
+ }
 }
-onpointercancel=onpointerup=e=>{if(e.pointerId===left){left=null;side=forward=0;$('stick').style.transform=''}if(e.pointerId===right)right=null}
+onpointercancel=onpointerup=e=>{if(e.pointerId===left){left=null;side=forward=0;$('stick').style.transform=''}if(e.pointerId===right){if(e.type==='pointercancel')lookX=lookY=0;else easeLook(1);right=null}}
 $('jump').onpointerdown=()=>{if(!air&&P.stamina>10){P.stamina-=10;air=.67;sound(90,.12)}}
 $('turn').onpointerdown=()=>a+=pi
 $('pause').onclick=pauseGame

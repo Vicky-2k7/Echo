@@ -9,6 +9,9 @@ PASS door before diary
 PASS map
 PASS two pointers
 PASS release
+PASS no drift after release
+PASS reverse drag directions
+PASS independent alternate axes
 PASS retire legacy supplies
 PASS clean bag
 PASS read diary

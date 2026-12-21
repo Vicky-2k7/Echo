@@ -432,7 +432,7 @@ function render(){
  if(P.i===0)return coast.draw()
  let indoor=inside(),bright=indoor?(S.fuse?.85:.47):.38+.62*day(),f=W/(2*Math.tan(pref.fov*pi/360)+pace*.026)
  bob+=(Number(low)*.21-bob)*.16
- let mid=H*(.5+pitch+(pref.shake?.008*sin(walk)*min(1,pace):0)),tail=.59-(terrain(x,y)=="water"?.21+.035*sin(P.time*5):0)-bob+(air?sin(pi*air/.67)*.31:0),ca=cos(a),sa=sin(a)
+ let mid=H*(.5-pitch+(pref.shake?.008*sin(walk)*min(1,pace):0)),tail=.59-(terrain(x,y)=="water"?.21+.035*sin(P.time*5):0)-bob+(air?sin(pi*air/.67)*.31:0),ca=cos(a),sa=sin(a)
  if(indoor)rect(ctx,'#201a19',0,0,W,H);else vista(ctx,W,H,P.time,mid/H,bright)
  floorPixels(mid,f,ca,sa,tail,bright)
  function project(u,v,z){let dx=u-x,dy=v-y,d=dx*ca+dy*sa;return [W/2+f*(dy*ca-dx*sa)/d,mid+z*f/d,d]}
@@ -1512,6 +1512,7 @@ function damage(d,why){
 }
 function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
+ easeLook(dt)
  P.time+=dt;stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
  if(!submerged()&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
  if(submerged()){panic=0;huntIn=20}
@@ -1837,18 +1838,35 @@ function finish(s){P.ending=s;save();award('Keeper of tides');show('final','The 
 
 // input
 let left=null,right=null,rx,ry,ox,oy
-function release(){left=right=null;side=forward=0;$('stick').style.transform=''}
+// Retain only the unfinished part of a drag. Time-based damping is independent of event rate.
+let lookX=0,lookY=0
+function easeLook(dt){
+ const k=1-Math.exp(-dt*66)
+ a+=lookX*k;pitch=limit(pitch+lookY*k,-.4,.4)
+ lookX*=1-k;lookY*=1-k
+ if(abs(lookX)<.00001)lookX=0
+ if(abs(lookY)<.00001)lookY=0
+}
+function release(){lookX=lookY=0;left=right=null;side=forward=0;$('stick').style.transform=''}
 function moveStick(e){let dx=e.clientX-ox,dy=e.clientY-oy,r=$('pad').offsetWidth*.43,m=max(r,hypot(dx,dy));side=dx/m;forward=-dy/m;$('stick').style.transform='translate('+side*r*(pref.lefty?-1:1)+'px,'+-forward*r+'px)'}
 onpointerdown=e=>{
  if(!active||e.target.closest('button'))return
- if((pref.lefty?innerWidth-e.clientX:e.clientX)<innerWidth*.44&&left===null){left=e.pointerId;let b=$('pad').getBoundingClientRect();ox=b.x+b.width/2;oy=b.y+b.height/2;if(hypot(e.clientX-ox,e.clientY-oy)>b.width*.61){ox=e.clientX;oy=e.clientY}moveStick(e)}
+ if(e.isTrusted&&e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId)
+ const cursor=e.pointerType==='mouse'
+ let pad=$('pad').getBoundingClientRect()
+ if((!cursor||hypot(e.clientX-pad.x-pad.width/2,e.clientY-pad.y-pad.height/2)<pad.width*.66)&&(pref.lefty?innerWidth-e.clientX:e.clientX)<innerWidth*.44&&left===null){left=e.pointerId;let b=$('pad').getBoundingClientRect();ox=b.x+b.width/2;oy=b.y+b.height/2;if(hypot(e.clientX-ox,e.clientY-oy)>b.width*.61){ox=e.clientX;oy=e.clientY}moveStick(e)}
  else if(right===null){right=e.pointerId;rx=e.clientX;ry=e.clientY}
 }
 onpointermove=e=>{
  if(e.pointerId===left)moveStick(e)
- if(e.pointerId===right){a+=(e.clientX-rx)*pref.sensitivity/innerWidth;pitch=limit(pitch+(e.clientY-ry)*pref.sensitivity/5/innerHeight,-.32,.32);rx=e.clientX;ry=e.clientY}
+ if(e.pointerId===right){
+  const scale=pref.sensitivity*.32/innerHeight
+  lookX+=(pref.reverseX?1:-1)*(e.clientX-rx)*scale
+  lookY=limit(lookY+(pref.reverseY?1:-1)*(e.clientY-ry)*scale/1.48,-.4-pitch,.4-pitch)
+  rx=e.clientX;ry=e.clientY
+ }
 }
-onpointercancel=onpointerup=e=>{if(e.pointerId===left){left=null;side=forward=0;$('stick').style.transform=''}if(e.pointerId===right)right=null}
+onpointercancel=onpointerup=e=>{if(e.pointerId===left){left=null;side=forward=0;$('stick').style.transform=''}if(e.pointerId===right){if(e.type==='pointercancel')lookX=lookY=0;else easeLook(1);right=null}}
 $('jump').onpointerdown=()=>{if(!air&&P.stamina>10){P.stamina-=10;air=.67;sound(90,.12)}}
 $('turn').onpointerdown=()=>a+=pi
 $('pause').onclick=pauseGame
@@ -1984,7 +2002,7 @@ function bag(){
  for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>P.i<=2&&!rescue&&['latch','key'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
 }
 function settings(back){
- let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['fov','Field of view',68,108],['camera','Camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
+ let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['reverseX','Reverse horizontal drag'],['reverseY','Reverse vertical drag'],['fov','Field of view',68,108],['camera','Camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
  show('prefs','Settings','Changes save automatically.',[['Done',back]],fields.map(([k,label,l,h])=>'<label>'+label+(Array.isArray(l)?'<select id=p-'+k+'>'+l.map((v,i)=>'<option value="'+(k=='fps'?v:i)+'">'+v+'</option>').join('')+'</select>':h?'<input id=p-'+k+' type=range min='+l+' max='+h+'>':'<input id=p-'+k+' type=checkbox>')+'</label>').join(''))
  for(let [k] of fields){let el=$('p-'+k),prop=el.type=='checkbox'?'checked':'value';el[prop]=pref[k];el.oninput=()=>{pref[k]=prop=='checked'?el.checked:+el.value;layout();unlock();store()}}
 }
@@ -2230,8 +2248,12 @@ paper.click();ok(active,'arrival')
 ok($('goal').textContent.includes('diary'),'arrival goal');journalList();ok($('panel').textContent.includes('treasure'),'mission context');click('Back');at('drawer');ok(islandLead()[1].includes('diary'),'latch before diary');at('door');ok(islandLead()[0].includes('order'),'door before diary');beginVoyage();arrive()
 $('map').click();drawMap();ok(!paper.hidden,'map');paper.click()
 let ev=(type,id,u,v)=>$('c').dispatchEvent(new PointerEvent('pointer'+type,{pointerId:id,clientX:u,clientY:v,bubbles:true}))
-let startA=a;ev('down',1,143,280);ev('down',2,480,140);ev('move',1,143,192);ev('move',2,560,150);update(.02);ok(forward>.8&&a>startA&&y<21.5,'two pointers')
+let startA=a;ev('down',1,143,280);ev('down',2,480,140);ev('move',1,143,192);ev('move',2,560,150);update(.02);ok(forward>.8&&a<startA&&pitch<0&&y<21.5,'two pointers')
 ev('up',1,143,192);ev('up',2,560,150);ok(!forward,'release')
+let yawAfter=a,tiltAfter=pitch;update(.02);ok(yawAfter===a&&tiltAfter===pitch,'no drift after release')
+ev('down',3,660,170);ev('move',3,580,120);update(.02);ok(a>yawAfter&&pitch>tiltAfter,'reverse drag directions');ev('cancel',3,580,120)
+pref.reverseY=pref.reverseX=true;let upside=pitch,leftside=a
+ev('down',4,555,100);ev('move',4,601,122);ev('up',4,601,122);ok(pitch>upside&&a>leftside,'independent alternate axes');pref.reverseY=pref.reverseX=false
 beginVoyage();arrive();P.bag.food=1;P.water=20;hydrate(P);ok(!('water' in P)&&!P.bag.food&&!things.some(t=>['water','food'].includes(t.id)),'retire legacy supplies')
 bag();ok(!$('item-water'),'clean bag');click('Return')
 route('journal');ok(mode=='read'&&P.read.length==1,'read diary');click('Return')

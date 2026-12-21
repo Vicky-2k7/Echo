@@ -34,8 +34,12 @@ paper.click();ok(active,'arrival')
 ok($('goal').textContent.includes('diary'),'arrival goal');journalList();ok($('panel').textContent.includes('treasure'),'mission context');click('Back');at('drawer');ok(islandLead()[1].includes('diary'),'latch before diary');at('door');ok(islandLead()[0].includes('order'),'door before diary');beginVoyage();arrive()
 $('map').click();drawMap();ok(!paper.hidden,'map');paper.click()
 let ev=(type,id,u,v)=>$('c').dispatchEvent(new PointerEvent('pointer'+type,{pointerId:id,clientX:u,clientY:v,bubbles:true}))
-let startA=a;ev('down',1,143,280);ev('down',2,480,140);ev('move',1,143,192);ev('move',2,560,150);update(.02);ok(forward>.8&&a>startA&&y<21.5,'two pointers')
+let startA=a;ev('down',1,143,280);ev('down',2,480,140);ev('move',1,143,192);ev('move',2,560,150);update(.02);ok(forward>.8&&a<startA&&pitch<0&&y<21.5,'two pointers')
 ev('up',1,143,192);ev('up',2,560,150);ok(!forward,'release')
+let yawAfter=a,tiltAfter=pitch;update(.02);ok(yawAfter===a&&tiltAfter===pitch,'no drift after release')
+ev('down',3,660,170);ev('move',3,580,120);update(.02);ok(a>yawAfter&&pitch>tiltAfter,'reverse drag directions');ev('cancel',3,580,120)
+pref.reverseY=pref.reverseX=true;let upside=pitch,leftside=a
+ev('down',4,555,100);ev('move',4,601,122);ev('up',4,601,122);ok(pitch>upside&&a>leftside,'independent alternate axes');pref.reverseY=pref.reverseX=false
 beginVoyage();arrive();P.bag.food=1;P.water=20;hydrate(P);ok(!('water' in P)&&!P.bag.food&&!things.some(t=>['water','food'].includes(t.id)),'retire legacy supplies')
 bag();ok(!$('item-water'),'clean bag');click('Return')
 route('journal');ok(mode=='read'&&P.read.length==1,'read diary');click('Return')
