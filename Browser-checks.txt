@@ -144,3 +144,9 @@ PASS desk stops movement
 PASS diary in reach from desk edge
 PASS read from desk
 PASS old save can leave furniture
+PASS mild suppresses Warden breath
+PASS close Warden breath
+PASS Pulse silences breath
+PASS helm fills viewport
+PASS two helm actions
+PASS release helm

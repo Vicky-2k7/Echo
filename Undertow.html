@@ -21,7 +21,7 @@ h1,h2{font:normal clamp(24px,8vmin,62px) Georgia;letter-spacing:.035em;margin:1v
 #msg{color:#fcd18e;user-select:text}label{display:flex;align-items:center;justify-content:space-between;min-height:37px;border-bottom:1px solid #e5d7b81c}
 #paper{z-index:3}#rotate{display:none;z-index:5}[hidden]{display:none!important}
 @media(orientation:portrait){#rotate{display:flex;background:#08111b;justify-content:center;text-align:center}}
-#gear{position:fixed;left:0;top:0;width:100%;height:100%;padding:6vh 5vw}#gear button{margin:6px}#gear aside{position:absolute;bottom:6%;right:5%}#gear small{display:block}.guide-list{display:grid;gap:8px;margin:10px 0}.guide-entry{display:flex;gap:10px;align-items:center;padding:8px;background:#102429e8;border:1px solid #dbc59344;border-radius:5px;line-height:1.35}.guide-entry strong{color:#f5d49a}.guide-symbol{flex:0 0 42px;text-align:center;font-size:25px;color:#f5d49a}.pit-sample{display:inline-block;width:36px;height:25px;border-radius:50%;background:#100c0b;border:4px solid #c45a30}#helm{position:fixed;inset:0;pointer-events:none}#helm div{display:flex;gap:2vmin;position:absolute;bottom:6%}#helm button{touch-action:none;min-width:17vmin;min-height:15vmin;background:#08232ed9;border-radius:25px;font-size:3.6vmin}#helm button:active{background:#fec780}#helm #anchor{position:absolute;right:2%;top:2%;min-width:12vmin;min-height:12vmin}#helm:not(.port) .wheel,#helm.port .motor{left:4%}#helm.port .wheel,#helm:not(.port) .motor{right:4%}</style>
+#gear{position:fixed;left:0;top:0;width:100%;height:100%;padding:6vh 5vw}#gear button{margin:6px}#gear aside{position:absolute;bottom:6%;right:5%}#gear small{display:block}.guide-list{display:grid;gap:8px;margin:10px 0}.guide-entry{display:flex;gap:10px;align-items:center;padding:8px;background:#102429e8;border:1px solid #dbc59344;border-radius:5px;line-height:1.35}.guide-entry strong{color:#f5d49a}.guide-symbol{flex:0 0 42px;text-align:center;font-size:25px;color:#f5d49a}.pit-sample{display:inline-block;width:36px;height:25px;border-radius:50%;background:#100c0b;border:4px solid #c45a30}#helm{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}#helm div{display:flex;gap:2vmin;position:absolute;bottom:6%}#helm button{touch-action:none;min-width:17vmin;min-height:15vmin;background:#08232ed9;border-radius:25px;font-size:3.6vmin}#helm button:active{background:#fec780}#helm #anchor{position:absolute;right:2%;top:2%;min-width:12vmin;min-height:12vmin}#helm:not(.port) .wheel,#helm.port .motor{left:4%}#helm.port .wheel,#helm:not(.port) .motor{right:4%}</style>
 <canvas id=c></canvas><div id=veil></div>
 <div id=hud hidden><div id=stats></div><div id=goal></div><div id=compass></div><div id=danger></div><div id=tip></div><div id=dot>+</div><div id=pad><span>RUN</span><div id=stick></div></div><button id=lure hidden>Stone</button><button id=use>Pulse</button><button id=jump>Jump</button><button id=turn>180°</button><button id=duck>Low</button><button id=light>Lamp</button><button id=act hidden>Use</button><div id=tools><button id=bag>Bag</button><button id=map>Map</button><button id=pause>II</button></div></div>
 <section id=helm hidden><button id=anchor>II</button><div class=wheel><button data-steer=left>←</button><button data-steer=right>→</button></div><div class=motor><button data-steer=brake>Slow</button><button data-steer=ahead>Ahead</button></div></section><div id=menu hidden><section id=panel></section></div><section hidden id=gear><small>FIELD KIT</small><p>Drag to rotate</p><aside><button id=detail>Portrait</button><button id=closeGear>Back</button></aside></section><canvas id=paper hidden></canvas><div id=rotate>↻ &nbsp; Turn your phone sideways</div>
@@ -156,7 +156,22 @@ let ghost=art(160,256,b=>{
  for(let i=0;i<60;i++){let x=40+Math.random()*80;b.fillStyle='rgba(39,48,60,.54)';b.shadowBlur=0;b.fillRect(x,90,2,Math.random()*150)}
  b.fillStyle='#c0cdbe';b.beginPath();b.ellipse(80,66,21,32,0,0,7);b.fill()
  b.fillStyle='#070b0d';for(let i of [-1,1]){b.beginPath();b.ellipse(80+10*i,60,8,5,-i*.25,0,7);b.fill()}
- b.beginPath();b.ellipse(80,83,6,11,0,0,7);b.fill()
+ // Fractured porcelain and salt-stiff strands under the hood.
+ oval(b,'#080b0d',80,83,7,14)
+ for(let dir of [-1,1]){
+  path(b,'#45423f',80+dir*9,65,80+dir*13,70,80+dir*10,74,80+dir*14,87,80+dir*8,74,80+dir*11,70)
+  for(let j=0;j<7;j++){
+   let u=80+dir*(20+j*3)
+   path(b,'#0a0c12',u,44+j,u+dir*5,65,u+dir*(6+sin(j)*5),122+j*7)
+  }
+  b.shadowBlur=9;b.shadowColor='#ff602d'
+  oval(b,'#ffce91',80+dir*10,60,1.6,2.5);b.shadowBlur=0
+  path(b,'#16191c',80+dir*25,98,80+dir*59,121,80+dir*72,171,80+dir*55,158)
+  for(let j=0;j<5;j++){
+   let u=80+dir*(56+j*4)
+   path(b,'#a39981',u,155+j,u+dir*3,162,u-dir*(7+j),199-j*2)
+  }
+ }
 })
 function emblem(symbol,col){return art(160,200,b=>{b.shadowColor=col;b.shadowBlur=33;b.fillStyle=col;b.textAlign='center';b.font='110px serif';b.fillText(symbol,80,134);b.fillRect(34,165,92,3)})}
 let relic=art(160,200,b=>{b.shadowColor='#ffab32';b.shadowBlur=18;b.fillStyle='#ffca69';b.beginPath();b.moveTo(28,142);b.bezierCurveTo(58,122,32,52,80,52);b.bezierCurveTo(128,52,102,122,132,142);b.fill();b.fillRect(25,143,110,6);b.beginPath();b.arc(80,158,9,0,7);b.fill()}),gate=emblem('Ω','#75dfff'),flame=emblem('♦','#edfaff')
@@ -302,6 +317,19 @@ function soundscape(dt){
  }
 }
 
+// A ragged breath follows the Warden. Use the same positional source as footsteps.
+let raspDelay=0
+function wardenBreath(dt,d){
+ if(panic<=0||stun>0||!pref.horror||d>9){raspDelay=0;return}
+ raspDelay-=dt
+ if(raspDelay>0)return
+ let near=1-d/9,level=(.032+.053*near)*pref.horror
+ spatial(520+near*450,.8,level,...g,true)
+ spatial(87+near*13,.64,level*.66,...g)
+ spatial(91+near*15,.58,level*.39,...g)
+ raspDelay=2.8-near*1.54+.21*sin(P.time)
+}
+
 // render
 let W,H,depth,ground,gb,buf,px,horizon,sky=0,bob=0
 function resize(){
@@ -374,14 +402,14 @@ function render(){
  }
  for(let [u,v] of pits){let [tx,ty,d]=project(u,v,tail);if(d<.1||tx<0||tx>=W||depth[tx|0]<d-.35)continue
  oval(ctx,'#c15136',tx,ty,f*.47/d,f*.25/(d*d));oval(ctx,'#1a1112',tx,ty,f*.42/d,f*.22/(d*d))}
- let objs=things.concat(trees);if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:1.55})
+ let objs=things.concat(trees);if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:pref.horror?1.76:1.55})
  if(P.i===9&&S.box&&!S.finale)objs.push({u:P.trial===2?25.5:3.5,v:P.trial===2?18.5:19.5,kind:'lamp',h:2.5})
  let visible=[]
  for(let t of objs){let [pos,base,d]=project(t.u,t.v,tail);if(d<.15||d>[11,17,24][pref.quality]||abs(pos-W/2)>W*.55+f*t.h/d)continue;visible.push([d,pos,base,t])}
  visible.sort((a,b)=>b[0]-a[0])
  for(let [d,pos,base,t] of visible){
  let tree=t.kind=='tree',img=t.kind=='ghost'?ghost:sprites[t.kind];if(!img)continue
- let h=f*t.h/d,w=h*img.width/img.height;pos+=tree?sin(P.time+t.u)*h*.014:0
+ let h=f*t.h/d,w=h*img.width/img.height;pos+=tree?sin(P.time+t.u)*h*.014:t.kind==='ghost'&&pref.horror&&stun<=0?sin(P.time*2.4)*h*.035:0
  let l=max(0,floor(pos-w/2)),r=min(W,Math.ceil(pos+w/2))
  if(d>0&&depth[limit(floor(pos),0,W-1)]>=d-.1&&pref.quality)oval(ctx,'#09101355',pos,base,w*.43,h*.058)
  ctx.globalAlpha=limit((tree?.97:1)-d*(rain()?.029:.013),.15,1)
@@ -960,13 +988,22 @@ function keeper(){
  cloak([ring(.838,.135,.138,.058),ring(.986,.123,.124,.078),ring(1.088,.085,.095,.069),ring(1.132,.005,.006,.06)],0x172330)
  // Carved shell mask with a forehead seam, two recessed sockets and luminous pupils.
  tube(pt(0,.195,.876),pt(0,.203,1.04),.048,.09,0xe5cda6,12)
+ if(pref.horror){
+  let jaw=.894-.026*reach-.009*sin(time*4)
+  tube(pt(0,.264,jaw),pt(0,.274,.95),.022,.029,0x100d12,9)
+  for(let j=-2;j<=2;j++)tube(pt(.009*j,.301,.946),pt(.009*j,.303,.937-.004*cos(j*2)),.004,.001,0xd6c7a4,4)
+  for(let s of [-1,1]){
+   tube(pt(s*.032,.278,.97),pt(s*.046,.263,.95),.003,.002,0x30232a,4)
+   tube(pt(s*.046,.263,.95),pt(s*.035,.257,.916),.002,.001,0x30232a,4)
+  }
+ }
  tube(pt(0,.248,.915),pt(0,.262,1.045),.006,.009,0xaa823a,5)
  for(let s of [-1,1]){
  let socket=pt(.038*s,.274,.986)
  tube(socket,pt(.038*s,.286,.986),.026,.023,0x171311,9)
  tube(pt(.038*s,.287,.986),pt(.038*s,.292,.986),.01,.009,stun>0?0x7cbddc:0xff8122,8,3)
  const elbow=pt(.269*s,.032+.064*s*swing,.568+.092*reach)
- const palm=pt(s*(.24+.068*sin(time*2)),.166+reach*.266,.373+reach*.35+.048*s*swing)
+ const palm=pt(s*(.24+.068*sin(time*2)),.166+reach*(pref.horror?.36:.266),.373+reach*.35+.048*s*swing)
  tube(pt(.171*s,.032,.818),elbow,.089,.059,0x302f32)
  tube(elbow,palm,.049,.025,0x85725e)
  for(let j=0;j<5;j++)tube(plus(palm,[.012*(j-2)*sa,-.012*(j-2)*ca,0]),plus(palm,[.08*ca+(j-2)*.019*sa,.08*sa-(j-2)*.019*ca,-.083+.017*sin(time*5+j)]),.009,.002,0xccbb97,4)
@@ -1435,6 +1472,7 @@ function update(dt){
  if(!P.i)watcher.tick(dt)
  else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)
  let d=hypot(g[0]-x,g[1]-y)
+ wardenBreath(dt,d)
  if(panic>0&&(P.i||watcher.clear(...g,x,y))&&d<.6&&stun<=0&&grace<=0){
   if(pref.horror==2||P.injury>=2)return die('The Warden took you.')
   damage(pref.horror?38:21,'The Warden took you.');grace=3;stun=3
@@ -1849,7 +1887,7 @@ function stopSea(){
  show('anchor','Engine idle','Your last save is on '+I[0]+'.',[['Keep sailing',()=>{last=performance.now();mode='sea';$('menu').hidden=true;$('helm').hidden=false}],['Return to shore',()=>{sea=null;play()}]])
 }
 for(let el of document.querySelectorAll('#helm [data-steer]')){
- el.onpointerdown=e=>{if(mode!=='sea')return;el.setPointerCapture?.(e.pointerId);helm.set(e.pointerId,el.dataset.steer)}
+ el.onpointerdown=e=>{if(mode!=='sea')return;if(e.isTrusted&&el.setPointerCapture)el.setPointerCapture(e.pointerId);helm.set(e.pointerId,el.dataset.steer)}
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>helm.delete(e.pointerId)
 }
 $('anchor').onclick=stopSea

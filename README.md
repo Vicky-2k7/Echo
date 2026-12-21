@@ -1,4 +1,10 @@
-# Echo · Undertow 0.8 — Salt House
+# Echo · Undertow 0.9 — The Drowned Chapel
+
+Start with the Field Guide. After opening the skiff choose a different shore, hold Ahead and steer around red markers. Slow between the two amber dock lights. II pauses the voyage. Progress saves at the departure shore and on landing. Returning to the same shore closes travel.
+
+On Whispering Forest read the log northwest of the dock. At the northeast glow use Low then Use. Play the bells north of the grove and take the gold key from the stand. The HUD bearing is a straight line, so go around walls.
+
+On Sunken Settlement dive in the east channel. Swim around the beam, take the lens, then return to the blue light. The west air pocket refills your lungs. Use the bells in the middle house and collect the released key. The Warden’s rasp is muted in Mild.
 
 The Forgotten Island now includes a furnished entry gallery, reading desk, west bell cabinet, beds and curtains, a stocked attic and a piped cellar. Restore power at the far end of the gallery. Read Iri’s diary from the front of the desk. Move close to the study drawer for the bedroom latch. Open the west door and listen for the hinges. The cellar and attic remain separate explorable areas.
 
@@ -36,7 +42,7 @@ Settings → Follow camera toggles first and third person. Near walls the view s
 
 Try collecting the blue bottle to the right of the dock. Go through the main entrance and watch for glinting shards just inside. Approach and clear them, jump over them or step on them. A cut costs health, triggers a synthesized reaction and leaves temporary marks. Untreated bleeding lasts 18 game seconds. Open Bag and tap Bandage to stop it. Blood marks are transient and the injury persists. Spatial sound uses a listener-relative Web Audio panner on selected noises including distant knocks, surf and pickups. Some sounds remain centered. Tap the page to enable sound. The voice clip was synthesized using FFmpeg Flite with the RMS voice. Use headphones to compare left and right while turning.
 
-The 111 software-renderer checks include cuts, debris removal, bleed persistence, treatment, jumping, the synthetic voice buffer, panner construction, pickups, stride, attic and basement. The GPU shaders were separately compiled and linked under OpenGL ES. Actual WebGL playback, speaker output, phone performance and Android compilation remain unverified. The gameplay clip is an automated sequence at 20 frames per second with camera cuts. The preview uses an offline rendering of the game sound graph, including synthesized voice, at selected positions and lighting conditions. It is not a live audio capture or a device frame rate measurement.
+The software-renderer checks include cuts, debris removal, bleed persistence, treatment, jumping, the synthetic voice buffer, panner construction, pickups, stride, attic and basement. The GPU shaders were separately compiled and linked under OpenGL ES. Actual WebGL playback, speaker output, phone performance and Android compilation remain unverified. The gameplay clip is an automated sequence at 20 frames per second with camera cuts. The preview uses an offline rendering of the game sound graph, including synthesized voice, at selected positions and lighting conditions. It is not a live audio capture or a device frame rate measurement.
 
 ## Start playing
 Open Undertow.html in a browser with JavaScript enabled. Turn the phone sideways. Some file previews block scripts or storage. For more reliable saves use the Wi-Fi instructions below. Tap the opening screen to enable sound. Use the same browser, address and port when you return. Local saves do not sync between phones.
@@ -60,7 +66,7 @@ Open Android in Android Studio with Android SDK 35, JDK 17 and Gradle 8.9 availa
 Edit src/state.js for the temporary brand. The launcher label is in Android/app/src/main/AndroidManifest.xml. src/world.js holds chapters and layouts. gameplay.js and trials.js contain interactions and objectives. hunt.js handles survival and pursuit. art.js and render.js build the original procedural artwork. input.js, main.js, sound.js, relay.js and ui.js handle the other game systems. Run python3 build.py to regenerate both HTML copies.
 
 ## Verification
-Run python3 build.py --test then open Verify.html in a landscape browser. Inspect the console for HOUSE TOTAL 111 and any errors. This automated test uses separate QA storage. Run python3 test_relay.py with port 8787 free for the temporary database and HTTP tests.
+Run python3 build.py --test then open Verify.html in a landscape browser. Inspect the console for HOUSE TOTAL and any errors. This automated test uses separate QA storage. Run python3 test_relay.py with port 8787 free for the temporary database and HTTP tests.
 
 The browser suite ran under Qt WebEngine at 844 × 390. It exercises the menu, simulated simultaneous pointer events, movement along calculated routes, inventory, documents, progression, restoration from serialized storage, injury, loss, local rescues and an ending. It uses direct positioning for some interactions and later islands, changes the clock for weather objectives and supplies prerequisite state for the last vault. It does not represent ten uninterrupted human playthroughs. The audio graph was constructed, but actual output and haptics require a physical device. The relay test uses localhost HTTP clients and a real process restart. No two physical phones were tested.
 

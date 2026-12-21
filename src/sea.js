@@ -16,7 +16,7 @@ function stopSea(){
  show('anchor','Engine idle','Your last save is on '+I[0]+'.',[['Keep sailing',()=>{last=performance.now();mode='sea';$('menu').hidden=true;$('helm').hidden=false}],['Return to shore',()=>{sea=null;play()}]])
 }
 for(let el of document.querySelectorAll('#helm [data-steer]')){
- el.onpointerdown=e=>{if(mode!=='sea')return;el.setPointerCapture?.(e.pointerId);helm.set(e.pointerId,el.dataset.steer)}
+ el.onpointerdown=e=>{if(mode!=='sea')return;if(e.isTrusted&&el.setPointerCapture)el.setPointerCapture(e.pointerId);helm.set(e.pointerId,el.dataset.steer)}
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>helm.delete(e.pointerId)
 }
 $('anchor').onclick=stopSea

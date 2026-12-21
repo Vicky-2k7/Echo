@@ -73,3 +73,16 @@ function soundscape(dt){
  if(p.pan)p.pan.setTargetAtTime(sin([2.25,1,.12,-1.85][j]-a)*.8,t,.1)
  }
 }
+
+// A ragged breath follows the Warden. Use the same positional source as footsteps.
+let raspDelay=0
+function wardenBreath(dt,d){
+ if(panic<=0||stun>0||!pref.horror||d>9){raspDelay=0;return}
+ raspDelay-=dt
+ if(raspDelay>0)return
+ let near=1-d/9,level=(.032+.053*near)*pref.horror
+ spatial(520+near*450,.8,level,...g,true)
+ spatial(87+near*13,.64,level*.66,...g)
+ spatial(91+near*15,.58,level*.39,...g)
+ raspDelay=2.8-near*1.54+.21*sin(P.time)
+}

@@ -217,5 +217,14 @@ try{
  pose(18.5,12.5);side=1;for(let j=0;j<28;j++)update(.015);side=0
  ok(!furnished(x,y),'old save can leave furniture')
  pose(14.5,13.5);pref.follow=false;P.time=160;render();hud()
+ let level=pref.horror;pref.horror=0;panic=4;stun=0;wardenBreath(.02,3);ok(!raspDelay,'mild suppresses Warden breath')
+ pref.horror=1;wardenBreath(.02,3);ok(raspDelay>0,'close Warden breath');stun=2;wardenBreath(.02,3);ok(!raspDelay,'Pulse silences breath');pref.horror=level
+ sail(1)
+ let hold=(k,id)=>{let e=document.querySelector('[data-steer='+k+']');e.onpointerdown({pointerId:id,target:e});return e}
+ ok($('helm').offsetWidth===innerWidth&&$('helm').offsetHeight===innerHeight,'helm fills viewport')
+ let throttle=hold('ahead',4),wheel=hold('left',5);pilot(.09)
+ ok(sea.z>0&&sea.u<0,'two helm actions')
+ wheel.onpointercancel({pointerId:5});throttle.onpointerup({pointerId:4});ok(!helm.size,'release helm')
+ pauseGame();click('Return to shore')
  console.error('HOUSE TOTAL '+count)
 }catch(e){console.error('FAILED '+e.stack)}

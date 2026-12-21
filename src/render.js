@@ -69,14 +69,14 @@ function render(){
  }
  for(let [u,v] of pits){let [tx,ty,d]=project(u,v,tail);if(d<.1||tx<0||tx>=W||depth[tx|0]<d-.35)continue
  oval(ctx,'#c15136',tx,ty,f*.47/d,f*.25/(d*d));oval(ctx,'#1a1112',tx,ty,f*.42/d,f*.22/(d*d))}
- let objs=things.concat(trees);if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:1.55})
+ let objs=things.concat(trees);if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:pref.horror?1.76:1.55})
  if(P.i===9&&S.box&&!S.finale)objs.push({u:P.trial===2?25.5:3.5,v:P.trial===2?18.5:19.5,kind:'lamp',h:2.5})
  let visible=[]
  for(let t of objs){let [pos,base,d]=project(t.u,t.v,tail);if(d<.15||d>[11,17,24][pref.quality]||abs(pos-W/2)>W*.55+f*t.h/d)continue;visible.push([d,pos,base,t])}
  visible.sort((a,b)=>b[0]-a[0])
  for(let [d,pos,base,t] of visible){
  let tree=t.kind=='tree',img=t.kind=='ghost'?ghost:sprites[t.kind];if(!img)continue
- let h=f*t.h/d,w=h*img.width/img.height;pos+=tree?sin(P.time+t.u)*h*.014:0
+ let h=f*t.h/d,w=h*img.width/img.height;pos+=tree?sin(P.time+t.u)*h*.014:t.kind==='ghost'&&pref.horror&&stun<=0?sin(P.time*2.4)*h*.035:0
  let l=max(0,floor(pos-w/2)),r=min(W,Math.ceil(pos+w/2))
  if(d>0&&depth[limit(floor(pos),0,W-1)]>=d-.1&&pref.quality)oval(ctx,'#09101355',pos,base,w*.43,h*.058)
  ctx.globalAlpha=limit((tree?.97:1)-d*(rain()?.029:.013),.15,1)

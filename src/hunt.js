@@ -65,6 +65,7 @@ function update(dt){
  if(!P.i)watcher.tick(dt)
  else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)
  let d=hypot(g[0]-x,g[1]-y)
+ wardenBreath(dt,d)
  if(panic>0&&(P.i||watcher.clear(...g,x,y))&&d<.6&&stun<=0&&grace<=0){
   if(pref.horror==2||P.injury>=2)return die('The Warden took you.')
   damage(pref.horror?38:21,'The Warden took you.');grace=3;stun=3

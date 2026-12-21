@@ -560,13 +560,22 @@ function keeper(){
  cloak([ring(.838,.135,.138,.058),ring(.986,.123,.124,.078),ring(1.088,.085,.095,.069),ring(1.132,.005,.006,.06)],0x172330)
  // Carved shell mask with a forehead seam, two recessed sockets and luminous pupils.
  tube(pt(0,.195,.876),pt(0,.203,1.04),.048,.09,0xe5cda6,12)
+ if(pref.horror){
+  let jaw=.894-.026*reach-.009*sin(time*4)
+  tube(pt(0,.264,jaw),pt(0,.274,.95),.022,.029,0x100d12,9)
+  for(let j=-2;j<=2;j++)tube(pt(.009*j,.301,.946),pt(.009*j,.303,.937-.004*cos(j*2)),.004,.001,0xd6c7a4,4)
+  for(let s of [-1,1]){
+   tube(pt(s*.032,.278,.97),pt(s*.046,.263,.95),.003,.002,0x30232a,4)
+   tube(pt(s*.046,.263,.95),pt(s*.035,.257,.916),.002,.001,0x30232a,4)
+  }
+ }
  tube(pt(0,.248,.915),pt(0,.262,1.045),.006,.009,0xaa823a,5)
  for(let s of [-1,1]){
  let socket=pt(.038*s,.274,.986)
  tube(socket,pt(.038*s,.286,.986),.026,.023,0x171311,9)
  tube(pt(.038*s,.287,.986),pt(.038*s,.292,.986),.01,.009,stun>0?0x7cbddc:0xff8122,8,3)
  const elbow=pt(.269*s,.032+.064*s*swing,.568+.092*reach)
- const palm=pt(s*(.24+.068*sin(time*2)),.166+reach*.266,.373+reach*.35+.048*s*swing)
+ const palm=pt(s*(.24+.068*sin(time*2)),.166+reach*(pref.horror?.36:.266),.373+reach*.35+.048*s*swing)
  tube(pt(.171*s,.032,.818),elbow,.089,.059,0x302f32)
  tube(elbow,palm,.049,.025,0x85725e)
  for(let j=0;j<5;j++)tube(plus(palm,[.012*(j-2)*sa,-.012*(j-2)*ca,0]),plus(palm,[.08*ca+(j-2)*.019*sa,.08*sa-(j-2)*.019*ca,-.083+.017*sin(time*5+j)]),.009,.002,0xccbb97,4)
