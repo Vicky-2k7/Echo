@@ -13,7 +13,7 @@ function surface(forced=false){
  buildWorld();panic=0;huntIn=18;grace=7;P.stamina=max(P.stamina,35)
  sound(740,.7,.15,82,0,true)
  if(forced){hurt=0;damage(12,'You ran out of air.')}
- else note(S.task?'Lens secured. Enter the central house from the south.':'Back at the channel. The lens is still below.',5)
+ else note(S.task?'Lens secured. Use the projector on the south road.':'Back at the channel. The lens is still below.',5)
  save()
 }
 function diveTick(dt){
@@ -41,7 +41,7 @@ function underwater(){
 }
 function trailBearing(){
  if(rescue||P.i<1||P.i>2)return ''
- let id=submerged()?(S.lens?'surface':'lens'):S.box?'boat':S.rang?'looseKey':!S.journal?'journal':!S.task?'task':'box'
+ let id=submerged()?(S.lens?'surface':'lens'):S.box?'boat':S.rang?'looseKey':S.task?'projector':!S.journal?'journal':'task'
  let o=things.find(o=>o.id===id)
  if(!o)return ''
  let dx=o.u-x,dy=o.v-y,d=hypot(dx,dy)

@@ -45,6 +45,7 @@ PASS stabilized
 PASS extraction
 PASS resume after rescue
 PASS graphics preset
+PASS standing clue
 PASS task 1
 PASS key waits on reload 1
 PASS physical pickup 1
@@ -58,6 +59,7 @@ PASS lens survives reload
 PASS swim out with lens
 PASS task 2
 PASS lens fitted
+PASS wrong beam safe
 PASS key waits on reload 2
 PASS physical pickup 2
 PASS key 2

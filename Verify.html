@@ -48,8 +48,8 @@ function restart(){let [u,v,l]=P.checkpoint;delete P.loss;P.layer=l;pose(u,v);bu
 // world
 const islands=[
  ['Forgotten Island','The bell keeper','“I put the skiff key back behind Mara’s bells in the west bedroom. Ring them as the day passes.” Below, Iri drew a sun, a gull and a moon.','The first keeper, Mara Venn, hid a brass key in the wall of her house. The bell still answers her.','☀◆☾','#62794d'],
- ['Whispering Forest','The silent grove','Iri heard three notes beneath the old tree. Follow the light northeast. Tap Low beside the roots, then Use. The bells north of the long grove will answer.','Mara kept the names of those who crossed the strait. The trees learned to repeat them.','◆☾☀','#355e45'],
- ['Sunken Settlement','High water','The tide swallowed the chapel lens. Dive at the light east of the central house. Fit the lens to the bell cabinet inside that house. Enter from the south.','They flooded their own streets to drown a voice coming from the well. It kept singing.','☾☀◆','#477f87'],
+ ['Whispering Forest','The silent grove','Iri buried the key under the white tree on the east side of the long grove. Follow the gold glow. Stand beside the trunk, tap Low, then Use to reach under the roots.','Mara kept the names of those who crossed the strait. The trees learned to repeat them.','◆☾☀','#355e45'],
+ ['Sunken Settlement','High water','Iri used a lighthouse lens to open the harbour lock. Dive at the blue light in the east channel. Bring the lens to the projector on the abandoned street and aim it at the east lock.','They flooded their own streets to drown a voice coming from the well. It kept singing.','☾☀◆','#477f87'],
  ['Cursed Village','The empty feast','Three hearths remember the dead. Light the cold ones before you ring.','The families fled in a single night. Their shadows stayed for supper.','◆☀☾◆','#916545'],
  ['Hollow Mountains','A split in the sky','Take rope to the north ledge. The survey mark is above the cliff.','The surveyors drilled into a cavern of resonant glass. Each echo held a memory.','☾◆◆☀','#776c62'],
  ['Lost Expedition','The last broadcast','The radio needs a spare cell. Find the expedition camp.','Iri transmitted the names of the missing. Their echoes followed her home, wearing her face.','☀☾◆☀','#807b42'],
@@ -64,6 +64,7 @@ function inside(u=x,v=y){return P.layer||(!P.i&&u>=7&&u<22&&v>=4&&v<15)}
 function terrain(u,v){
  if(submerged())return 'water'
  if(P.layer)return P.layer==1?'stone':'wood'
+ if(P.i===2&&v>=17&&v<19&&u>3&&u<26)return 'stone'
  if(inside(u,v)||abs(u-14.5)<1.2&&v>=18)return 'wood'
  if(P.i==2&&u>7&&u<22&&v<17||P.i==8&&v>11&&v<15&&(abs(u-14.5)>.68||v>12.3&&v<13.3))return 'water'
  if(P.i==8&&v>11&&v<15)return 'wood'
@@ -113,8 +114,20 @@ function buildWorld(){
   let layouts=[[],[[5,4,4,10],[12,8,3,10],[18,3,4,10]],[[4,4,6,7],[12,4,5,6],[20,6,5,8]],[[4,4,6,7],[11,7,7,7],[19,4,6,7]],[[6,4,2,14],[11,2,2,12],[16,7,2,13],[21,2,2,12]],[[5,5,7,6],[16,9,6,6]],[[3,8,8,4],[12,4,4,10],[18,12,7,5]],[[6,5,3,4],[12,10,5,5],[18,4,5,6]],[[6,4,4,7],[16,3,3,8],[20,15,4,5]],[[5,4,18,14],[9,7,10,7]]]
   for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,P.i==3?2:1)}
   function clear(u,v){for(let r=0;r<25;r++)for(let k=-r;k<=r;k++)for(let j=-r;j<=r;j++)if(!wall(u+k,v+j)&&!things.some(o=>o.u==u+k+.5&&o.v==v+j+.5))return [u+k,v+j]}
-  if(S.rang&&!S.box)add('looseKey',14,5,'Brass key · Tap Take','brass',.89);else add('box',...clear(14,5),'Keeper’s bells','altar',1.3);add('journal',...clear(10,16),'Keeper’s log','book')
-  add('task',...clear(19,6),['','Listen low','Dive for lens','West hearth','Climb ledge','Power radio','Develop plate','West seal','Ground mast','Fit bearings'][P.i],'lamp',1.15)
+  if(P.i===1){
+   if(S.task)S.rang=true
+   if(!S.box)add(S.rang?'looseKey':'task',17,5,S.rang?'Brass key · Tap Take':'White tree · Low then Use',S.rang?'brass':'root',S.rang?.94:2.5)
+  }else if(P.i===2){
+   add('task',19,6,'Dive for lens','lamp',1.15)
+   if(!S.box){
+    if(S.rang)add('looseKey',21,17,'Brass key · Tap Take','brass',.94)
+    else add('projector',14,17,'Harbour projector','projector',1.14)
+   }
+  }else{
+   add('box',...clear(14,5),'Keeper’s bells','altar',1.3)
+   add('task',...clear(19,6),['','','','West hearth','Climb ledge','Power radio','Develop plate','West seal','Ground mast','Fit bearings'][P.i],'lamp',1.15)
+  }
+  add('journal',...clear(10,16),'Keeper’s log','book')
   if([3,7].includes(P.i))add('east',25,9,P.i==3?'East hearth':'East seal','lamp')
   if(P.i==3)add('south',15,17,'South hearth','lamp')
   if(P.i==4)add('rope',4,12,'Climbing rope')
@@ -127,7 +140,7 @@ function buildWorld(){
  if(S.chart||S.stranger)add('cache',3,3,'Open hidden cache','loot')
  for(let j=0;j<(P.i==1?220:78);j++){
  let u=1+((j*71+P.i*13)%263)/10,v=1+((j*43+j*j*3)%185)/10
- if(!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
+ if(!(P.i===2&&v>16)&&!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
  g=[3.5,7.5];if(wall(...g))g=[2.5,3.5];spawnFallen()
 }
 
@@ -1483,6 +1496,40 @@ function update(dt){
  auto+=dt;if(auto>5){auto=0;save()}
 }
 
+// street
+function alignLens(){
+ if(!S.task)return note('The projector needs the chapel lens. Dive at the blue light in the east channel.',6)
+ if(!S.fitted){S.fitted=true;if(P.bag.lens)give('lens',-1);save()}
+ let k=1
+ function aim(m='The brass lock is on the east end of the street.'){
+  show('beam','Harbour projector',m+'<br>Beam facing <b>'+['WEST','NORTH','EAST'][k]+'</b>',[
+   ['Left',()=>{k=max(0,k-1);aim()}],['Right',()=>{k=min(2,k+1);aim()}],
+   ['Focus',()=>{
+    if(k!==2)return aim('The beam hits brick. Turn right toward the east lock.')
+    S.rang=true;buildWorld();checkpoint();sound(440,.73,.17,1220)
+    journal('The harbour lock',I[3]+'<br><br>The beam opened the lock at the east end of the road. Follow the gold lights and tap Take. Use Pulse if the dead get too close.')
+   }],['Leave',play]])
+  let c=document.createElement('canvas');c.width=480;c.height=88;c.style.cssText='position:static;width:100%;height:19vh'
+  $('panel').insertBefore(c,$('choices'))
+  let b=c.getContext('2d')
+  rect(b,'#0c1c20',0,0,480,88)
+  for(let i=0;i<3;i++){rect(b,i==2?'#c28e49':'#38434a',40+i*180,5,40,29);label(b,['W','N','E'][i],60+i*180,26,18)}
+  path(b,'#ffd88399',232,80,248,80,76+k*180,33,44+k*180,33)
+  oval(b,'#c0ffff',240,76,11,10)
+ }
+ aim()
+}
+sprites.root=art(200,320,b=>{
+ b.drawImage(sprites.tree,0,0,200,297)
+ for(let i=-3;i<=3;i++)path(b,'#dcd5bd',90,280,100+i*14,90,109,257,100+i*29,312)
+ b.shadowBlur=25;b.shadowColor='#ffac24';oval(b,'#fff4b3',100,277,17,18)
+})
+sprites.projector=art(160,180,b=>{
+ for(let i of [-1,1])path(b,'#674a38',74,89,80+i*62,176,80+i*49,176,88,89)
+ rect(b,'#9f7146',24,26,111,70);oval(b,'#332928',80,60,38,38)
+ oval(b,'#76bac6',80,60,30,30);oval(b,'#d9fbee',69,48,10,8)
+})
+
 // depths
 function submerged(){return P.i===2&&P.layer===1}
 function dive(){
@@ -1499,7 +1546,7 @@ function surface(forced=false){
  buildWorld();panic=0;huntIn=18;grace=7;P.stamina=max(P.stamina,35)
  sound(740,.7,.15,82,0,true)
  if(forced){hurt=0;damage(12,'You ran out of air.')}
- else note(S.task?'Lens secured. Enter the central house from the south.':'Back at the channel. The lens is still below.',5)
+ else note(S.task?'Lens secured. Use the projector on the south road.':'Back at the channel. The lens is still below.',5)
  save()
 }
 function diveTick(dt){
@@ -1527,7 +1574,7 @@ function underwater(){
 }
 function trailBearing(){
  if(rescue||P.i<1||P.i>2)return ''
- let id=submerged()?(S.lens?'surface':'lens'):S.box?'boat':S.rang?'looseKey':!S.journal?'journal':!S.task?'task':'box'
+ let id=submerged()?(S.lens?'surface':'lens'):S.box?'boat':S.rang?'looseKey':S.task?'projector':!S.journal?'journal':'task'
  let o=things.find(o=>o.id===id)
  if(!o)return ''
  let dx=o.u-x,dy=o.v-y,d=hypot(dx,dy)
@@ -1557,7 +1604,7 @@ function trial(){
 }
 
 // gameplay
-const items={lens:['Chapel lens','Fits the central house bell cabinet'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
+const items={lens:['Chapel lens','Powers the harbour projector on the south road'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
 function give(n,k=1){P.bag[n]=(P.bag[n]||0)+k}
 function consume(n){
  if(!P.bag[n])return
@@ -1584,16 +1631,15 @@ function ring(seq=''){
  [...['☀','◆','☾'].map((s,j)=>[s,()=>{sound(330+j*110,.75,.14,320+j*110);let n=seq+s
  if(n.length<code.length)return ring(n)
  if(n!=code)return textPage('A hollow note','The brass pins fall back into place. The wall stays closed.')
- if(P.i===1||P.i===2){
- S.rang=true;buildWorld();checkpoint();award('Bell keeper')
- return journal(I[1],I[3]+'<br><br>The cabinet opened. The brass key is still on the stand. Face the gold key and tap Take.')
- }
  S.box=true;give('key');buildWorld();if(!P.i){grace=2.5;watcher.wake(true)}checkpoint();award('Bell keeper');journal(I[1],P.i?I[3]+' The brass key fits the boat lock.':'Boat key recovered. '+islandLead()[1])}]),['Leave',play]])
 }
 function task(t){
  let ok=true,msg=''
  switch(P.i){
- case 1:ok=low;msg='Crouch and listen to the roots.';break
+ case 1:
+  if(!low)return note('Tap Low to crouch, then Use at the white roots.',5)
+  S.rang=true;collect(t);buildWorld();checkpoint();sound(142,.8,.21,39)
+  return journal('Under the white tree',I[3]+'<br><br>You lift a root and uncover a gold key. Tap Return, then Take at this same tree.')
  case 2:ok=P.stamina>=40;msg='You need 40 stamina to dive.';if(ok)P.stamina-=40;break
  case 3:ok=S.east&&S.south;msg='Two hearths remain. Look east and south.';break
  case 4:ok=P.bag.rope&&P.stamina>=30;msg='Find rope west of the ridge and recover 30 stamina.';if(ok)P.stamina-=30;break
@@ -1604,7 +1650,7 @@ function task(t){
  case 9:ok=Object.values(P.worlds).filter(w=>w.box).length>=9;msg='You need nine bearings.';break
  }
  if(!ok)return note(msg)
- collect(t);note(P.i===1?'Roots awake. The bells answered north of the long grove.':'The cabinet answers in the distance.',5);sound(155,1,.15,388)
+ collect(t);note('The cabinet answers in the distance.',5);sound(155,1,.15,388)
 }
 function interact(){
  if(!active)return
@@ -1628,15 +1674,13 @@ function interact(){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
   give('latch',-1);S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return note('West bedroom open. The bells guard the boat key.',5)
  }
+ if(id==='projector')return alignLens()
  if(id==='looseKey'){
  S.box=true;give('key');collect(t);checkpoint()
  return journal('Brass key collected · '+I[0],islandLead()[1])
  }
  if(id=='box'){
   if(P.i&&!S.task)return note(P.i<=2?islandLead()[1]:'The brass pins are stuck. Read the local log.',6)
-  if(P.i===2&&P.bag.lens){
-   give('lens',-1);S.fitted=true;save();sound(442,.7,.17,888)
-  }
   return ring()
  }
  if(id=='task'&&P.i==2)return dive(t)
@@ -1646,7 +1690,7 @@ function interact(){
  if(id=='stranger')return show('meet',P.i?'A survivor':'Nell','“I cut my hand on the wreck. Can you spare a bandage? There’s a supply tin under the northwest palms.”',[
  ['Give bandage',()=>{if(!P.bag.bandage)return msg('Look for a bandage on the west beach.');give('bandage',-1);collect(t);buildWorld();award('A stranger’s friend');journal('The crossing '+(P.i+1),'A seat on the return boat is taken. The survivor marked a cache in the northwest.')}],['Return later',play]])
  if(id=='journal'||id=='chart'||id=='diary'||id=='photo'||id=='portrait'){
- let s=id=='journal'?I[2]+'  '+I[4]:id=='chart'?'A cross beneath the northwest palms. Search there for a tin.':id=='diary'?'The bedroom latch fell into the study upstairs. The old storm drain still leads to the shore.':'A family on the pier. Every face has been scratched away except Nell’s.'
+ let s=id=='journal'?I[2]+([1,2].includes(P.i)?'':'  '+I[4]):id=='chart'?'A cross beneath the northwest palms. Search there for a tin.':id=='diary'?'The bedroom latch fell into the study upstairs. The old storm drain still leads to the shore.':'A family on the pier. Every face has been scratched away except Nell’s.'
  collect(t);if(id=='chart'){buildWorld();award('Cartographer')}journal(t.label+' · '+(P.i+1),s);return
  }
  if(t.kind=='stairs'){
@@ -1716,7 +1760,7 @@ function hud(){
  $('jump').hidden=$('duck').hidden=$('use').hidden=submerged()
  let heading=(a*180/pi+450)%360
  $('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+floor(heading)+'°'
- $('tip').textContent=t?.id==='looseKey'?t.label:pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
+ $('tip').textContent=['looseKey','projector'].includes(t?.id)?t.label:t?.id==='task'&&P.i===1?(low?'Reach under roots · Use':'Tap Low to crouch'):pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
  $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'||t?.id==='lens'?'Take':t?.kind=='book'?'Read':'Use'
  $('use').textContent=cool>0?Math.ceil(cool)+'s':'Pulse'
  $('danger').textContent=panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':''
@@ -1848,11 +1892,11 @@ function islandLead(){
  if(P.i===1||P.i===2){
  let next=islands[P.i+1][0]
  if(S.box)return P.unlocked>P.i?['Passage open · South dock','The skiff is unlocked. Choose '+next+' to continue Iri’s trail.']:['Key in bag · South dock','You have the brass key. Board the skiff at the south dock to open the route to '+next+'.']
- if(S.rang)return ['Take key · Bell stand','The bells released the brass key. Return to the bell stand in the north, face the gold key and tap Take.']
- if(!S.journal)return ['Read log · Near camp','Find the book just north of the camp, west of the dock. It explains how to free the boat key to '+next+'.']
- if(P.i===1)return S.task?['Bells · North of grove','Go around the long central grove to its north end. Ring the bells in the order recorded in the log.']:['Listen · Northeast roots','Circle east around the long grove. At the glowing roots in the northeast, tap Low, then Use to release the bell mechanism.']
- if(S.fitted)return ['Ring the bells','The lens is in place. Play the notes from the log.']
- return S.task?['Bells · Central house','Enter the middle house from the south. Use the bells to fit the lens, then play the notes from your log.']:['Dive · East channel','Swim to the light between the middle and eastern houses. Dive for the lens that opens the bell cabinet.']
+ if(S.rang)return P.i===1?['Take key · White tree','The roots have lifted. Face the gold key at the same tree and tap Take.']:['Take key · East lock','Follow the road east to the gold key. Tap Take. Pulse stuns the dead for a moment.']
+ if(P.i===2&&S.task)return ['Use projector · South road','Follow the channel south. At the brass projector north of the dock tap Use. Turn the beam toward the east lock, then focus it.']
+ if(!S.journal)return ['Read log · West of dock','Find the book just north of camp. The compass bearing beside your goal points straight to it. Walk around walls.']
+ if(P.i===1)return [low?'Use · White tree':'White tree · Low then Use','Walk up the east side of the long grove to the glowing white tree. At its roots tap Low to crouch, then Use. The key is right there.']
+ return ['Dive · East channel','Swim to the blue light between the middle and eastern houses. Tap Use and dive for the lens.']
  }
  if(S.box)return P.unlocked>0
   ?['Passage open · Skiff','The brass key released the skiff. Board it at the south dock and choose Whispering Forest to follow Iri’s trail.']
@@ -2116,7 +2160,7 @@ try{
  for(let n=1;n<10;n++){
  P.i=n;buildWorld();paths();render()
  at('journal');click('Return')
- if(n==1)low=true
+ if(n==1){low=false;at('task');ok(!S.task&&toast.includes('Low'),'standing clue');low=true}
  if(n==3)at('south')
  if(n==3||n==7)at('east')
  if(n==4)at('rope')
@@ -2127,7 +2171,8 @@ try{
  P.oxygen=.01;update(.025);ok(!P.layer&&P.health===88&&!S.task,'air failure surfaces safely')
  at('task');click('Dive');route('pocket');ok(P.oxygen===45,'breathe');route('plaque');click('Return');route('lens')
  save();resume();ok(submerged()&&S.lens&&P.bag.lens===1&&!things.some(o=>o.id==='lens'),'lens survives reload');route('surface');ok(!P.layer&&S.task,'swim out with lens')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
- at('box');if(n===2)ok(S.fitted&&!P.bag.lens,'lens fitted');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
+ if(n===2){at('projector');ok(S.fitted&&!P.bag.lens,'lens fitted');click('Focus');ok(!S.rang,'wrong beam safe');click('Leave');at('projector');click('Right');click('Focus')}
+ if(n>2){at('box');for(let s of I[4])click(s)}if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
  if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){ok($('choices').children.length===2&&!$('choices').textContent.includes(islands[n-1][0]),'forward only '+n);click(levelName(n+1));cross()}
  }
  click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)

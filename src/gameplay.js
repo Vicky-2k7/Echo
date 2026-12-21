@@ -1,4 +1,4 @@
-const items={lens:['Chapel lens','Fits the central house bell cabinet'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
+const items={lens:['Chapel lens','Powers the harbour projector on the south road'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
 function give(n,k=1){P.bag[n]=(P.bag[n]||0)+k}
 function consume(n){
  if(!P.bag[n])return
@@ -25,16 +25,15 @@ function ring(seq=''){
  [...['☀','◆','☾'].map((s,j)=>[s,()=>{sound(330+j*110,.75,.14,320+j*110);let n=seq+s
  if(n.length<code.length)return ring(n)
  if(n!=code)return textPage('A hollow note','The brass pins fall back into place. The wall stays closed.')
- if(P.i===1||P.i===2){
- S.rang=true;buildWorld();checkpoint();award('Bell keeper')
- return journal(I[1],I[3]+'<br><br>The cabinet opened. The brass key is still on the stand. Face the gold key and tap Take.')
- }
  S.box=true;give('key');buildWorld();if(!P.i){grace=2.5;watcher.wake(true)}checkpoint();award('Bell keeper');journal(I[1],P.i?I[3]+' The brass key fits the boat lock.':'Boat key recovered. '+islandLead()[1])}]),['Leave',play]])
 }
 function task(t){
  let ok=true,msg=''
  switch(P.i){
- case 1:ok=low;msg='Crouch and listen to the roots.';break
+ case 1:
+  if(!low)return note('Tap Low to crouch, then Use at the white roots.',5)
+  S.rang=true;collect(t);buildWorld();checkpoint();sound(142,.8,.21,39)
+  return journal('Under the white tree',I[3]+'<br><br>You lift a root and uncover a gold key. Tap Return, then Take at this same tree.')
  case 2:ok=P.stamina>=40;msg='You need 40 stamina to dive.';if(ok)P.stamina-=40;break
  case 3:ok=S.east&&S.south;msg='Two hearths remain. Look east and south.';break
  case 4:ok=P.bag.rope&&P.stamina>=30;msg='Find rope west of the ridge and recover 30 stamina.';if(ok)P.stamina-=30;break
@@ -45,7 +44,7 @@ function task(t){
  case 9:ok=Object.values(P.worlds).filter(w=>w.box).length>=9;msg='You need nine bearings.';break
  }
  if(!ok)return note(msg)
- collect(t);note(P.i===1?'Roots awake. The bells answered north of the long grove.':'The cabinet answers in the distance.',5);sound(155,1,.15,388)
+ collect(t);note('The cabinet answers in the distance.',5);sound(155,1,.15,388)
 }
 function interact(){
  if(!active)return
@@ -69,15 +68,13 @@ function interact(){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
   give('latch',-1);S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return note('West bedroom open. The bells guard the boat key.',5)
  }
+ if(id==='projector')return alignLens()
  if(id==='looseKey'){
  S.box=true;give('key');collect(t);checkpoint()
  return journal('Brass key collected · '+I[0],islandLead()[1])
  }
  if(id=='box'){
   if(P.i&&!S.task)return note(P.i<=2?islandLead()[1]:'The brass pins are stuck. Read the local log.',6)
-  if(P.i===2&&P.bag.lens){
-   give('lens',-1);S.fitted=true;save();sound(442,.7,.17,888)
-  }
   return ring()
  }
  if(id=='task'&&P.i==2)return dive(t)
@@ -87,7 +84,7 @@ function interact(){
  if(id=='stranger')return show('meet',P.i?'A survivor':'Nell','“I cut my hand on the wreck. Can you spare a bandage? There’s a supply tin under the northwest palms.”',[
  ['Give bandage',()=>{if(!P.bag.bandage)return msg('Look for a bandage on the west beach.');give('bandage',-1);collect(t);buildWorld();award('A stranger’s friend');journal('The crossing '+(P.i+1),'A seat on the return boat is taken. The survivor marked a cache in the northwest.')}],['Return later',play]])
  if(id=='journal'||id=='chart'||id=='diary'||id=='photo'||id=='portrait'){
- let s=id=='journal'?I[2]+'  '+I[4]:id=='chart'?'A cross beneath the northwest palms. Search there for a tin.':id=='diary'?'The bedroom latch fell into the study upstairs. The old storm drain still leads to the shore.':'A family on the pier. Every face has been scratched away except Nell’s.'
+ let s=id=='journal'?I[2]+([1,2].includes(P.i)?'':'  '+I[4]):id=='chart'?'A cross beneath the northwest palms. Search there for a tin.':id=='diary'?'The bedroom latch fell into the study upstairs. The old storm drain still leads to the shore.':'A family on the pier. Every face has been scratched away except Nell’s.'
  collect(t);if(id=='chart'){buildWorld();award('Cartographer')}journal(t.label+' · '+(P.i+1),s);return
  }
  if(t.kind=='stairs'){

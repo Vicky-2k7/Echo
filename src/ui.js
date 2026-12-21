@@ -62,11 +62,11 @@ function islandLead(){
  if(P.i===1||P.i===2){
  let next=islands[P.i+1][0]
  if(S.box)return P.unlocked>P.i?['Passage open · South dock','The skiff is unlocked. Choose '+next+' to continue Iri’s trail.']:['Key in bag · South dock','You have the brass key. Board the skiff at the south dock to open the route to '+next+'.']
- if(S.rang)return ['Take key · Bell stand','The bells released the brass key. Return to the bell stand in the north, face the gold key and tap Take.']
- if(!S.journal)return ['Read log · Near camp','Find the book just north of the camp, west of the dock. It explains how to free the boat key to '+next+'.']
- if(P.i===1)return S.task?['Bells · North of grove','Go around the long central grove to its north end. Ring the bells in the order recorded in the log.']:['Listen · Northeast roots','Circle east around the long grove. At the glowing roots in the northeast, tap Low, then Use to release the bell mechanism.']
- if(S.fitted)return ['Ring the bells','The lens is in place. Play the notes from the log.']
- return S.task?['Bells · Central house','Enter the middle house from the south. Use the bells to fit the lens, then play the notes from your log.']:['Dive · East channel','Swim to the light between the middle and eastern houses. Dive for the lens that opens the bell cabinet.']
+ if(S.rang)return P.i===1?['Take key · White tree','The roots have lifted. Face the gold key at the same tree and tap Take.']:['Take key · East lock','Follow the road east to the gold key. Tap Take. Pulse stuns the dead for a moment.']
+ if(P.i===2&&S.task)return ['Use projector · South road','Follow the channel south. At the brass projector north of the dock tap Use. Turn the beam toward the east lock, then focus it.']
+ if(!S.journal)return ['Read log · West of dock','Find the book just north of camp. The compass bearing beside your goal points straight to it. Walk around walls.']
+ if(P.i===1)return [low?'Use · White tree':'White tree · Low then Use','Walk up the east side of the long grove to the glowing white tree. At its roots tap Low to crouch, then Use. The key is right there.']
+ return ['Dive · East channel','Swim to the blue light between the middle and eastern houses. Tap Use and dive for the lens.']
  }
  if(S.box)return P.unlocked>0
   ?['Passage open · Skiff','The brass key released the skiff. Board it at the south dock and choose Whispering Forest to follow Iri’s trail.']
