@@ -98,7 +98,7 @@ function travel(){
  if(rescue)return
  if(S.box&&P.unlocked==P.i&&P.i<islands.length-1){P.unlocked++;give('key',-1);award('Open sea');save()}
  show('travel','The crossing',P.i<=2?islandLead()[1]:S.box?'Choose a charted shore.':'The next crossing requires a key. You can return to charted shores.',
- [...islands.slice(0,P.unlocked+1).map((i,n)=>[i[0],()=>{P.i=n;P.layer=0;pose(...start);buildWorld();grace=13;checkpoint();play();note(i[0])}]),['Back',play]])
+ [...islands.slice(0,P.unlocked+1).map((i,n)=>[i[0],()=>sail(n)]),['Back',play]])
 }
 function ending(){
  let lives=Object.values(P.worlds).filter(w=>w.stranger).length

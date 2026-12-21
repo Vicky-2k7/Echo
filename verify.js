@@ -1,6 +1,18 @@
 let count=0
 function ok(v,n){if(!v)throw Error('FAILED '+n);count++;console.error('PASS '+n)}
 function click(t){let e=[...document.querySelectorAll('#choices button')].find(e=>e.textContent==t);if(!e)throw Error(mode+' missing '+t);e.click()}
+function cross(){
+ if(mode!=='sea')throw Error('No skiff')
+ let waves=0,paint=drawSea;drawSea=()=>{if(waves%90===0)paint()}
+ helm.set(2,'ahead')
+ while(mode==='sea'&&waves++<1600){
+ let target=sea.z<49?6:sea.z<100?0:sea.dock
+ let delta=target-sea.u-sea.turn*.22
+ if(abs(delta)<.3)helm.delete(3);else helm.set(3,delta>0?'right':'left')
+ pilot(.04)
+ }
+ drawSea=paint;ok(active&&waves>300&&waves<1600,'steered crossing '+P.i)
+}
 function at(id){let t=things.find(t=>t.id==id);if(!t)throw Error('Missing '+id);x=t.u;y=t.v;interact()}
 function route(id){
  let target=things.find(t=>t.id==id),q=[[floor(x),floor(y),[]]],visited=new Set()
@@ -43,8 +55,11 @@ interact();for(let s of I[4])click(s)
 ok(S.box&&P.bag.key,'cabinet solved');click('Return')
 ok($('goal').textContent.includes('South dock'),'escape goal')
 bag();$('item-key').click();ok($('panel').textContent.includes('south dock'),'key explanation');click('Return')
-route('boat');ok($('panel').textContent.includes('released')&&!P.bag.key,'boat unlocked');ok(P.unlocked==1&&!S.stranger,'optional survivor skipped');click('Whispering Forest');ok(P.i==1,'sailing')
-at('boat');click('Forgotten Island');ok(S.box&&!things.some(t=>t.id=='box'),'revisit')
+route('boat');ok($('panel').textContent.includes('released')&&!P.bag.key,'boat unlocked');ok(P.unlocked==1&&!S.stranger,'optional survivor skipped');click('Whispering Forest');pilot(.05);ok(P.i===0&&sea.z===0,'boat waits for input')
+ helm.set(1,'ahead');for(let j=0;j<110;j++)pilot(.05)
+ ok(sea.hit>0&&sea.z<35,'reef stops skiff');pauseGame();click('Return to shore');ok(P.i===0&&active,'cancel sailing')
+ at('boat');click('Whispering Forest');pauseGame();click('Keep sailing');cross();ok(P.i==1,'sailing')
+at('boat');click('Forgotten Island');cross();ok(S.box&&!things.some(t=>t.id=='box'),'revisit')
 at('stranger');click('Give bandage');ok(S.stranger&&things.some(t=>t.id=='cache'),'survivor reward');click('Return')
 at('camp');P.health=1;damage(10,'Test injury')
 ok(mode=='loss','severe injury');click('Checkpoint');ok(P.health>=60,'checkpoint')
@@ -74,7 +89,7 @@ try{
  if(n==9)P.worlds[0]={box:true}
  at('task');if(n==2){for(let z=0;z<3;z++)click('Descend');click('Pry lens free')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
  at('box');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
- if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9)click(islands[n+1][0])
+ if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){click(islands[n+1][0]);cross()}
  }
  click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)
 }catch(e){console.error(e.message+' '+e.stack)}

@@ -60,7 +60,7 @@ function frame(now){
  if(active){while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
  render();if(now>uiClock){hud();uiClock=now+95}}
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()
- else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
+ else if(mode==='sea')pilot(dt);else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
 }
 document.title=brand.title;onresize=()=>{resize();if(!active&&mode!='home')render();if(mode=='chart')drawMap()}
 hydrate(fresh());layout();cinema('launch');requestAnimationFrame(frame)
