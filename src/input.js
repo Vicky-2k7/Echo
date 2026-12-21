@@ -32,15 +32,15 @@ function layout(){
 function hud(){
  $('lure').hidden=P.i!==0||panic<=0||!!watcher.lure||!P.stones;$('lure').textContent='Stone '+P.stones
  $('duck').textContent=low?'Stand':'Low'
- let t=nearest(),vals=[['♥',P.health,'#ec8872'],['ϟ',P.stamina,'#8ee0cc'],['F',P.food,'#efc580'],['W',P.water,'#72cbef']]
+ let t=nearest(),vals=[['♥',P.health,'#ec8872'],['ϟ',P.stamina,'#8ee0cc']]
  $('stats').innerHTML=vals.map(([n,v,c])=>n+'<b><i style="background:'+c+';width:'+Math.ceil(v)+'%"></i></b>').join('')
- $('goal').textContent=rescue?(rescue.carry?'Return to the skiff':'Find the fallen • '+rescue.where):P.i===0?islandLead()[0]:P.i==9&&S.box&&!S.finale?(P.trial==2?'East beach beacon':'West beach beacon'):S.box?'Return to the skiff':I[0]
+ $('goal').textContent=rescue?(rescue.carry?'Return to the skiff':'Find the fallen • '+rescue.where):P.i<=2?islandLead()[0]:P.i==9&&S.box&&!S.finale?(P.trial==2?'East beach beacon':'West beach beacon'):S.box?'Return to the skiff':I[0]
  let heading=(a*180/pi+450)%360
  $('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+floor(heading)+'°'
- $('tip').textContent=ttl>0?toast:t?t.label:''
- $('act').hidden=!t;$('act').textContent=t?.kind=='loot'?'Take':t?.kind=='book'?'Read':'Use'
+ $('tip').textContent=t?.id==='looseKey'?t.label:pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
+ $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'?'Take':t?.kind=='book'?'Read':'Use'
  $('use').textContent=cool>0?Math.ceil(cool)+'s':'Pulse'
- $('danger').textContent=panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':P.water<20?'THIRSTY':P.food<20?'HUNGRY':''
+ $('danger').textContent=panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':''
  $('veil').style.boxShadow=hurt>0||P.health<35?'inset 0 0 14vmin #b9211c99':'none'
 }
 $('lure').onpointerdown=watcher.scatter

@@ -307,7 +307,7 @@ function terrainMesh(){
 function explorer(X,Y,r,player=true){
  let t=player?stridePhase:0,s=player?min(1,pace/2.8):0,run=player?limit((pace-3)/2,0,1):0
  if(player)r+=.073*s*sin(t)+.23*motion.roll-motion.turn*.53
- let touch=player&&gesture>0?sin(gesture*pi/.9):0,drink=['water','food','bandage','kit'].includes(actionName)
+ let touch=player&&gesture>0?sin(gesture*pi/.9):0,drink=['bandage','kit'].includes(actionName)
  let crouch=player?limit(motion.crouch+motion.land*.38+touch*(drink?0:.81),0,1):.6
  let recoil=player?limit(hurt-.96,0,.8):0,limp=player&&P.injury?max(0,sin(t))*.048:0
  let dz=player&&air>0?.37*sin(air*pi/.67):0
@@ -414,7 +414,7 @@ function explorer(X,Y,r,player=true){
  let ez=shoulders-.145+.08*reach,wz=ez-.119+.123*run+.023*s*sin(cycle+.73)+reach*(drink?.222:-.07)
  if(torch&&k==1&&player){wz=shoulders-.075;wrist+=.1}
  let outer=.15*k+side*.017
- let med=drink&&actionName!='water'&&actionName!='food'
+ let med=drink
  let usePose=touch*Number(drink)
  if(k==1&&drink){outer*=1-.73*usePose;wrist+=usePose*((med?.14:.084)+lean-wrist);wz+=usePose*((med?shoulders-.14:head-.034)-wz)}
  if(k==-1&&med){outer+=.163*touch;wrist+=.085*touch;wz+=.139*touch}
@@ -435,12 +435,11 @@ function explorer(X,Y,r,player=true){
  if(k===1&&player&&P.bleed>0&&P.wound=="arm")tube(elbow,plus(hand,[0,0,0]),.035,.023,0x822822,8)
  if(k===1&&player&&torch)tube(hand,plus(hand,[cos(r),sin(r),0],.116),.022,.038,0x222324)
  if(k===1&&player&&touch>.06){
-  if(drink)tube(plus(hand,[0,0,-.025]),plus(hand,[0,0,.082]),.035,.028,actionName=='water'?0x679392:0xc89d60)
+  if(drink)tube(plus(hand,[0,0,-.025]),plus(hand,[0,0,.082]),.035,.028,0xeee5ca)
   else if(lastPickup&&lastPickup.label==actionName&&lastPickup.kind=='loot'){
    let p=limit((.9-gesture)/.49,0,1),to=[lastPickup.u,lastPickup.v,.14]
    let grip=plus(to,sub(hand,to),p*p*(3-2*p))
-   if(lastPickup.id=='water')tube(grip,plus(grip,[0,0,.16*touch]),.054,.036,0x7ab6d1)
-   else box(grip[0],grip[1],grip[2],.21*touch,.13*touch,.1*touch,0xc59858,r)
+   box(grip[0],grip[1],grip[2],.21*touch,.13*touch,.1*touch,0xc59858,r)
   }
  }
  tube(pt(.077*k,lean-.067,shoulders-.084),pt(.082*k,lean,shoulders+.023),.019,.016,strap)
@@ -521,7 +520,7 @@ function props(){
  }else if(id==='drawer'){
  box(u,v,.491,.23,.087,.045,0xc99c4d);tube([u-.07,v,.55],[u+.07,v,.55],.019,.019,0xffd894)
  }
- else if(id=='water'){tube([u,v,.01],[u,v,.29],.081,.061,0x75acbc);tube([u,v,.29],[u,v,.35],.04,.04,0xd8decc)}
+
  else {box(u,v,.01,.33,.27,.23,mat);for(let j of [-1,1])box(u+j*.11,v,.01,.03,.28,.245,0xc19b65)}
  let star=["journal","chart","diary","drawer","kit"].includes(id)?.61:.39;if(id)tube([u,v,star],[u,v,star+.08+.028*sin(T*3)],.023,.003,0xffda72,5,3)
  }

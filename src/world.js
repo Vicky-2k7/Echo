@@ -1,7 +1,7 @@
 const islands=[
  ['Forgotten Island','The bell keeper','“I put the skiff key back behind Mara’s bells in the west bedroom. Ring them as the day passes.” Below, Iri drew a sun, a gull and a moon.','The first keeper, Mara Venn, hid a brass key in the wall of her house. The bell still answers her.','☀◆☾','#62794d'],
- ['Whispering Forest','The silent grove','Follow the three calls from the oldest tree. Walk low under the listening branches.','Mara kept the names of those who crossed the strait. The trees learned to repeat them.','◆☾☀','#355e45'],
- ['Sunken Settlement','High water','The keeper hid the lens in the tide pool. Rest before you swim.','They flooded their own streets to drown a voice coming from the well. It kept singing.','☾☀◆','#477f87'],
+ ['Whispering Forest','The silent grove','Iri heard three notes beneath the old tree. Follow the light northeast. Tap Low beside the roots, then Use. The bells north of the long grove will answer.','Mara kept the names of those who crossed the strait. The trees learned to repeat them.','◆☾☀','#355e45'],
+ ['Sunken Settlement','High water','The tide swallowed the chapel lens. Dive at the light east of the central house. Fit the lens to the bell cabinet inside that house. Enter from the south.','They flooded their own streets to drown a voice coming from the well. It kept singing.','☾☀◆','#477f87'],
  ['Cursed Village','The empty feast','Three hearths remember the dead. Light the cold ones before you ring.','The families fled in a single night. Their shadows stayed for supper.','◆☀☾◆','#916545'],
  ['Hollow Mountains','A split in the sky','Take rope to the north ledge. The survey mark is above the cliff.','The surveyors drilled into a cavern of resonant glass. Each echo held a memory.','☾◆◆☀','#776c62'],
  ['Lost Expedition','The last broadcast','The radio needs a spare cell. Find the expedition camp.','Iri transmitted the names of the missing. Their echoes followed her home, wearing her face.','☀☾◆☀','#807b42'],
@@ -56,7 +56,7 @@ function buildWorld(){
   let layouts=[[],[[5,4,4,10],[12,8,3,10],[18,3,4,10]],[[4,4,6,7],[12,4,5,6],[20,6,5,8]],[[4,4,6,7],[11,7,7,7],[19,4,6,7]],[[6,4,2,14],[11,2,2,12],[16,7,2,13],[21,2,2,12]],[[5,5,7,6],[16,9,6,6]],[[3,8,8,4],[12,4,4,10],[18,12,7,5]],[[6,5,3,4],[12,10,5,5],[18,4,5,6]],[[6,4,4,7],[16,3,3,8],[20,15,4,5]],[[5,4,18,14],[9,7,10,7]]]
   for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,P.i==3?2:1)}
   function clear(u,v){for(let r=0;r<25;r++)for(let k=-r;k<=r;k++)for(let j=-r;j<=r;j++)if(!wall(u+k,v+j)&&!things.some(o=>o.u==u+k+.5&&o.v==v+j+.5))return [u+k,v+j]}
-  add('box',...clear(14,5),'Keeper’s bells','altar',1.3);add('journal',...clear(10,16),'Keeper’s log','book')
+  if(S.rang&&!S.box)add('looseKey',14,5,'Brass key · Tap Take','brass',.89);else add('box',...clear(14,5),'Keeper’s bells','altar',1.3);add('journal',...clear(10,16),'Keeper’s log','book')
   add('task',...clear(19,6),['','Listen low','Dive for lens','West hearth','Climb ledge','Power radio','Develop plate','West seal','Ground mast','Fit bearings'][P.i],'lamp',1.15)
   if([3,7].includes(P.i))add('east',25,9,P.i==3?'East hearth':'East seal','lamp')
   if(P.i==3)add('south',15,17,'South hearth','lamp')
@@ -65,7 +65,7 @@ function buildWorld(){
   for(let j=0;j<=P.i;j++){let q=clear(4+(j*7+P.i)%20,4+(j*3)%14);pits.push(q.map(z=>z+.5))}
  }
  add('boat',14,22,'Board skiff','boat',1.2);add('camp',10,18,'Rest • save','camp',1)
- add('water',P.i===4?18:16,18,'Drinking water');add('food',11,19,'Rations');add('bandage',4,17,'Bandage');add('cell',25,16,'Battery')
+ add('bandage',4,17,'Bandage');add('cell',25,16,'Battery')
  add('stranger',25,4,'Speak to castaway','person',1.45)
  if(S.chart||S.stranger)add('cache',3,3,'Open hidden cache','loot')
  for(let j=0;j<(P.i==1?220:78);j++){

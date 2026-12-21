@@ -1,10 +1,8 @@
-const items={food:['Rations','Food · restores 43 hunger'],water:['Water','Drink · restores 48 hydration'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
+const items={bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
 function give(n,k=1){P.bag[n]=(P.bag[n]||0)+k}
 function consume(n){
  if(!P.bag[n])return
- if(n=='food')P.food=min(100,P.food+43)
- else if(n=='water')P.water=min(100,P.water+48)
- else if(n=='battery')P.battery=min(100,P.battery+55)
+ if(n=='battery')P.battery=min(100,P.battery+55)
  else if(['bandage','kit'].includes(n)){P.bleed=0;P.health=min(100,P.health+(n=='kit'?58:22));P.injury=max(0,P.injury-(n=='kit'?2:1))}
  else return
  give(n,-1);animate(n);save();play()
@@ -23,10 +21,14 @@ function textPage(title,s){show('read',title,s,[['Return',play]])}
 function journal(title,body){if(!P.read.includes(title+' • '+body))P.read.push(title+' • '+body);save();textPage(title,body)}
 function ring(seq=''){
  const code=I[4]
- show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?'Listen for the order in the keeper’s papers.':S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
+ show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?(S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.'):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
  [...['☀','◆','☾'].map((s,j)=>[s,()=>{sound(330+j*110,.75,.14,320+j*110);let n=seq+s
  if(n.length<code.length)return ring(n)
  if(n!=code)return textPage('A hollow note','The brass pins fall back into place. The wall stays closed.')
+ if(P.i===1||P.i===2){
+ S.rang=true;buildWorld();checkpoint();award('Bell keeper')
+ return journal(I[1],I[3]+'<br><br>The cabinet opened. The brass key is still on the stand. Face the gold key and tap Take.')
+ }
  S.box=true;give('key');buildWorld();if(!P.i){grace=2.5;watcher.wake(true)}checkpoint();award('Bell keeper');journal(I[1],P.i?I[3]+' The brass key fits the boat lock.':'Boat key recovered. '+islandLead()[1])}]),['Leave',play]])
 }
 function task(t){
@@ -43,7 +45,7 @@ function task(t){
  case 9:ok=Object.values(P.worlds).filter(w=>w.box).length>=9;msg='You need nine bearings.';break
  }
  if(!ok)return note(msg)
- collect(t);note('The cabinet answers in the distance.');sound(155,1,.15,388)
+ collect(t);note(P.i===1?'Roots awake. The bells answered north of the long grove.':'The cabinet answers in the distance.',5);sound(155,1,.15,388)
 }
 function interact(){
  if(!active)return
@@ -58,21 +60,25 @@ function interact(){
   if(P.i==islands.length-1)return S.finale?ending():note('Light both beach beacons before leaving.')
   return travel()
  }
- if(id=='camp'){P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);P.water=max(P.water,24);P.food=max(P.food,24);grace=14;panic=0;checkpoint();return note('Rested • checkpoint saved')}
+ if(id=='camp'){P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note('Rested • checkpoint saved')}
  if(id=='door'){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
   give('latch',-1);S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return note('West bedroom open. The bells guard the boat key.',5)
  }
+ if(id==='looseKey'){
+ S.box=true;give('key');collect(t);checkpoint()
+ return journal('Brass key collected · '+I[0],islandLead()[1])
+ }
  if(id=='box'){
-  if(P.i&&!S.task)return note('The brass pins are stuck. Read the local log.')
+  if(P.i&&!S.task)return note(P.i<=2?islandLead()[1]:'The brass pins are stuck. Read the local log.',6)
   return ring()
  }
  if(id=='task'&&P.i==2)return dive(t)
  if(id=='task'&&P.i==4)return P.bag.rope?climb(t):note('Take the rope on the western ridge.')
  if(id=='task')return task(t)
  if(id=='east'||id=='south'){collect(t);note('The stone warms.');return}
- if(id=='stranger')return show('meet',P.i?'A survivor':'Nell','“My hands are shaking. Can you spare your water? There’s a supply tin under the northwest palms.”',[
- ['Give water',()=>{if(!P.bag.water)return msg('No water in your bag. Come back later.');give('water',-1);collect(t);buildWorld();award('A stranger’s friend');journal('The crossing '+(P.i+1),'A seat on the return boat is taken. The survivor marked a cache in the northwest.')}],['Return later',play]])
+ if(id=='stranger')return show('meet',P.i?'A survivor':'Nell','“I cut my hand on the wreck. Can you spare a bandage? There’s a supply tin under the northwest palms.”',[
+ ['Give bandage',()=>{if(!P.bag.bandage)return msg('Look for a bandage on the west beach.');give('bandage',-1);collect(t);buildWorld();award('A stranger’s friend');journal('The crossing '+(P.i+1),'A seat on the return boat is taken. The survivor marked a cache in the northwest.')}],['Return later',play]])
  if(id=='journal'||id=='chart'||id=='diary'||id=='photo'||id=='portrait'){
  let s=id=='journal'?I[2]+'  '+I[4]:id=='chart'?'A cross beneath the northwest palms. Search there for a tin.':id=='diary'?'The bedroom latch fell into the study upstairs. The old storm drain still leads to the shore.':'A family on the pier. Every face has been scratched away except Nell’s.'
  collect(t);if(id=='chart'){buildWorld();award('Cartographer')}journal(t.label+' · '+(P.i+1),s);return
@@ -84,14 +90,14 @@ function interact(){
  if(id=='bed'){low=true;panic=0;grace=13;return note('Breathing slows. The footsteps fade.')}
  if(id=='chair')return note('Salt still clings to the legs.')
  if(id=='fuse'){if(!P.bag.battery&&P.battery<20)return note('A cell is missing.');if(P.bag.battery)give('battery',-1);else P.battery-=20;collect(t);return note('The lights hum back to life.')}
- if(id=='cache'){give('kit');give('food');give('water');award('Salvager')}
+ if(id=='cache'){give('kit');give('battery');award('Salvager')}
  else give(({drawer:'latch',cell:'battery'})[id]||id)
  collect(t);if(id=='drawer')return note('Brass latch found. Fit it to the west bedroom door.',5);note('Collected • '+t.label)
 }
 function travel(){
  if(rescue)return
  if(S.box&&P.unlocked==P.i&&P.i<islands.length-1){P.unlocked++;give('key',-1);award('Open sea');save()}
- show('travel','The crossing',P.i===0?islandLead()[1]:S.box?'Choose a charted shore.':'The next crossing requires a key. You can return to charted shores.',
+ show('travel','The crossing',P.i<=2?islandLead()[1]:S.box?'Choose a charted shore.':'The next crossing requires a key. You can return to charted shores.',
  [...islands.slice(0,P.unlocked+1).map((i,n)=>[i[0],()=>{P.i=n;P.layer=0;pose(...start);buildWorld();grace=13;checkpoint();play();note(i[0])}]),['Back',play]])
 }
 function ending(){

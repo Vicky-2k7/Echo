@@ -65,3 +65,8 @@ sprites.table=art(220,164,b=>{
  oval(b,'#d6ab73',54,54,12,17);rect(b,'#513529',39,67,32,5)})
 sprites.crate=sprites.loot
 sprites.stove=art(140,198,b=>{rect(b,'#282425',53,0,28,118);rect(b,'#362a24',15,83,111,105);rect(b,'#181314',22,101,97,57);for(let j=0;j<14;j++)oval(b,j%2?'#ae4e2a':'#f7a264',33+j*5.8,146,4,Math.random()*23+4,.22)})
+sprites.brass=art(140,190,b=>{
+ oval(b,'#191a1d',70,170,63,13);rect(b,'#47362a',32,122,76,46);rect(b,'#906445',21,114,98,12)
+ b.shadowColor='#ffbc55';b.shadowBlur=16;b.strokeStyle='#ffcf68';b.lineWidth=8
+ b.beginPath();b.arc(64,32,18,0,pi*2);b.stroke();rect(b,'#ffda79',60,49,9,56);rect(b,'#ffda79',68,79,13,7);rect(b,'#ffda79',68,95,18,8)
+})

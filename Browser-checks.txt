@@ -1,4 +1,5 @@
 PASS launch
+PASS pre-game hazard guide
 PASS cinematic intro
 PASS arrival
 PASS arrival goal
@@ -8,8 +9,8 @@ PASS door before diary
 PASS map
 PASS two pointers
 PASS release
-PASS walk to water
-PASS water consumed
+PASS retire legacy supplies
+PASS clean bag
 PASS read diary
 PASS diary leads to latch
 PASS east study
@@ -30,7 +31,7 @@ PASS optional survivor skipped
 PASS sailing
 PASS revisit
 PASS survivor reward
-PASS empty supplies
+PASS severe injury
 PASS checkpoint
 PASS bandage
 PASS trap
@@ -39,8 +40,12 @@ PASS extraction
 PASS resume after rescue
 PASS graphics preset
 PASS task 1
+PASS key waits on reload 1
+PASS physical pickup 1
 PASS key 1
 PASS task 2
+PASS key waits on reload 2
+PASS physical pickup 2
 PASS key 2
 PASS task 3
 PASS key 3
@@ -63,7 +68,7 @@ PASS pulse
 PASS jump
 PASS crouch
 PASS lamp drain
-PASS food use
+PASS no ration or drink
 PASS daylight
 PASS squall
 PASS audio graph

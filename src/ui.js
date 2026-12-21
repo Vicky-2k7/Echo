@@ -12,22 +12,27 @@ function home(){
  rescue=null;hydrate(fresh())
  show('home',brand.title,'The islands remember.',[
  ['New Game',()=>db.run?show('confirm','New voyage','Replace the current adventure? Your profile stays.',[['Start over',newGame],['Back',home]]):newGame()],
- ['Continue Adventure',db.run?resume:null],['Island Map',()=>chart(home)],['Settings',()=>settings(home)],['Player Profile',profile],['Achievements',awards],...(net?[['Rescue a friend',join]]:[]),...(nativeShell?[['Exit Game',()=>location.href='meridian:exit']]:window.opener?[['Exit Game',()=>window.close()]]:[]),...(document.fullscreenEnabled?[['Full screen',()=>document.documentElement.requestFullscreen().catch(()=>{})]]:[])])
+ ['Continue Adventure',db.run?resume:null],['Field Guide',()=>fieldGuide(home)],['Island Map',()=>chart(home)],['Settings',()=>settings(home)],['Player Profile',profile],['Achievements',awards],...(net?[['Rescue a friend',join]]:[]),...(nativeShell?[['Exit Game',()=>location.href='meridian:exit']]:window.opener?[['Exit Game',()=>window.close()]]:[]),...(document.fullscreenEnabled?[['Full screen',()=>document.documentElement.requestFullscreen().catch(()=>{})]]:[])])
 }
 function resume(){hydrate(db.run);if(P.loss)loss();else play()}
-function newGame(){db.run=fresh();hydrate(db.run);save();cinema('intro')}
+function newGame(){fieldGuide(home,true)}
+function beginVoyage(){db.run=fresh();hydrate(db.run);save();cinema('intro')}
+function fieldGuide(back,starting=false){
+ const entries=[['<span class="pit-sample"></span>','Collapsed floor / pit','Dark round patch with a rusty rim. This is a pit. Walk around its rim or jump all the way across. Falling requires rescue or a checkpoint restart.'],['◇','Sharp debris','Jagged glass or scrap can injure you and cause bleeding. Approach carefully and use the interaction prompt to clear it.'],['✦','The Warden','A supernatural threat. Listen for warnings, retreat, crouch or use Pulse to briefly stun it.'],['♥','Survival meters','Heart shows health. Lightning shows stamina. Use bandages or kits in Bag. Rest at camp to recover.'],['↔','Movement','Drag the left joystick to move; swipe the right side to look. Jump clears small hazards; Low toggles crouching.'],['⌕','Clues and items','Read diaries, collect keys and follow the changing objective. Use appears when you are close to an interactive object.'],['☼','Tools','Lamp lights dark rooms; Map shows islands; Bag holds supplies; II pauses.'],['+','Rescue','If incapacitated, choose checkpoint recovery or a rescue option. Online friend rescue requires a connected relay.']];
+ show('guide','Explorer field guide','Iri disappeared while hunting treasure. Find her diary inside the bungalow to learn how to unlock her skiff.',[[starting?'Begin adventure':'Back',starting?beginVoyage:back],...(starting?[['Back to menu',back]]:[])],'<div class="guide-list">'+entries.map(([symbol,title,desc])=>'<div class="guide-entry"><span class="guide-symbol">'+symbol+'</span><div><strong>'+title+'</strong><div>'+desc+'</div></div></div>').join('')+'</div>');
+}
 function play(){unlock();release();mode='run';active=true;$('menu').hidden=$('paper').hidden=true;$('hud').hidden=false;last=performance.now();hud()}
 function pauseGame(){
  if(!active)return
- save();show('pause','Shelter',leadText()+I[0], [['Resume',play],...(P.i===0?[['Explorer',outfit]]:[]),['Settings',()=>settings(play)],['Journal',journalList],...(rescue?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
+ save();show('pause','Shelter',leadText()+I[0], [['Resume',play],...(P.i===0?[['Explorer',outfit]]:[]),['Settings',()=>settings(play)],['Journal',journalList],['Field Guide',()=>fieldGuide(play)],...(rescue?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
 }
 function journalList(){show('journal','Field notes',leadText()+(P.read.map(s=>s.replace(/</g,'&lt;')).join('<br><br>')||'No documents yet.'),[['Back',play]])}
 function profile(){let p=db.run;show('profile','Explorer','Private rescues • '+db.wins+'<br>Islands charted • '+(p?p.unlocked+1:0)+'<br>Survivors helped • '+Object.values(p?.worlds||{}).filter(w=>w.stranger).length+'<br>Documents • '+(p?.read.length||0),[['Back',home]])}
 function awards(){show('awards','Achievements',db.awards.join('<br>')||'Explore the islands to uncover your first title.',[['Back',home]])}
 function bag(){
- show('bag','Field bag','Health '+Math.ceil(P.health)+' • Hunger reserve '+Math.ceil(P.food)+' • Water '+Math.ceil(P.water)+' • '+['Unhurt','Limping','Severe injury'][P.injury],
+ show('bag','Field bag','Health '+Math.ceil(P.health)+' • '+['Unhurt','Limping','Severe injury'][P.injury],
  [['Return',play],['Journal',journalList]],Object.entries(P.bag).filter(([k,n])=>n>0).map(([k,n])=>'<div class=row><button id=item-'+k+'>'+items[k][0]+' × '+n+'</button>'+items[k][1]+'</div>').join(''))
- for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>!P.i&&!rescue&&['latch','key'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
+ for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>P.i<=2&&!rescue&&['latch','key'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
 }
 function settings(back){
  let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['fov','Field of view',68,108],['camera','Camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
@@ -52,6 +57,14 @@ $('gear').onpointerup=$('gear').onpointercancel=()=>orbitX=null
 
 // Derive guidance from the world so old saves and out-of-order finds stay accurate.
 function islandLead(){
+ if(P.i===1||P.i===2){
+ let next=islands[P.i+1][0]
+ if(S.box)return P.unlocked>P.i?['Passage open · South dock','The skiff is unlocked. Choose '+next+' to continue Iri’s trail.']:['Key in bag · South dock','You have the brass key. Board the skiff at the south dock to open the route to '+next+'.']
+ if(S.rang)return ['Take key · Bell stand','The bells released the brass key. Return to the bell stand in the north, face the gold key and tap Take.']
+ if(!S.journal)return ['Read log · Near camp','Find the book just north of the camp, west of the dock. It explains how to free the boat key to '+next+'.']
+ if(P.i===1)return S.task?['Bells · North of grove','Go around the long central grove to its north end. Ring the bells in the order recorded in the log.']:['Listen · Northeast roots','Circle east around the long grove. At the glowing roots in the northeast, tap Low, then Use to release the bell mechanism.']
+ return S.task?['Bells · Central house','Enter the middle house from the south. Use the bells to fit the lens, then play the notes from your log.']:['Dive · East channel','Swim to the light between the middle and eastern houses. Dive for the lens that opens the bell cabinet.']
+ }
  if(S.box)return P.unlocked>0
   ?['Passage open · Skiff','The brass key released the skiff. Board it at the south dock and choose Whispering Forest to follow Iri’s trail.']
   :['Boat key · South dock','The bells opened Mara’s hiding place. You have the boat key. Break sight with the keeper and board the skiff at the south dock to unlock Whispering Forest.']
@@ -63,7 +76,7 @@ function islandLead(){
  return ['Find Iri’s diary · Bungalow','Iri vanished while hunting the treasure. Her skiff is locked. Search the bungalow’s east study for her diary to learn what guards the boat key.']
 }
 function leadText(){
- if(P.i!==0||rescue)return ''
+ if(P.i>2||rescue)return ''
  let [goal,detail]=islandLead()
  return '<b>'+goal+'</b><br>'+detail+'<br><br>'
 }

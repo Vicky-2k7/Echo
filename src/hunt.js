@@ -52,14 +52,14 @@ function update(dt){
  }
  if(P.i&&walk>foot){foot=walk+pi;footstep(surface)}
  tickInjury(dt);if(!active)return
- P.food=max(0,P.food-dt*(.093+pace*.011));P.water=max(0,P.water-dt*(.14+pace*.018))
- if(wet&&air>0)air=max(0,air-dt);P.stamina=limit(P.stamina+dt*(sprint?-12:wet&&pace>.4?-9:P.food<18||P.water<18?3:13),0,100)
+
+ if(wet&&air>0)air=max(0,air-dt);P.stamina=limit(P.stamina+dt*(sprint?-12:wet&&pace>.4?-9:13),0,100)
  if(torch){P.battery=max(0,P.battery-dt*.46);if(!P.battery)torch=false}
- if(P.water<=0||P.food<=0||wet&&P.stamina<=0)P.health-=dt*(wet?6:.4)
+ if(wet&&P.stamina<=0)P.health-=dt*6
  if(P.health<=0)return die('Exhaustion overtook you.')
  air=max(0,air-dt)
  if(!P.i)motion.advance(dt)
- if(grace<=0&&air<.045&&pits.some(([u,v])=>hypot(x-u,y-v)<.42))return die('The ground collapsed.')
+ if(grace<=0&&air<.045&&pits.some(([u,v])=>hypot(x-u,y-v)<.42))return die('You fell into a pit. Go around the dark circle with the rusty rim.')
  if(!P.i)watcher.tick(dt)
  else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)
  let d=hypot(g[0]-x,g[1]-y)

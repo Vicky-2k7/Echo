@@ -17,15 +17,15 @@ function route(id){
 }
 try{
 elapsed=1;sequenceFrame();ok(mode=='launch','launch')
-home();db.run=null;home();click('New Game');elapsed=2;sequenceFrame();ok(mode=='intro','cinematic '+mode)
+home();db.run=null;home();click('New Game');ok(mode==='guide'&&$('panel').textContent.includes('This is a pit'),'pre-game hazard guide');click('Begin adventure');elapsed=2;sequenceFrame();ok(mode=='intro','cinematic '+mode)
 paper.click();ok(active,'arrival')
-ok($('goal').textContent.includes('diary'),'arrival goal');journalList();ok($('panel').textContent.includes('treasure'),'mission context');click('Back');at('drawer');ok(islandLead()[1].includes('diary'),'latch before diary');at('door');ok(islandLead()[0].includes('order'),'door before diary');newGame();arrive()
+ok($('goal').textContent.includes('diary'),'arrival goal');journalList();ok($('panel').textContent.includes('treasure'),'mission context');click('Back');at('drawer');ok(islandLead()[1].includes('diary'),'latch before diary');at('door');ok(islandLead()[0].includes('order'),'door before diary');beginVoyage();arrive()
 $('map').click();drawMap();ok(!paper.hidden,'map');paper.click()
 let ev=(type,id,u,v)=>$('c').dispatchEvent(new PointerEvent('pointer'+type,{pointerId:id,clientX:u,clientY:v,bubbles:true}))
 let startA=a;ev('down',1,143,280);ev('down',2,480,140);ev('move',1,143,192);ev('move',2,560,150);update(.02);ok(forward>.8&&a>startA&&y<21.5,'two pointers')
 ev('up',1,143,192);ev('up',2,560,150);ok(!forward,'release')
-newGame();arrive();route('water');ok(P.bag.water==2,'walk to water')
-bag();$('item-water').click();ok(P.bag.water==1&&P.water>99,'water consumed')
+beginVoyage();arrive();P.bag.food=1;P.water=20;hydrate(P);ok(!('water' in P)&&!P.bag.food&&!things.some(t=>['water','food'].includes(t.id)),'retire legacy supplies')
+bag();ok(!$('item-water'),'clean bag');click('Return')
 route('journal');ok(mode=='read'&&P.read.length==1,'read diary');click('Return')
 ok(islandLead()[0].includes('latch'),'diary leads to latch')
 route('drawer');ok(P.bag.latch,'east study')
@@ -45,9 +45,9 @@ ok($('goal').textContent.includes('South dock'),'escape goal')
 bag();$('item-key').click();ok($('panel').textContent.includes('south dock'),'key explanation');click('Return')
 route('boat');ok($('panel').textContent.includes('released')&&!P.bag.key,'boat unlocked');ok(P.unlocked==1&&!S.stranger,'optional survivor skipped');click('Whispering Forest');ok(P.i==1,'sailing')
 at('boat');click('Forgotten Island');ok(S.box&&!things.some(t=>t.id=='box'),'revisit')
-at('stranger');click('Give water');ok(S.stranger&&things.some(t=>t.id=='cache'),'survivor reward');click('Return')
-at('camp');P.water=P.food=0;P.health=1;for(let i=0;i<160&&active;i++)update(.025)
-ok(mode=='loss','empty supplies');click('Checkpoint');ok(P.health>=60&&P.food>0,'checkpoint')
+at('stranger');click('Give bandage');ok(S.stranger&&things.some(t=>t.id=='cache'),'survivor reward');click('Return')
+at('camp');P.health=1;damage(10,'Test injury')
+ok(mode=='loss','severe injury');click('Checkpoint');ok(P.health>=60,'checkpoint')
 damage(20,'hurt');consume('bandage');ok(!P.injury,'bandage');grace=0;[x,y]=pits[0];update(.01);ok(mode=='loss','trap')
 click('Pass this phone');at('bandage');at('fallen');ok(rescue.carry,'stabilized');at('boat');ok(mode=='found','extraction');click('Continue')
 ok(P===db.run&&S.stranger&&!P.loss,'resume after rescue')
@@ -61,7 +61,7 @@ function paths(){
  for(let t of things)if(!reachable.has([floor(t.u),floor(t.v)].join(',')))throw Error('BLOCKED '+P.i+' '+t.id)
 }
 try{
- newGame();arrive();P.unlocked=1
+ beginVoyage();arrive();P.unlocked=1
  for(let n=1;n<10;n++){
  P.i=n;buildWorld();paths();render()
  at('journal');click('Return')
@@ -73,12 +73,12 @@ try{
  if(n==8)P.time=pi*8-P.seed
  if(n==9)P.worlds[0]={box:true}
  at('task');if(n==2){for(let z=0;z<3;z++)click('Descend');click('Pry lens free')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
- at('box');for(let s of I[4])click(s);ok(S.box,'key '+n);click('Return')
+ at('box');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
  if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9)click(islands[n+1][0])
  }
  click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
-newGame();arrive()
+beginVoyage();arrive()
 try{
  pref.sprint=true;low=false;grace=0;panic=30;g=[x,y-1.7];let prev=P.health
  for(let i=0;i<90&&P.health==prev;i++)update(.025)
@@ -87,7 +87,7 @@ try{
  $('jump').onpointerdown();ok(air>0,'jump')
  $('duck').onpointerdown();ok(low,'crouch')
  $('light').onpointerdown();let bat=P.battery;update(.1);ok(P.battery<bat,'lamp drain')
- give('food');P.food=5;consume('food');ok(P.food==48,'food use')
+ ok(!items.food&&!items.water,'no ration or drink')
  P.time=180;let dark=day();P.time=60;ok(day()>dark,'daylight')
  let s=P.seed;P.seed=0;P.time=24;ok(rain(),'squall');P.seed=s
  for(let v of ['stone','grass','wood','mud','sand','water'])footstep(v)
@@ -98,29 +98,29 @@ try{
  click('Back');click('Continue Adventure');ok(P.layer==1,'continue')
  console.error('ALL CHECKS '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
-newGame();arrive();render();hud()
+beginVoyage();arrive();render();hud()
 try{
- newGame();arrive();pose(14.76,13.75);forward=.78
+ beginVoyage();arrive();pose(14.76,13.75);forward=.78
  for(let j=0;j<8;j++)update(.024)
  ok(P.bleed>0&&P.health<89&&P.injury===1&&S.glass,'glass contact injury')
  ok(stains.length>0&&ouchBuffer.duration>.32,'blood and voice PCM')
  forward=0;let before=P.health;update(.025);ok(P.health<before,'bleed tick')
  save();db=JSON.parse(localStorage.getItem(slot));resume();ok(P.bleed>0&&S.glass&&!things.some(t=>t.id=='glass'),'bleed persistence')
  consume('bandage');ok(!P.bleed&&!P.injury,'bandage stops blood loss')
- newGame();arrive();pose(14.76,13.96);interact();ok(S.glass&&!P.bleed,'safe debris removal')
- newGame();arrive();pose(14.76,13.1);air=.47;update(.02);ok(P.health===100&&!S.glass,'jump clears hazard')
+ beginVoyage();arrive();pose(14.76,13.96);interact();ok(S.glass&&!P.bleed,'safe debris removal')
+ beginVoyage();arrive();pose(14.76,13.1);air=.47;update(.02);ok(P.health===100&&!S.glass,'jump clears hazard')
  spatial(700,.3,.2,x+3,y+2,true);ok(master&&audio.createPanner,'spatial audio node')
  pref.follow=false;render();pref.follow=true;render();console.error('3D '+coast.mode()+' TOTAL '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
-newGame();arrive();P.seed=57;ttl=0;render();hud()
+beginVoyage();arrive();P.seed=57;ttl=0;render();hud()
 try{
- let beforeHealth=P.health;at('water');render();ok(gesture>0&&lastPickup.id==='water','pickup motion');pose(14.5,18.7);forward=1;for(let n=0;n<18;n++)update(.024);render();ok(pace>0&&walk>0,'3D stride')
+ let beforeHealth=P.health;at('bandage');render();ok(gesture>0&&lastPickup.id==='bandage','pickup motion');pose(14.5,18.7);forward=1;for(let n=0;n<18;n++)update(.024);render();ok(pace>0&&walk>0,'3D stride')
  pose(14.5,10.5);render();at('cellar');render();ok(P.layer==1,'3D basement')
  at('return');at('attic');render();ok(P.layer==2,'3D attic')
  damage(19,'test');render();ok(P.health<beforeHealth&&P.wound=='arm','arm injury')
  console.error('FINAL '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
-newGame();arrive();P.seed=57;ttl=0;render();hud()
+beginVoyage();arrive();P.seed=57;ttl=0;render();hud()
 try{
  P.seed=18;P.time=182;pose(14.5,21.5);forward=.7
  let z=stridePhase
@@ -136,7 +136,7 @@ try{
  pref.camera=208;render();console.error('DUSK COMPLETE '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
 try{
- newGame();arrive();P.time=50;pose(14.5,19.5);g=[14.5,15.5];grace=0;panic=16;low=false;pace=0;torch=false
+ beginVoyage();arrive();P.time=50;pose(14.5,19.5);g=[14.5,15.5];grace=0;panic=16;low=false;pace=0;torch=false
  watcher.tick(.016);ok(watcher.status()==='SEEN • RUN','visible explorer causes pursuit')
  let n=watcher.builds
  for(let i=0;i<12;i++)watcher.tick(.01)
@@ -161,11 +161,11 @@ try{
  pose(9.5,10.5);ring();for(let c of I[4])click(c)
  ok(S.box&&panic>0&&grace>0,'key triggers escape with a head start')
  click('Return');ok(!P.loss,'bell alone cannot cause loss')
- newGame();arrive();P.time=175;ttl=0;pref.quality=2;layout();pose(14.5,18);watcher.wake();g=[14.5,16.3];grace=0;watcher.tick(.2);grace=6;torch=true;render();hud()
+ beginVoyage();arrive();P.time=175;ttl=0;pref.quality=2;layout();pose(14.5,18);watcher.wake();g=[14.5,16.3];grace=0;watcher.tick(.2);grace=6;torch=true;render();hud()
  console.error('ECHO TOTAL '+count)
 }catch(e){console.error('FAILED '+e.message+' '+e.stack)}
 try{
- newGame();arrive();pauseGame();click('Explorer')
+ beginVoyage();arrive();pauseGame();click('Explorer')
  ok(mode==='outfit'&&!active,'inspect while paused')
  $('detail').click();coast.draw();ok(kit.distance<1,'portrait zoom')
  let mesh=coast.asset()
@@ -174,7 +174,7 @@ try{
  console.error('CHARACTER CHECKS '+count)
 }catch(e){console.error('FAILED '+e.stack)}
 try{
- newGame();arrive();low=true;update(.023)
+ beginVoyage();arrive();low=true;update(.023)
  ok(motion.crouch>0&&motion.crouch<1,'crouch blends')
  a+=1;update(.02);ok(motion.turn>.01,'head leads turn')
  side=.8;for(let j=0;j<12;j++)update(.02)
@@ -190,7 +190,7 @@ try{
  console.error('MOTION TOTAL '+count)
 }catch(e){console.error('FAILED '+e.stack)}
 try{
- newGame();arrive();pose(18.5,13.35);forward=.52
+ beginVoyage();arrive();pose(18.5,13.35);forward=.52
  for(let i=0;i<36;i++)update(.015)
  forward=0
  ok(!furnished(x,y)&&y>12.87&&y<13.2,'desk stops movement')
