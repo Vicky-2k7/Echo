@@ -103,10 +103,12 @@ function interact(){
 }
 function travel(){
  if(rescue)return
- if(S.box&&P.unlocked==P.i&&P.i<islands.length-1){P.unlocked++;give('key',-1);award('Open sea');save()}
- show('travel','The crossing',P.i<=2?islandLead()[1]:S.box?'Choose a charted shore.':'The next crossing requires a key. You can return to charted shores.',
- [...islands.slice(0,P.unlocked+1).map((i,n)=>[i[0],()=>sail(n)]),['Back',play]])
+ const n=P.i+1
+ const ready=S.box&&n<islands.length
+ const lead=ready?'Hold Ahead and steer between the gold lights. Escape keeps you here.':P.i<=2?islandLead()[1]:'Find the boat key before sailing.'
+ show('travel','South dock',lead,[...(ready?[[levelName(n),()=>sail(n)]]:[]),['Escape',play]])
 }
+function levelName(n){return 'Level '+(n+1)+' - '+islands[n][0]}
 function ending(){
  let lives=Object.values(P.worlds).filter(w=>w.stranger).length
  show('end','A chest of voices',I[3]+' You saved '+lives+' people. What will you do?',...[[['Return the voices',()=>finish(lives?'The rescued families take the cylinders home. Nell’s song fills the harbor.':'You leave the archive at the deserted pier. Only the gulls answer.')],['Seal the vault',()=>finish('You bury the cylinders beneath the tide. The Warden finally sleeps.')]]])

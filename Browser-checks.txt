@@ -26,15 +26,16 @@ PASS wrong puzzle safe
 PASS cabinet solved
 PASS escape goal
 PASS key explanation
-PASS boat unlocked
+PASS two options
+PASS escape stays with key
 PASS optional survivor skipped
 PASS boat waits for input
 PASS reef stops skiff
 PASS cancel sailing
 PASS steered crossing 1
 PASS sailing
-PASS steered crossing 0
-PASS revisit
+PASS locked skiff
+PASS reverse travel rejected
 PASS survivor reward
 PASS severe injury
 PASS checkpoint
@@ -48,6 +49,7 @@ PASS task 1
 PASS key waits on reload 1
 PASS physical pickup 1
 PASS key 1
+PASS forward only 1
 PASS steered crossing 2
 PASS chapel air
 PASS air failure surfaces safely
@@ -59,24 +61,31 @@ PASS lens fitted
 PASS key waits on reload 2
 PASS physical pickup 2
 PASS key 2
+PASS forward only 2
 PASS steered crossing 3
 PASS task 3
 PASS key 3
+PASS forward only 3
 PASS steered crossing 4
 PASS task 4
 PASS key 4
+PASS forward only 4
 PASS steered crossing 5
 PASS task 5
 PASS key 5
+PASS forward only 5
 PASS steered crossing 6
 PASS task 6
 PASS key 6
+PASS forward only 6
 PASS steered crossing 7
 PASS task 7
 PASS key 7
+PASS forward only 7
 PASS steered crossing 8
 PASS task 8
 PASS key 8
+PASS forward only 8
 PASS steered crossing 9
 PASS task 9
 PASS key 9

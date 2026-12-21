@@ -1662,10 +1662,12 @@ function interact(){
 }
 function travel(){
  if(rescue)return
- if(S.box&&P.unlocked==P.i&&P.i<islands.length-1){P.unlocked++;give('key',-1);award('Open sea');save()}
- show('travel','The crossing',P.i<=2?islandLead()[1]:S.box?'Choose a charted shore.':'The next crossing requires a key. You can return to charted shores.',
- [...islands.slice(0,P.unlocked+1).map((i,n)=>[i[0],()=>sail(n)]),['Back',play]])
+ const n=P.i+1
+ const ready=S.box&&n<islands.length
+ const lead=ready?'Hold Ahead and steer between the gold lights. Escape keeps you here.':P.i<=2?islandLead()[1]:'Find the boat key before sailing.'
+ show('travel','South dock',lead,[...(ready?[[levelName(n),()=>sail(n)]]:[]),['Escape',play]])
 }
+function levelName(n){return 'Level '+(n+1)+' - '+islands[n][0]}
 function ending(){
  let lives=Object.values(P.worlds).filter(w=>w.stranger).length
  show('end','A chest of voices',I[3]+' You saved '+lives+' people. What will you do?',...[[['Return the voices',()=>finish(lives?'The rescued families take the cylinders home. Nell’s song fills the harbor.':'You leave the archive at the deserted pier. Only the gulls answer.')],['Seal the vault',()=>finish('You bury the cylinders beneath the tide. The Warden finally sleeps.')]]])
@@ -1873,7 +1875,7 @@ function leadText(){
 let sea=null
 const helm=new Map()
 function sail(n){
- if(n===P.i)return play()
+ if(rescue||!S.box||n!==P.i+1||!islands[n])return
  release();helm.clear();active=false;mode='sea';save()
  let sign=(n+P.i)%2?1:-1
  sea={n,u:0,z:0,v:0,turn:0,t:0,length:108+min(4,abs(n-P.i))*12,dock:sign*6,
@@ -1907,7 +1909,8 @@ function pilot(dt){
  if(s.v>1&&s.wash<=0){s.wash=.46;sound(620,.62,.018*s.v,117,drift,true);sound(68+s.v*5,.53,.054,70+s.v*4)}
  if(s.z>=s.length-1&&abs(s.dock-s.u)<2.6){
   if(s.v>2){s.v=max(0,s.v-dt*11);return drawSea()}
-  $('helm').hidden=true;helm.clear();P.i=s.n;sea=null;P.layer=0;pose(...start);buildWorld()
+  $('helm').hidden=true;helm.clear();if(P.unlocked<s.n){P.unlocked=s.n;if(P.bag.key)give('key',-1);award('Open sea')}
+  P.i=s.n;sea=null;P.layer=0;pose(...start);buildWorld()
   grace=13;panic=0;huntIn=25;checkpoint();play();note(I[0]+' · '+(P.i<=2?islandLead()[0]:I[2]),6);return
  }
  drawSea()
@@ -2086,11 +2089,13 @@ interact();for(let s of I[4])click(s)
 ok(S.box&&P.bag.key,'cabinet solved');click('Return')
 ok($('goal').textContent.includes('South dock'),'escape goal')
 bag();$('item-key').click();ok($('panel').textContent.includes('south dock'),'key explanation');click('Return')
-route('boat');ok($('panel').textContent.includes('released')&&!P.bag.key,'boat unlocked');ok(P.unlocked==1&&!S.stranger,'optional survivor skipped');click('Whispering Forest');pilot(.05);ok(P.i===0&&sea.z===0,'boat waits for input')
+route('boat');let dock=[x,y,a].join();ok($('choices').children.length===2,'two options');click('Escape');ok(active&&[x,y,a].join()===dock&&P.bag.key&&P.unlocked===0,'escape stays with key')
+ok(!S.stranger,'optional survivor skipped');interact();click('Level 2 - Whispering Forest');pilot(.05);ok(P.i===0&&sea.z===0,'boat waits for input')
  helm.set(1,'ahead');for(let j=0;j<110;j++)pilot(.05)
  ok(sea.hit>0&&sea.z<35,'reef stops skiff');pauseGame();click('Return to shore');ok(P.i===0&&active,'cancel sailing')
- at('boat');click('Whispering Forest');pauseGame();click('Keep sailing');cross();ok(P.i==1,'sailing')
-at('boat');click('Forgotten Island');cross();ok(S.box&&!things.some(t=>t.id=='box'),'revisit')
+ at('boat');click(levelName(1));pauseGame();click('Keep sailing');cross();ok(P.i==1&&P.unlocked===1&&!P.bag.key,'sailing')
+at('boat');ok($('choices').children.length===1,'locked skiff');click('Escape');sail(0);ok(active&&P.i===1,'reverse travel rejected')
+beginVoyage();arrive()
 at('stranger');click('Give bandage');ok(S.stranger&&things.some(t=>t.id=='cache'),'survivor reward');click('Return')
 at('camp');P.health=1;damage(10,'Test injury')
 ok(mode=='loss','severe injury');click('Checkpoint');ok(P.health>=60,'checkpoint')
@@ -2123,7 +2128,7 @@ try{
  at('task');click('Dive');route('pocket');ok(P.oxygen===45,'breathe');route('plaque');click('Return');route('lens')
  save();resume();ok(submerged()&&S.lens&&P.bag.lens===1&&!things.some(o=>o.id==='lens'),'lens survives reload');route('surface');ok(!P.layer&&S.task,'swim out with lens')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
  at('box');if(n===2)ok(S.fitted&&!P.bag.lens,'lens fitted');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
- if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){click(islands[n+1][0]);cross()}
+ if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){ok($('choices').children.length===2&&!$('choices').textContent.includes(islands[n-1][0]),'forward only '+n);click(levelName(n+1));cross()}
  }
  click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
@@ -2250,7 +2255,7 @@ try{
  pose(14.5,13.5);pref.follow=false;P.time=160;render();hud()
  let level=pref.horror;pref.horror=0;panic=4;stun=0;wardenBreath(.02,3);ok(!raspDelay,'mild suppresses Warden breath')
  pref.horror=1;wardenBreath(.02,3);ok(raspDelay>0,'close Warden breath');stun=2;wardenBreath(.02,3);ok(!raspDelay,'Pulse silences breath');pref.horror=level
- sail(1)
+ S.box=true;sail(1)
  let hold=(k,id)=>{let e=document.querySelector('[data-steer='+k+']');e.onpointerdown({pointerId:id,target:e});return e}
  ok($('helm').offsetWidth===innerWidth&&$('helm').offsetHeight===innerHeight,'helm fills viewport')
  let throttle=hold('ahead',4),wheel=hold('left',5);pilot(.09)

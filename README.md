@@ -1,6 +1,6 @@
 # Echo · Undertow 0.9 — The Drowned Chapel
 
-Start with the Field Guide. After opening the skiff choose a different shore, hold Ahead and steer around red markers. Slow between the two amber dock lights. II pauses the voyage. Progress saves at the departure shore and on landing. Returning to the same shore closes travel.
+Start with the Field Guide. After opening the skiff choose a different shore, hold Ahead and steer around red markers. Slow between the two amber dock lights. II pauses the voyage. Progress saves at the departure shore and on landing. The dock offers only the next level and Escape. The key is used on landing.
 
 On Whispering Forest read the log northwest of the dock. At the northeast glow use Low then Use. Play the bells north of the grove and take the gold key from the stand. The HUD bearing is a straight line, so go around walls.
 

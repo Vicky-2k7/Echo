@@ -55,11 +55,13 @@ interact();for(let s of I[4])click(s)
 ok(S.box&&P.bag.key,'cabinet solved');click('Return')
 ok($('goal').textContent.includes('South dock'),'escape goal')
 bag();$('item-key').click();ok($('panel').textContent.includes('south dock'),'key explanation');click('Return')
-route('boat');ok($('panel').textContent.includes('released')&&!P.bag.key,'boat unlocked');ok(P.unlocked==1&&!S.stranger,'optional survivor skipped');click('Whispering Forest');pilot(.05);ok(P.i===0&&sea.z===0,'boat waits for input')
+route('boat');let dock=[x,y,a].join();ok($('choices').children.length===2,'two options');click('Escape');ok(active&&[x,y,a].join()===dock&&P.bag.key&&P.unlocked===0,'escape stays with key')
+ok(!S.stranger,'optional survivor skipped');interact();click('Level 2 - Whispering Forest');pilot(.05);ok(P.i===0&&sea.z===0,'boat waits for input')
  helm.set(1,'ahead');for(let j=0;j<110;j++)pilot(.05)
  ok(sea.hit>0&&sea.z<35,'reef stops skiff');pauseGame();click('Return to shore');ok(P.i===0&&active,'cancel sailing')
- at('boat');click('Whispering Forest');pauseGame();click('Keep sailing');cross();ok(P.i==1,'sailing')
-at('boat');click('Forgotten Island');cross();ok(S.box&&!things.some(t=>t.id=='box'),'revisit')
+ at('boat');click(levelName(1));pauseGame();click('Keep sailing');cross();ok(P.i==1&&P.unlocked===1&&!P.bag.key,'sailing')
+at('boat');ok($('choices').children.length===1,'locked skiff');click('Escape');sail(0);ok(active&&P.i===1,'reverse travel rejected')
+beginVoyage();arrive()
 at('stranger');click('Give bandage');ok(S.stranger&&things.some(t=>t.id=='cache'),'survivor reward');click('Return')
 at('camp');P.health=1;damage(10,'Test injury')
 ok(mode=='loss','severe injury');click('Checkpoint');ok(P.health>=60,'checkpoint')
@@ -92,7 +94,7 @@ try{
  at('task');click('Dive');route('pocket');ok(P.oxygen===45,'breathe');route('plaque');click('Return');route('lens')
  save();resume();ok(submerged()&&S.lens&&P.bag.lens===1&&!things.some(o=>o.id==='lens'),'lens survives reload');route('surface');ok(!P.layer&&S.task,'swim out with lens')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
  at('box');if(n===2)ok(S.fitted&&!P.bag.lens,'lens fitted');for(let s of I[4])click(s);if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
- if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){click(islands[n+1][0]);cross()}
+ if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){ok($('choices').children.length===2&&!$('choices').textContent.includes(islands[n-1][0]),'forward only '+n);click(levelName(n+1));cross()}
  }
  click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
@@ -219,7 +221,7 @@ try{
  pose(14.5,13.5);pref.follow=false;P.time=160;render();hud()
  let level=pref.horror;pref.horror=0;panic=4;stun=0;wardenBreath(.02,3);ok(!raspDelay,'mild suppresses Warden breath')
  pref.horror=1;wardenBreath(.02,3);ok(raspDelay>0,'close Warden breath');stun=2;wardenBreath(.02,3);ok(!raspDelay,'Pulse silences breath');pref.horror=level
- sail(1)
+ S.box=true;sail(1)
  let hold=(k,id)=>{let e=document.querySelector('[data-steer='+k+']');e.onpointerdown({pointerId:id,target:e});return e}
  ok($('helm').offsetWidth===innerWidth&&$('helm').offsetHeight===innerHeight,'helm fills viewport')
  let throttle=hold('ahead',4),wheel=hold('left',5);pilot(.09)

@@ -2,7 +2,7 @@
 let sea=null
 const helm=new Map()
 function sail(n){
- if(n===P.i)return play()
+ if(rescue||!S.box||n!==P.i+1||!islands[n])return
  release();helm.clear();active=false;mode='sea';save()
  let sign=(n+P.i)%2?1:-1
  sea={n,u:0,z:0,v:0,turn:0,t:0,length:108+min(4,abs(n-P.i))*12,dock:sign*6,
@@ -36,7 +36,8 @@ function pilot(dt){
  if(s.v>1&&s.wash<=0){s.wash=.46;sound(620,.62,.018*s.v,117,drift,true);sound(68+s.v*5,.53,.054,70+s.v*4)}
  if(s.z>=s.length-1&&abs(s.dock-s.u)<2.6){
   if(s.v>2){s.v=max(0,s.v-dt*11);return drawSea()}
-  $('helm').hidden=true;helm.clear();P.i=s.n;sea=null;P.layer=0;pose(...start);buildWorld()
+  $('helm').hidden=true;helm.clear();if(P.unlocked<s.n){P.unlocked=s.n;if(P.bag.key)give('key',-1);award('Open sea')}
+  P.i=s.n;sea=null;P.layer=0;pose(...start);buildWorld()
   grace=13;panic=0;huntIn=25;checkpoint();play();note(I[0]+' · '+(P.i<=2?islandLead()[0]:I[2]),6);return
  }
  drawSea()
