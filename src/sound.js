@@ -1,8 +1,8 @@
 let audio,master,wind,noiseBuffer
 function unlock(){
- try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.connect(audio.destination)
+ try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();let limiter=audio.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=7;limiter.ratio.value=8;limiter.attack.value=.004;limiter.release.value=.18;master.connect(limiter);limiter.connect(audio.destination)
  noiseBuffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);let b=noiseBuffer.getChannelData(0);for(let j=0;j<b.length;j++)b[j]=Math.random()*2-1
- let n=audio.createBufferSource(),f=audio.createBiquadFilter();n.buffer=noiseBuffer;n.loop=true;f.frequency.value=420;wind=audio.createGain();n.connect(f);f.connect(wind);wind.connect(master);wind.gain.value=.05;n.start();initSoundscape()
+ let n=audio.createBufferSource(),f=audio.createBiquadFilter();n.buffer=noiseBuffer;n.loop=true;f.frequency.value=420;wind=audio.createGain();n.connect(f);f.connect(wind);wind.connect(master);wind.gain.value=.009;n.start();initSoundscape()
  }master.gain.value=pref.volume/100;audio.resume()}catch{}
 }
 function sound(hz,dur=.25,vol=.1,end=40,pan=0,rustle=false){
@@ -11,7 +11,7 @@ function sound(hz,dur=.25,vol=.1,end=40,pan=0,rustle=false){
  if(rustle){o.buffer=noiseBuffer;filter.frequency.value=hz}else{o.frequency.setValueAtTime(hz,n);o.frequency.exponentialRampToValueAtTime(end,n+dur);filter.frequency.value=3800}
  v.gain.setValueAtTime(vol,n);v.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(filter);filter.connect(v)
  if(audio.createStereoPanner){let p=audio.createStereoPanner();p.pan.value=limit(pan,-1,1);v.connect(p);p.connect(master)}else v.connect(master)
- o.start();o.stop(n+dur)
+ o.start(n);o.stop(n+dur)
 }
 function footstep(surface){
  if(!P.i&&master){
@@ -21,10 +21,10 @@ function footstep(surface){
  if(P.injury&&side<0)sound(630,.31,.18,100,-.28,true)
  }
  let n={wood:170,stone:390,water:1400,mud:305,sand:780,grass:1800}[surface]
- sound(n,.23,.21,40,0,true);sound(surface=='wood'?125:74,.12,.07)
+ sound(n,.23,.093,40,0,true);sound(surface=='wood'?125:74,.12,.07)
  if(surface=='wood'&&Math.random()<.25)sound(370,.46,.032,210)
 }
-function ambience(){if(wind)wind.gain.value=(inside()?.024:rain()?.14:.08)+sin(P.time*1.4)*.014
+function ambience(){if(wind)wind.gain.value=(inside()?.007:rain()?.029:.014)+sin(P.time*1.4)*.004
  let r=Math.random(),pan=sin(P.time)
  if(rain()&&r<.24){sound(105,1.5,.2,24,pan);if(pref.flash)blink=.18}
  else if(inside()&&r<.4){sound(102,.25,.23,49,pan);setTimeout(()=>sound(117,.2,.14,63,pan),380)}
@@ -69,7 +69,7 @@ function soundscape(dt){
  let surf=room?.04:shore,drift=sin(P.time*1.22)+.5*sin(P.time*.687)
  let volumes=[(.19+.068*drift)*surf,(.09+.044*sin(P.time*1.8))*surf,room?.009:wet?.085:.026,room?.117:.009]
  for(let j=0;j<4;j++){
- let {amp,p}=coastLayers[j];amp.gain.setTargetAtTime(active&&P.i===0?volumes[j]:0,t,.29)
+ let {amp,p}=coastLayers[j];amp.gain.setTargetAtTime(active&&P.i===0?volumes[j]*(panic>0?.18:.36):0,t,.29)
  if(p.pan)p.pan.setTargetAtTime(sin([2.25,1,.12,-1.85][j]-a)*.8,t,.1)
  }
 }
@@ -123,4 +123,77 @@ function detection(seen){
   src.start(audio.currentTime+(echo?.18:0))
  }
  sound(83,.6,.17,31)
+}
+
+// The infected have a low irregular pulse train with a second, noisy constriction.
+// Unlike the Warden, this sound has no descending echo or high pitched howl.
+let infectedSamples=[],nextMoan=0,cityChime=0,embers=0
+function infectedSample(attack){
+ const rate=22050,buf=audio.createBuffer(1,Math.floor(rate*(attack?.96:1.72)),rate),a=buf.getChannelData(0)
+ let p=0,r=0,v=0
+ for(let i=0;i<a.length;i++){
+  let t=i/rate,k=i/a.length,jitter=Math.random()-.5
+  let larynx=(attack?112+88*Math.exp(-((k-.19)**2)/.021):68+27*sin(pi*k))+5*sin(t*44)+jitter*18
+  p+=larynx*2*pi/rate;r=.77*r+.23*jitter
+  let vowel=sin(p)+.47*sin(2.013*p)+.34*sin(p*4.03)+.3*sin(p*7.04)
+  v=.51*v+.49*(vowel*.44+r*(attack?2.1:.85))
+  a[i]=Math.tanh(v*1.9)*min(1,k*(attack?24:5))*(1-k**1.8)*(.63+.37*abs(sin(t*31+sin(t*17))))
+ }
+ return buf
+}
+function zombieVoice(z,attack){
+ if(!master||P.time<nextMoan)return
+ nextMoan=P.time+(attack?.42:.97)
+ let key=+attack
+ if(!infectedSamples[key])infectedSamples[key]=infectedSample(attack)
+ let src=audio.createBufferSource(),pan=audio.createPanner(),gain=audio.createGain()
+ src.buffer=infectedSamples[key];src.playbackRate.value=.79+z.body*.094+Math.random()*.08
+ let dx=z.u-x,dy=z.v-y
+ pan.refDistance=1.8;pan.rolloffFactor=.75
+ pan.setPosition(dy*cos(a)-dx*sin(a),0,-dx*cos(a)-dy*sin(a))
+ gain.gain.value=(attack?.34:.17)*(pref.horror?.95:.54)*(watcher.clear(z.u,z.v,x,y)?1:.32)
+ src.connect(gain);gain.connect(pan);pan.connect(master);src.start()
+ z.vocal=.65
+}
+function horn(u,v,intense=0){
+ if(!master)return
+ let p=sin(Math.atan2(v-y,u-x)-a),level=intense?.063:.029
+ for(let hz of [349,440])for(let i=0;i<(intense?3:2);i++){
+  let o=audio.createOscillator(),gain=audio.createGain(),pan=audio.createStereoPanner?audio.createStereoPanner():audio.createGain()
+  let t=audio.currentTime+i*(intense?.56:.34),duration=i===1?.38:.19
+  if(pan.pan)pan.pan.value=p*.87
+  o.type='triangle';o.frequency.value=hz*(intense?1.4:1)
+  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.025)
+  gain.gain.setValueAtTime(level*.74,t+duration-.04);gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  o.connect(gain);gain.connect(pan);pan.connect(master);o.start(t);o.stop(t+duration+.006)
+ }
+}
+function streetAudio(dt){
+ if(!master)return
+ cityChime-=dt;embers-=dt
+ if(cityChime<0){
+  cityChime=4+7*Math.random()
+  if(streetDanger<=0){
+   let n=Math.random()
+   if(n<.46)horn(16.5,16.5)
+   else if(n<.75){spatial(133,.91,.24,10,15);spatial(2530,.51,.28,10,15,true)}
+   else{sound(472,1.8,.031,694,-.8);sound(120,1.27,.067,32,.51,true)}
+  }
+ }
+ if(embers<=0){
+  embers=.16+Math.random()*.27
+  let fire=fires.find(([u,v])=>hypot(x-u,y-v)<5)
+  if(fire)spatial(1220+Math.random()*1600,.21,.081,fire[0],fire[1],true)
+ }
+}
+function wakeWash(s,drift){
+ let strength=s.v/9
+ s.wash=.39-.18*strength
+ sound(440+strength*600,.8,.044+.092*strength,122,drift,true)
+ if(strength>.04){
+  let side=sin(8*s.t)>0?1:-1
+  sound(1870+Math.random()*1300,.36,.087*strength,270,side*.87,true)
+  sound(84+Math.random()*43,.28,.071*strength,48,-side*.45)
+  sound(57+s.v*5,.5,.037,70+s.v*4)
+ }
 }

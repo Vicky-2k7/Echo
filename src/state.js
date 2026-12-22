@@ -10,7 +10,7 @@ let P,x,y,a,pitch=0,g,active=false,mode='launch',air=0,stun=0,cool=0,pace=0,walk
 function fresh(i=0){return {i,x:14.5,y:21.5,a:-pi/2,layer:0,health:100,stamina:100,injury:0,battery:85,bag:{bandage:1},worlds:{},time:35,unlocked:i,read:[],checkpoint:[14.5,21.5,0],seed:Math.random()*9999}}
 function store(){try{let s=JSON.stringify(db);localStorage.setItem(slot,s);localStorage.setItem(slot+'.bak',s);stored=true}catch{stored=false;note('Storage blocked • keep this page open')}}
 function save(){if(P&&!rescue&&db.run===P){Object.assign(P,{x,y,a});store()}}
-function award(n){if(!db.awards.includes(n)){db.awards.push(n);store()}}
+function award(n){if(P?.practice)return;if(!db.awards.includes(n)){db.awards.push(n);store()}}
 function note(s,d=3){toast=s;ttl=d}
 function pose(u,v,r=-pi/2){x=u;y=v;a=r;pitch=air=pace=walk=0;low=false;motion.reset()}
 function hydrate(p){stridePhase=stepIndex=0;stains=[];P=p;delete P.food;delete P.water;delete P.bag.food;delete P.bag.water;if(!rescue&&P.worlds[0]?.open)delete P.bag.latch;pose(p.x,p.y,p.a);torch=false;buildWorld();grace=6;cool=stun=panic=hurt=blink=gesture=0;huntIn=23;foot=0;ttl=0}

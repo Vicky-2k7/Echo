@@ -10,6 +10,7 @@ function die(why){
 }
 function loss(){
  let l=P.loss
+ if(P.practice)return show('loss','Pier Nine · Practice',l.why,[['Checkpoint',restart],['Retry',practiceStreet],['Menu',home]])
  show('loss','Signal lost',l.why+' Your supplies and discoveries are saved.',[...(net?[['Call friend',()=>publish()]]:[]),['Pass this phone',()=>startHelp({point:l.point,local:true})],['Checkpoint',restart],['Menu',home]])
  if(l.live)msg('Private rescue code • '+l.code)
 }
@@ -33,7 +34,7 @@ function join(){
 function startHelp(r){
  let [i,l,u,v]=r.point
  rescue={...r,carry:false,where:l==1?'cellar':l==2?'attic':(v<12?'north':'south')+(u<14?'west':'east')}
- let p=fresh(i);p.bag.latch=1;p.bag.bandage=0;hydrate(p);huntIn=9;play();note('Take a bandage from the west beach.',5)
+ let p=fresh(i);p.bag.latch=1;p.bag.bandage=0;hydrate(p);huntIn=9;play();note(i===2?'Take the bandage just east of the entrance.':'Take a bandage from the west beach.',5)
 }
 function spawnFallen(){
  if(!rescue||rescue.carry||P.layer!==rescue.point[1])return

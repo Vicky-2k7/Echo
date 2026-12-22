@@ -95,3 +95,8 @@ sprites.bubbles=art(120,220,b=>{
  b.strokeStyle='#aefff3';b.lineWidth=3
  for(let j=0;j<18;j++){b.beginPath();b.arc(60+sin(j*7)*38,j*12+8,4+j%7,0,2*pi);b.stroke()}
 })
+sprites.root=art(200,320,b=>{
+ b.drawImage(sprites.tree,0,0,200,297)
+ for(let i=-3;i<=3;i++)path(b,'#dcd5bd',90,280,100+i*14,90,109,257,100+i*29,312)
+ b.shadowBlur=25;b.shadowColor='#ffac24';oval(b,'#fff4b3',100,277,17,18)
+})

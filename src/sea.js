@@ -33,12 +33,13 @@ function pilot(dt){
  for(let [u,z] of s.rocks)if(hypot(u-s.u,z-s.z)<2.7){
   s.z=z-3;s.v=0;s.hit=1.8;buzz(36);sound(139,.39,.18,38)
  }
- if(s.v>1&&s.wash<=0){s.wash=.46;sound(620,.62,.018*s.v,117,drift,true);sound(68+s.v*5,.53,.054,70+s.v*4)}
+ if(s.wash<=0)wakeWash(s,drift)
  if(s.z>=s.length-1&&abs(s.dock-s.u)<2.6){
   if(s.v>2){s.v=max(0,s.v-dt*11);return drawSea()}
   $('helm').hidden=true;helm.clear();if(P.unlocked<s.n){P.unlocked=s.n;if(P.bag.key)give('key',-1);award('Open sea')}
   P.i=s.n;sea=null;P.layer=0;pose(...start);buildWorld()
-  grace=13;panic=0;huntIn=25;checkpoint();play();note(I[0]+' · '+(P.i<=2?islandLead()[0]:I[2]),6);return
+  grace=13;panic=0;huntIn=25;checkpoint();play();if(P.i===2){ttl=0;return show('district','Pier Nine',I[2]+'<br><br>Get through the north gate. Sprinting draws the dead. Use Pulse if surrounded.',[['Enter street',play]])}
+  note(I[0]+' · '+(P.i<=2?islandLead()[0]:I[2]),6);return
  }
  drawSea()
 }

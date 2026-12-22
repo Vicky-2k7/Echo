@@ -38,7 +38,7 @@ let P,x,y,a,pitch=0,g,active=false,mode='launch',air=0,stun=0,cool=0,pace=0,walk
 function fresh(i=0){return {i,x:14.5,y:21.5,a:-pi/2,layer:0,health:100,stamina:100,injury:0,battery:85,bag:{bandage:1},worlds:{},time:35,unlocked:i,read:[],checkpoint:[14.5,21.5,0],seed:Math.random()*9999}}
 function store(){try{let s=JSON.stringify(db);localStorage.setItem(slot,s);localStorage.setItem(slot+'.bak',s);stored=true}catch{stored=false;note('Storage blocked • keep this page open')}}
 function save(){if(P&&!rescue&&db.run===P){Object.assign(P,{x,y,a});store()}}
-function award(n){if(!db.awards.includes(n)){db.awards.push(n);store()}}
+function award(n){if(P?.practice)return;if(!db.awards.includes(n)){db.awards.push(n);store()}}
 function note(s,d=3){toast=s;ttl=d}
 function pose(u,v,r=-pi/2){x=u;y=v;a=r;pitch=air=pace=walk=0;low=false;motion.reset()}
 function hydrate(p){stridePhase=stepIndex=0;stains=[];P=p;delete P.food;delete P.water;delete P.bag.food;delete P.bag.water;if(!rescue&&P.worlds[0]?.open)delete P.bag.latch;pose(p.x,p.y,p.a);torch=false;buildWorld();grace=6;cool=stun=panic=hurt=blink=gesture=0;huntIn=23;foot=0;ttl=0}
@@ -49,7 +49,7 @@ function restart(){let [u,v,l]=P.checkpoint;delete P.loss;P.layer=l;pose(u,v);bu
 const islands=[
  ['Forgotten Island','The bell keeper','“I put the skiff key back behind Mara’s bells in the west bedroom. Ring them as the day passes.” Below, Iri drew a sun, a gull and a moon.','The first keeper, Mara Venn, hid a brass key in the wall of her house. The bell still answers her.','☀◆☾','#62794d'],
  ['Whispering Forest','The silent grove','Iri buried the key under the white tree on the east side of the long grove. Follow the gold glow. Stand beside the trunk, tap Low, then Use to reach under the roots.','Mara kept the names of those who crossed the strait. The trees learned to repeat them.','◆☾☀','#355e45'],
- ['Sunken Settlement','High water','Iri used a lighthouse lens to open the harbour lock. Dive at the blue light in the east channel. Bring the lens to the projector on the abandoned street and aim it at the east lock.','They flooded their own streets to drown a voice coming from the well. It kept singing.','☾☀◆','#477f87'],
+ ['Pier Nine','The last ferry','Three wardens chained the evacuation gate. The pharmacist kept the green key cold. The medics hid the red one in their ambulance. The night dispatcher took the blue one to the port office. Look for their signs and search in any order.','Iri found the well beneath the pier. Its song woke the dead.','','#526e72'],
  ['Cursed Village','The empty feast','Three hearths remember the dead. Light the cold ones before you ring.','The families fled in a single night. Their shadows stayed for supper.','◆☀☾◆','#916545'],
  ['Hollow Mountains','A split in the sky','Take rope to the north ledge. The survey mark is above the cliff.','The surveyors drilled into a cavern of resonant glass. Each echo held a memory.','☾◆◆☀','#776c62'],
  ['Lost Expedition','The last broadcast','The radio needs a spare cell. Find the expedition camp.','Iri transmitted the names of the missing. Their echoes followed her home, wearing her face.','☀☾◆☀','#807b42'],
@@ -62,11 +62,11 @@ let maze,things,trees,pits,S,I
 function wall(u,v){return maze[floor(v)]?.[floor(u)]!==0}
 function inside(u=x,v=y){return P.layer||(!P.i&&u>=7&&u<22&&v>=4&&v<15)}
 function terrain(u,v){
- if(submerged())return 'water'
+ if(P.i===2)return 'stone'
  if(P.layer)return P.layer==1?'stone':'wood'
- if(P.i===2&&v>=17&&v<19&&u>3&&u<26)return 'stone'
+
  if(inside(u,v)||abs(u-14.5)<1.2&&v>=18)return 'wood'
- if(P.i==2&&u>7&&u<22&&v<17||P.i==8&&v>11&&v<15&&(abs(u-14.5)>.68||v>12.3&&v<13.3))return 'water'
+ if(P.i==8&&v>11&&v<15&&(abs(u-14.5)>.68||v>12.3&&v<13.3))return 'water'
  if(P.i==8&&v>11&&v<15)return 'wood'
  if(P.i==4||P.i==7)return 'stone'
  if(u<3||u>26||v<3||v>19)return 'sand'
@@ -81,16 +81,9 @@ function buildWorld(){
  maze=Array.from({length:25},(_,v)=>Array.from({length:size},(_,u)=>u==0||v==0||v==24||u==28?9:0))
  function line(u,v,w,h,t=1){for(let j=v;j<v+h;j++)for(let i=u;i<u+w;i++)maze[j][i]=t}
  const hut=(u,v,w,h,t)=>{line(u,v,w,1,t);line(u,v+h-1,w,1,t);line(u,v,1,h,t);line(u+w-1,v,1,h,t);line(u+floor(w/2),v+h-1,1,1,0)}
+ if(P.i===2){district(line);return}
  if(P.layer){
   for(let j=1;j<24;j++)for(let i=1;i<28;i++)if(i<8||i>20||j<6||j>17)maze[j][i]=P.layer==1?1:2
-  if(submerged()){
-   line(11,11,7,1);line(12,7,1,2);line(16,7,1,2)
-   add('surface',14,16,'Surface at blue light','diveLight',1.18)
-   add('pocket',9,10,'Breathe in air pocket','bubbles',1.12)
-   add('lens',14,7,'Take chapel lens','lens',.92)
-   add('plaque',19,9,'Read the drowned register','book')
-   g=[9.5,8.5];spawnFallen();return
-  }
   line(13,7,1,8);line(16,10,4,1)
   add('return',14,16,'Return downstairs','stairs')
   if(P.layer==1){add('diary',9,7,'Read cellar diary','book');add('kit',18,8,'Medical kit');add('tunnel',9,15,'Open storm drain','stairs')}
@@ -112,17 +105,11 @@ function buildWorld(){
   pits=[[11.5,11.5],[5.5,15.5]]
  }else{
   let layouts=[[],[[5,4,4,10],[12,8,3,10],[18,3,4,10]],[[4,4,6,7],[12,4,5,6],[20,6,5,8]],[[4,4,6,7],[11,7,7,7],[19,4,6,7]],[[6,4,2,14],[11,2,2,12],[16,7,2,13],[21,2,2,12]],[[5,5,7,6],[16,9,6,6]],[[3,8,8,4],[12,4,4,10],[18,12,7,5]],[[6,5,3,4],[12,10,5,5],[18,4,5,6]],[[6,4,4,7],[16,3,3,8],[20,15,4,5]],[[5,4,18,14],[9,7,10,7]]]
-  for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,[2,3].includes(P.i)?2:1)}
+  for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,P.i===3?2:1)}
   function clear(u,v){for(let r=0;r<25;r++)for(let k=-r;k<=r;k++)for(let j=-r;j<=r;j++)if(!wall(u+k,v+j)&&!things.some(o=>o.u==u+k+.5&&o.v==v+j+.5))return [u+k,v+j]}
   if(P.i===1){
    if(S.task)S.rang=true
    if(!S.box)add(S.rang?'looseKey':'task',17,5,S.rang?'Brass key · Tap Take':'White tree · Low then Use',S.rang?'brass':'root',S.rang?.94:2.5)
-  }else if(P.i===2){
-   add('task',19,6,'Dive for lens','diveLight',1.15)
-   if(!S.box){
-    if(S.rang)add('looseKey',21,17,'Brass key · Tap Take','brass',.94)
-    else add('projector',14,17,'Harbour projector','projector',1.14)
-   }
   }else{
    add('box',...clear(14,5),'Keeper’s bells','altar',1.3)
    add('task',...clear(19,6),['','','','West hearth','Climb ledge','Power radio','Develop plate','West seal','Ground mast','Fit bearings'][P.i],'lamp',1.15)
@@ -140,7 +127,7 @@ function buildWorld(){
  if(S.chart||S.stranger)add('cache',3,3,'Open hidden cache','loot')
  for(let j=0;j<(P.i==1?220:78);j++){
  let u=1+((j*71+P.i*13)%263)/10,v=1+((j*43+j*j*3)%185)/10
- if(!(P.i===1&&u>15&&u<18.6&&v<15)&&!(P.i===2&&v>16)&&!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
+ if(!(P.i===1&&u>15&&u<18.6&&v<15)&&!wall(u,v)&&!inside(u,v)&&abs(u-14)>2&&terrain(u,v)!='water'&&!things.some(o=>hypot(o.u-u,o.v-v)<1.3))trees.push({u,v,h:1.4+(j%7)*.34,kind:'tree'})}
  g=[3.5,7.5];if(wall(...g))g=[2.5,3.5];spawnFallen()
 }
 
@@ -252,13 +239,18 @@ sprites.bubbles=art(120,220,b=>{
  b.strokeStyle='#aefff3';b.lineWidth=3
  for(let j=0;j<18;j++){b.beginPath();b.arc(60+sin(j*7)*38,j*12+8,4+j%7,0,2*pi);b.stroke()}
 })
+sprites.root=art(200,320,b=>{
+ b.drawImage(sprites.tree,0,0,200,297)
+ for(let i=-3;i<=3;i++)path(b,'#dcd5bd',90,280,100+i*14,90,109,257,100+i*29,312)
+ b.shadowBlur=25;b.shadowColor='#ffac24';oval(b,'#fff4b3',100,277,17,18)
+})
 
 // sound
 let audio,master,wind,noiseBuffer
 function unlock(){
- try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.connect(audio.destination)
+ try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();let limiter=audio.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=7;limiter.ratio.value=8;limiter.attack.value=.004;limiter.release.value=.18;master.connect(limiter);limiter.connect(audio.destination)
  noiseBuffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);let b=noiseBuffer.getChannelData(0);for(let j=0;j<b.length;j++)b[j]=Math.random()*2-1
- let n=audio.createBufferSource(),f=audio.createBiquadFilter();n.buffer=noiseBuffer;n.loop=true;f.frequency.value=420;wind=audio.createGain();n.connect(f);f.connect(wind);wind.connect(master);wind.gain.value=.05;n.start();initSoundscape()
+ let n=audio.createBufferSource(),f=audio.createBiquadFilter();n.buffer=noiseBuffer;n.loop=true;f.frequency.value=420;wind=audio.createGain();n.connect(f);f.connect(wind);wind.connect(master);wind.gain.value=.009;n.start();initSoundscape()
  }master.gain.value=pref.volume/100;audio.resume()}catch{}
 }
 function sound(hz,dur=.25,vol=.1,end=40,pan=0,rustle=false){
@@ -267,7 +259,7 @@ function sound(hz,dur=.25,vol=.1,end=40,pan=0,rustle=false){
  if(rustle){o.buffer=noiseBuffer;filter.frequency.value=hz}else{o.frequency.setValueAtTime(hz,n);o.frequency.exponentialRampToValueAtTime(end,n+dur);filter.frequency.value=3800}
  v.gain.setValueAtTime(vol,n);v.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(filter);filter.connect(v)
  if(audio.createStereoPanner){let p=audio.createStereoPanner();p.pan.value=limit(pan,-1,1);v.connect(p);p.connect(master)}else v.connect(master)
- o.start();o.stop(n+dur)
+ o.start(n);o.stop(n+dur)
 }
 function footstep(surface){
  if(!P.i&&master){
@@ -277,10 +269,10 @@ function footstep(surface){
  if(P.injury&&side<0)sound(630,.31,.18,100,-.28,true)
  }
  let n={wood:170,stone:390,water:1400,mud:305,sand:780,grass:1800}[surface]
- sound(n,.23,.21,40,0,true);sound(surface=='wood'?125:74,.12,.07)
+ sound(n,.23,.093,40,0,true);sound(surface=='wood'?125:74,.12,.07)
  if(surface=='wood'&&Math.random()<.25)sound(370,.46,.032,210)
 }
-function ambience(){if(wind)wind.gain.value=(inside()?.024:rain()?.14:.08)+sin(P.time*1.4)*.014
+function ambience(){if(wind)wind.gain.value=(inside()?.007:rain()?.029:.014)+sin(P.time*1.4)*.004
  let r=Math.random(),pan=sin(P.time)
  if(rain()&&r<.24){sound(105,1.5,.2,24,pan);if(pref.flash)blink=.18}
  else if(inside()&&r<.4){sound(102,.25,.23,49,pan);setTimeout(()=>sound(117,.2,.14,63,pan),380)}
@@ -325,7 +317,7 @@ function soundscape(dt){
  let surf=room?.04:shore,drift=sin(P.time*1.22)+.5*sin(P.time*.687)
  let volumes=[(.19+.068*drift)*surf,(.09+.044*sin(P.time*1.8))*surf,room?.009:wet?.085:.026,room?.117:.009]
  for(let j=0;j<4;j++){
- let {amp,p}=coastLayers[j];amp.gain.setTargetAtTime(active&&P.i===0?volumes[j]:0,t,.29)
+ let {amp,p}=coastLayers[j];amp.gain.setTargetAtTime(active&&P.i===0?volumes[j]*(panic>0?.18:.36):0,t,.29)
  if(p.pan)p.pan.setTargetAtTime(sin([2.25,1,.12,-1.85][j]-a)*.8,t,.1)
  }
 }
@@ -381,6 +373,79 @@ function detection(seen){
  sound(83,.6,.17,31)
 }
 
+// The infected have a low irregular pulse train with a second, noisy constriction.
+// Unlike the Warden, this sound has no descending echo or high pitched howl.
+let infectedSamples=[],nextMoan=0,cityChime=0,embers=0
+function infectedSample(attack){
+ const rate=22050,buf=audio.createBuffer(1,Math.floor(rate*(attack?.96:1.72)),rate),a=buf.getChannelData(0)
+ let p=0,r=0,v=0
+ for(let i=0;i<a.length;i++){
+  let t=i/rate,k=i/a.length,jitter=Math.random()-.5
+  let larynx=(attack?112+88*Math.exp(-((k-.19)**2)/.021):68+27*sin(pi*k))+5*sin(t*44)+jitter*18
+  p+=larynx*2*pi/rate;r=.77*r+.23*jitter
+  let vowel=sin(p)+.47*sin(2.013*p)+.34*sin(p*4.03)+.3*sin(p*7.04)
+  v=.51*v+.49*(vowel*.44+r*(attack?2.1:.85))
+  a[i]=Math.tanh(v*1.9)*min(1,k*(attack?24:5))*(1-k**1.8)*(.63+.37*abs(sin(t*31+sin(t*17))))
+ }
+ return buf
+}
+function zombieVoice(z,attack){
+ if(!master||P.time<nextMoan)return
+ nextMoan=P.time+(attack?.42:.97)
+ let key=+attack
+ if(!infectedSamples[key])infectedSamples[key]=infectedSample(attack)
+ let src=audio.createBufferSource(),pan=audio.createPanner(),gain=audio.createGain()
+ src.buffer=infectedSamples[key];src.playbackRate.value=.79+z.body*.094+Math.random()*.08
+ let dx=z.u-x,dy=z.v-y
+ pan.refDistance=1.8;pan.rolloffFactor=.75
+ pan.setPosition(dy*cos(a)-dx*sin(a),0,-dx*cos(a)-dy*sin(a))
+ gain.gain.value=(attack?.34:.17)*(pref.horror?.95:.54)*(watcher.clear(z.u,z.v,x,y)?1:.32)
+ src.connect(gain);gain.connect(pan);pan.connect(master);src.start()
+ z.vocal=.65
+}
+function horn(u,v,intense=0){
+ if(!master)return
+ let p=sin(Math.atan2(v-y,u-x)-a),level=intense?.063:.029
+ for(let hz of [349,440])for(let i=0;i<(intense?3:2);i++){
+  let o=audio.createOscillator(),gain=audio.createGain(),pan=audio.createStereoPanner?audio.createStereoPanner():audio.createGain()
+  let t=audio.currentTime+i*(intense?.56:.34),duration=i===1?.38:.19
+  if(pan.pan)pan.pan.value=p*.87
+  o.type='triangle';o.frequency.value=hz*(intense?1.4:1)
+  gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.025)
+  gain.gain.setValueAtTime(level*.74,t+duration-.04);gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
+  o.connect(gain);gain.connect(pan);pan.connect(master);o.start(t);o.stop(t+duration+.006)
+ }
+}
+function streetAudio(dt){
+ if(!master)return
+ cityChime-=dt;embers-=dt
+ if(cityChime<0){
+  cityChime=4+7*Math.random()
+  if(streetDanger<=0){
+   let n=Math.random()
+   if(n<.46)horn(16.5,16.5)
+   else if(n<.75){spatial(133,.91,.24,10,15);spatial(2530,.51,.28,10,15,true)}
+   else{sound(472,1.8,.031,694,-.8);sound(120,1.27,.067,32,.51,true)}
+  }
+ }
+ if(embers<=0){
+  embers=.16+Math.random()*.27
+  let fire=fires.find(([u,v])=>hypot(x-u,y-v)<5)
+  if(fire)spatial(1220+Math.random()*1600,.21,.081,fire[0],fire[1],true)
+ }
+}
+function wakeWash(s,drift){
+ let strength=s.v/9
+ s.wash=.39-.18*strength
+ sound(440+strength*600,.8,.044+.092*strength,122,drift,true)
+ if(strength>.04){
+  let side=sin(8*s.t)>0?1:-1
+  sound(1870+Math.random()*1300,.36,.087*strength,270,side*.87,true)
+  sound(84+Math.random()*43,.28,.071*strength,48,-side*.45)
+  sound(57+s.v*5,.5,.037,70+s.v*4)
+ }
+}
+
 // render
 let W,H,depth,ground,gb,buf,px,horizon,sky=0,bob=0
 function resize(){
@@ -429,7 +494,7 @@ function floorPixels(mid,f,ca,sa,tail,light){
  let cut=max(0,Math.ceil(mid*.5));if(cut<ground.height)ctx.drawImage(ground,0,cut,ground.width,ground.height-cut,0,cut*2,W,H-cut*2)
 }
 function render(){
- if(P.i===0)return coast.draw()
+ if(P.i===0||P.i===2)return coast.draw()
  let indoor=inside(),bright=indoor?(S.fuse?.85:.47):.38+.62*day(),f=W/(2*Math.tan(pref.fov*pi/360)+pace*.026)
  bob+=(Number(low)*.21-bob)*.16
  let mid=H*(.5-pitch+(pref.shake?.008*sin(walk)*min(1,pace):0)),tail=.59-(terrain(x,y)=="water"?.21+.035*sin(P.time*5):0)-bob+(air?sin(pi*air/.67)*.31:0),ca=cos(a),sa=sin(a)
@@ -454,11 +519,6 @@ function render(){
  for(let [u,v] of pits){let [tx,ty,d]=project(u,v,tail);if(d<.1||tx<0||tx>=W||depth[tx|0]<d-.35)continue
  oval(ctx,'#c15136',tx,ty,f*.47/d,f*.25/(d*d));oval(ctx,'#1a1112',tx,ty,f*.42/d,f*.22/(d*d))}
  let objs=things.concat(trees)
- if(P.i===2&&!P.layer){
-  for(let z of drowned)objs.push({u:z.u,v:z.v,kind:'dead',h:1.37+(stun>0?-.43:.034*sin(P.time*6+z.u))})
-  for(let u of [5,9,13,17,21,25])objs.push({u,v:16.86,kind:'streetlight',h:1.91})
-  if(S.rang&&!S.box)for(let u=15;u<=20;u++)objs.push({u,v:17.49,kind:'amber',h:.2})
- }
  if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:pref.horror?1.76:1.55})
  if(P.i===9&&S.box&&!S.finale)objs.push({u:P.trial===2?25.5:3.5,v:P.trial===2?18.5:19.5,kind:'lamp',h:2.5})
  let visible=[]
@@ -478,8 +538,279 @@ function render(){
  if(!indoor)for(let j=0;j<4;j++){let k=(P.time*29+j*32)%W,m=H*.14+sin(P.time+j)*5;path(ctx,'#152729',k-7,m-3*sin(P.time*9),k,m+3,k+7,m-3*sin(P.time*9),k,m)}
  if(indoor){for(let q=0;q<18+pref.quality*15;q++)oval(ctx,'#ffe1a844',W*(.5+.48*sin(q*316+P.time*.043)),H*(.5+.46*cos(q*172+P.time*.12)),.8,.8);if(!S.fuse&&pref.flash&&sin(P.time*4)>.96)rect(ctx,'#08060967',0,0,W,H)}
  if(gesture>0||torch){let u=W*.69,v=H*(.91+.16*(gesture>0?cos(gesture*7):0));hand(ctx,u,v,H*.11,1);if(torch)rect(ctx,'#252e2c',u-H*.034,v-H*.15,H*.076,H*.2);if(gesture>0){let img='#e8d6af';rect(ctx,img,u-H*.044,v-H*.135,H*.084,H*.14);if(actionName=='bandage'||actionName=='kit'){rect(ctx,'#953221',u-H*.028,v-H*.076,H*.054,H*.014);rect(ctx,'#953221',u-H*.008,v-H*.097,H*.014,H*.054)}}if(gesture>0)label(ctx,actionName,u,v-H*.18,H*.038)}
- if(submerged())underwater()
+
  if(blink>0)rect(ctx,'rgba(146,230,255,'+blink+')',0,0,W,H)
+}
+
+// urban
+// Pier Nine uses the same depth-buffered renderer as the bungalow.
+const fires=[[17.45,9.45,.52],[6,11.5,.45],[19.94,14.5,2.36],[9.04,8,3.96],[16,4.1,2.1],[16.38,15.34,.53],[9.16,16.92,3.28]]
+function cityMeshes({box,tube,tri,quad,ellipse,rand}){
+ const steel=0x414651,tar=0x1a2028,trim=0xada797,brick=0x875448,ink=0x0c1820,gold=0xe9a141
+ const font={A:'0e11111f111111',B:'1e11111e11111e',C:'0f10101010100f',D:'1e11111111111e',E:'1f10101e10101f',F:'1f10101e101010',G:'0f10101311110e',I:'1f04040404041f',K:'11121418141211',L:'1010101010101f',N:'11191915131311',O:'0e11111111110e',P:'1e11111e101010',R:'1e11111e141211',S:'0f10100e01011e',T:'1f040404040404',U:'1111111111110e',X:'11110a040a1111','+':'0004041f040400'}
+ function sign(word,u,v,h,s,dir,col){
+  let n=word.length*6-1
+  function slab(t,z,w,d,h,c,m){
+   if(dir)box(u+dir*d,v-dir*t,z,.038,w,h,c,0,m)
+   else box(u+t,v+d,z,w,.038,h,c,0,m)
+  }
+  slab(0,h-s*2,(n+4)*s,0,11*s,tar,1)
+  for(let i=0;i<word.length;i++)for(let j=0;j<7;j++){
+   let mask=parseInt(font[word[i]].slice(j*2,j*2+2),16)
+   for(let k=0;k<5;k++)if(mask&(16>>k)){
+    let l=k;while(l<4&&(mask&(8>>l)))l++
+    slab((i*6+(k+l+1-n)/2)*s,h+(6-j)*s,(l-k+.91)*s,.035,.92*s,col,3.2);k=l
+   }
+  }
+ }
+ function block(b){
+  const {x:u,y:v,door,name,color}=b,dir=u===1?1:-1,F=dir===1?9:20,c=u+4
+  let base=dir===1?brick:0x736d64,H=5.3+Math.round(rand()*2)*1.55
+  box(c,v+3.5,1.65,8,7,H-1.65,base)
+  for(let j of [v+.5,v+6.5])box(c,j,0,8,1,1.65,0x575356)
+  box(F-7.5*dir,v+3.5,0,1,6,1.65,0x645b50)
+  for(let j of [v+1.75,v+5.25]){
+   box(F-.5*dir,j,0,1,2.5,1.65,0x4c5256)
+   box(F,j,.32,.03,2.2,.86,ink)
+   for(let k of [-1,0,1])box(F+dir*.03,j+k,.31,.06,.04,.9,trim)
+   for(let i=0;i<11;i++){
+    let y1=j+rand()*2-1,h=rand()*.41
+    tri([F+dir*.03,y1,1.17],[F+dir*.03,y1+.12,1.17],[F+dir*.03,y1+.04,1.17-h],0x52707a)
+   }
+   for(let z of [.02,.15,1.15])box(F+dir*.03,j,z,.1,2.5,.075,tar)
+   for(let k=0;k<2;k++)tube([F+dir*.062,j-.93,.32+k*.28],[F+dir*.062,j+.94,.82+k*.19],.059,.064,0x90654a,4)
+  }
+  for(let j of [-1,1])box(F,j*.522+door+.5,0,.14,.064,1.55,color,0,1.7)
+  box(F,door+.5,1.41,.8,1,.24,tar)
+  box(F+dir*.22,door+.5,1.366,.34,.83,.035,0xffecc5,0,3)
+  for(let k=0;k<13;k++)box(F+dir*.26,v+.5+k*.5,1.55,.7,.5,.13,k%2?0x303534:color,0,.67)
+  sign(name,F+dir*.12,door+.5,1.86,.079,dir,color)
+  if(name==='RX'){
+   for(let i of [-1,1])sign('+',F+dir*.19,door+.5+i*2,1.89,.09,dir,color)
+  }
+  sign(name,c,v+7.04,1.8,.073,0,color)
+  for(let z=2.84;z<H-.7;z+=1.55){
+   box(F,v+3.5,z-.19,.24,7,.09,trim)
+   box(c,v+7,z-.19,8,.18,.09,trim)
+   for(let i=0;i<4;i++){
+    let j=v+.88+i*1.71,fire=abs(F-20)<1&&abs(j-14.5)<1.1||F===9&&v===4&&i===2
+    let glass=fire?0xff5b14:rand()<.27?0xcf9c5c:0x17202c
+    box(F,j,z,.045,1.01,1.04,glass,0,fire?2.8:1)
+    box(F+dir*.04,j,z,.09,.062,1.08,steel)
+    box(F+dir*.044,j,z+.58,.09,1.06,.046,steel)
+    box(F+dir*.05,j,z-.06,.18,1.2,.072,trim)
+    box(u+1+i*2,v+7,z,1.1,.05,1,rand()<.22?0xd89148:ink)
+    box(u+1+i*2,v+7.04,z,.06,.07,1,steel)
+   }
+  }
+  box(c,v+3.5,H,8.22,7.18,.16,steel)
+  for(let j of [-1,1])tube([F+dir*.08,v+3.5+j*3.17,0],[F+dir*.08,v+3.5+j*3.17,H],.043,.04,0x352e29,6)
+  // Pendant strips, shelving and a run of mismatched cans on the rear wall.
+  for(let j=0;j<4;j++){
+   box(c,v+1.5+j,1.612,1.21,.088,.026,0xdaf7ea,0,2)
+   box(F-dir*6.86,v+3.5,.24+j*.3,.32,4.7,.035,trim)
+   for(let l=0;l<20;l++)if(rand()<.62)box(F-dir*6.85,v+1.3+l*.22,.27+j*.3,.18,.14,.09+rand()*.16,[0xa65945,0x6f8c7b,0xc3a774,0x647ca2][l%4])
+  }
+  for(let j=0;j<12;j++)box(c,v+1.05+.41*j,.012,5.98,.4,.006,j%2?0x776d5d:0x8b806b)
+ }
+ function car([u,v,w,h,type]){
+  const rot=w>h,L=max(w,h),X=u+w*.5,Y=v+h*.5,van=type==='ambulance'||type==='van',blue=type==='patrol',med=type==='ambulance'
+  let col=med?0xd8d5b8:blue?0x365263:type==='burn'?0x4d342c:0x854637
+  const pt=(i,j,z)=>rot?[X+j,Y-i,z]:[X+i,Y+j,z]
+  function part(i,j,z,a,b,c,k,m=1){box(...pt(i,j,z),rot?b:a,rot?a:b,c,k,0,m)}
+  part(0,0,.125,1,L-.06,.31,col);part(0,0,.06,.92,L,.085,tar)
+  part(0,0,.43,.98,L*.95,.046,col)
+  if(van){
+   part(0,.39,.44,.98,L-.83,.78,col)
+   part(0,.4,1.22,1,L-.78,.06,trim)
+   part(0,.4,.58,1.018,L-.8,.1,med?0xc62b22:tar)
+   for(let s of [-1,1]){
+    part(.241*s,L/2,.29,.44,.042,.88,0xafa997)
+    part(.24*s,L/2+.026,.73,.33,.028,.24,ink)
+    part(.26*s,L/2+.026,.51,.44,.022,.087,0xb63324)
+    part(.44*s,L/2+.026,.3,.056,.026,.18,0xff2713,2)
+    if(med){
+     part(.503*s,.72,.87,.021,.49,.115,0xd12d21,1.8)
+     part(.503*s,.72,.68,.022,.115,.49,0xd12d21,1.8)
+    }
+   }
+  }
+  let back=van?-.66:.83,front=van?-1.29:-.86
+  part(0,(front+back)*.5,.46,.86,back-front,.34,ink)
+  part(0,(front+back)*.5,.8,.92,back-front,.048,col)
+  for(let s of [-1,1]){
+   for(let j of [front,back,(front+back)/2])part(s*.44,j,.39,.048,.063,.445,steel)
+   part(.5*s,0,.19,.016,L-.27,.053,trim)
+   for(let j of [-1,1]){
+    let q=j*(L/2-.4)
+    tube(pt(s*.392,q,.19),pt(s*.546,q,.19),.19,.19,0x151416,10)
+    tube(pt(s*.547,q,.19),pt(s*.56,q,.19),.102,.102,0x80817b,7)
+    part(s*.33,j*L*.5,.255,.205,.03,.09,j<0?0xf4d898:0xda331c,1.7)
+   }
+   if(blue||med)part(s*.17,van?.14:0,van?1.287:.85,.32,.13,.083,s>0?0x007fff:0xff1e10,3)
+  }
+  for(let j=-3;j<=3;j++)part(j*.057,-L/2,.22,.035,.031,.143,ink)
+  if(!van){
+   for(let i=0;i<8;i++)for(let j of [-1,1]){
+    let s=i/7-.5
+    tri(pt(j*.436,s,.46),pt(j*.436,s+.15,.46),pt(j*.436,s+.031,.47+.22*rand()),0x5c7478)
+   }
+   // Torn bonnet and a crumpled door.
+   quad(pt(-.46,-.88,.47),pt(.46,-.88,.47),pt(.42,-L*.49,.54),pt(-.37,-L*.47,.68),col)
+   for(let j=0;j<6;j++)tube(pt(.12,front-.01,.63),pt(.12+rand()*.4-.2,front-.012,.48+rand()*.32),.006,.002,trim,3)
+  }
+ }
+ function still(){
+  for(let i=0;i<29;i++)for(let j=0;j<24;j++){
+   let road=i>=9&&i<=19||j>=11&&j<=12
+   let paint=road?0x484953:0x686463
+   quad([i,j,0],[i+1,j,0],[i+1,j+1,0],[i,j+1,0],paint,.9+.17*rand())
+  }
+  for(let j=4;j<24;j++){
+   if(j%2===0)for(let k of [-1,1])box(14.5+.066*k,j+.4,.005,.06,.91,.004,gold)
+   for(let i of [9.4,19.6]){
+    box(i,j+.5,.01,.84,.99,.042,0x726960)
+    box(i+(i===9.4?.4:-.4),j+.5,.04,.09,.96,.041,j%2?trim:steel)
+   }
+  }
+  for(let i=10;i<20;i++)box(i+.45,12,.012,.42,1.52,.004,trim)
+  for(let b of shops)block(b)
+  for(let [u,v,w,h] of racks){
+   box(u+w*.5,v+h*.5,.026,w-.08,h-.08,.46,0x654634)
+   box(u+w*.5,v+h*.5,.49,w,h,.057,0xab987c)
+   for(let j=0;j<9;j++)box(u+.1+rand()*(w-.2),v+.16+rand()*(h-.32),.55,.086,.087,.04+rand()*.21,j%3?0x426566:trim)
+  }
+  for(let k=0;k<34;k++){
+   let s=k%2?1:-1,u=14+s*(6+rand()*12),v=rand()*3-4,H=3+rand()*9
+   box(u,v,0,3.9,4,H,0x273441)
+   for(let i=0;i<6;i++)box(u+rand()*3-1.5,v+2.04,H*rand(),.48,.051,.62,rand()<.65?0x121928:0xf0933c)
+  }
+  for(let u of [7,22])box(u,2,0,12,4,4.6,steel)
+  for(let u of [13.6,15.4])box(u,4,.04,.27,.27,2,steel)
+  sign('EXIT',14.5,4.09,1.53,.062,0,0x89ffd1)
+  // Service lamps and hanging leads above the damaged storefronts.
+  for(let [u,v] of [[9.16,16.92],[19.92,14.5],[9.09,8.03],[16.4,4]]){
+   let z=v===4?2.03:v>16?3.21:v>10?2.34:3.85
+   box(u,v,z-.13,v===4?1.21:.43,v===4?.32:1.32,.16,tar)
+   box(u,v,z,.14,.88,.22,0xf85515,0,2.7)
+  }
+  for(let i=0;i<22;i++){
+   let u=10+8*rand(),v=5+14*rand()
+   if(wall(u,v)||abs(u-14.5)<1.3)continue
+   box(u,v,.02,.22,.22,.037,ink)
+   tube([u,v,.044],[u,v,.38],.084,.02,0xdc5616,6)
+   tube([u,v,.157],[u,v,.21],.067,.056,0xdeb893,6)
+  }
+  for(let [u,v,w,h] of hurdles){
+   box(u+w/2,v+h/2,0,w,.48,.5,0x696664)
+   for(let i=0;i<w*3;i++)for(let s of [-1,1]){
+    let x=u+.06+i/3,y=v+.5+s*.25
+    quad([x,y,.14],[x+.165,y,.14],[x+.28,y,.49],[x+.115,y,.49],i%2?0xf0b15b:ink)
+   }
+  }
+  for(let w of wrecks)car(w)
+  for(let i=0;i<6;i++){
+   let s=i%2?1:-1,u=14.5+s*5,v=5+i*3.15,d=i===2?.93:.09
+   tube([u,v,0],[u-s*d,v,2.44],.058,.033,tar,7)
+   tube([u-s*d,v,2.44],[u-s*(d+.6),v,2.6],.035,.028,tar)
+   box(u-s*(d+.6),v,2.54,.37,.13,.06,i===2?ink:0xffd485,0,2.8)
+  }
+  for(let i=0;i<5;i++)for(let j=0;j<14;j++){
+   let t=j/14,v=6+i*3.2
+   tube([9+11*t,v,3.7-sin(t*pi)*.96],[9+11*(t+1/14),v,3.7-sin((t+1/14)*pi)*.96],.012,.012,ink,3)
+  }
+  for(let i=0;i<300;i++){
+   let u=9+rand()*11,v=4+rand()*18
+   if(i%4===0)ellipse(u,v,.012,.13+rand()*.54,.09+rand()*.22,0x252935,.95,7)
+   else box(u,v,.014,.04+rand()*.2,.028+rand()*.09,.013+rand()*.05,[0x8b8274,0x9a705c,0x26282c,0xcbbfad][i%4],rand()*pi)
+  }
+  for(let [u,v] of [[12,15],[16,12.7],[10.5,8],[18.4,16],[14,6],[7,16],[24,6]]){
+   for(let j=0;j<26;j++)ellipse(u+(rand()-.5)*1.13,v+(rand()-.5)*1.26,.028,.015+rand()**4*.21,.02+rand()**3*.16,0x781f1d,.76+rand()*.5,6)
+  }
+  for(let j=0;j<16;j++)ellipse(11.55+j*.125,14.24+j*.27,.022,.048,.12,0x971815,.85,6)
+  // Exit craft, pharmacy cooler, dispatch desk, south notice stand.
+  box(14.5,.87,.04,1.2,.98,.32,0x8a5533);box(14.5,.87,.36,1.11,.88,.06,trim)
+  box(14.5,.71,.412,.92,.42,.37,steel)
+  box(3.5,15.5,.5,.82,.76,.74,0x97bfbd);box(3.5,15.9,.62,.67,.04,.45,0x19364b)
+  sign('+',3.5,15.94,.734,.032,0,0x52ffd3)
+  box(24.5,5.69,0,1.69,.48,.47,0x794632);box(24.5,5.75,.51,.6,.12,.38,0x7cabb3)
+  box(13.85,20.34,0,.054,.07,.81,steel);box(13.85,20.34,.44,.57,.06,.4,0xc69556)
+  for(let i=0;i<6;i++)box(13.85,20.38,.48+.046*i,.26+.16*rand(),.015,.021,tar)
+  for(let [u,v] of [[3.5,16.25],[24.4,6.5],[11.5,14.27],[14.5,20.8]]){
+   for(let j=0;j<5;j++)box(u+rand()*.31,v+rand()*.2,.034,.16,.11,.009,trim,rand())
+  }
+ }
+ function undead(z,t){
+  let {u,v,r,step,body}=z,C=cos(r),D=sin(r),rush=z.memory>0,hit=stun>0,grip=z.wind>0
+  let stretch=grip?sin(pi*z.wind/.46):0,lean=hit?-.15:.11+.11*stretch+(rush?.046:0)
+  let sw=hit?0:sin(step),limp=.023*sin(step*2)+.022*sw
+  const cloth=[0x715648,0x38505b,0x637256,0x786f6c][body],skin=0xa3a38b,sore=0x6a1b14
+  const p=(i,j,k)=>[u+C*j-D*i,v+D*j+C*i,k]
+  let near=hypot(x-u,y-v)<7,edges=near?7:4
+  ellipse(u,v,.038,.26,.16,0x121720,.86,8)
+  const spine=.78+limp-(hit?.17:0)
+  tube(p(0,0,.41),p(.025*sw,lean,spine),.115,.18,cloth,edges)
+  tube(p(0,0,.44),p(0,0,.49),.127,.134,0x302525,edges)
+  for(let s of [-1,1]){
+   let heel=s*sw*.136,bend=max(0,s*cos(step))*.1
+   let knee=p(s*.079,.058+heel*.56+bend,.235+limp)
+   let foot=p(s*.098,heel,.046+bend*.83)
+   tube(p(s*.072,0,.454),knee,.085,.06,0x33383e,edges)
+   tube(knee,foot,.058,.035,s===1?0x353736:0x48372d,edges)
+   tube(foot,[foot[0]+C*.1,foot[1]+D*.1,foot[2]],.044,.041,tar,edges)
+   let raised=(rush||grip)&&!hit
+   let shoulder=p(s*.149,lean,spine-.037+.03*s*sw)
+   let elbow=p(s*.236,lean+(raised?.191:.074)-s*.043*sw,spine-(raised?.105:.258))
+   let hand=p(s*(.22+.06*sin(3*t+s)),lean+(raised?.376:.12)+stretch*.075,spine-(raised?.05:.46)+s*.07*sw+stretch*.097)
+   tube(shoulder,elbow,.066,.046,cloth,edges)
+   tube(elbow,hand,.047,.029,skin,edges)
+   if(near)for(let i=-2;i<=2;i++)tube([hand[0]-D*i*.014,hand[1]+C*i*.014,hand[2]],[hand[0]+C*.09-D*i*.021,hand[1]+D*.09+C*i*.021,hand[2]-.061+.014*sin(i+t*8)],.011,.003,0x927364,4)
+  }
+  const h=spine+.105,off=.034*sin(step+z.body)+.015*sin(z.life*11),f=lean+.085
+  tube(p(0,lean,spine-.05),p(off,f,h),.059,.052,skin,edges)
+  tube(p(off,f,h-.055),p(off+.015,f,h+.078),.075,.092,skin,edges)
+  tube(p(off+.015,f,h+.078),p(off+.015,f,h+.116),.094,.064,0x312822,edges)
+  tube(p(off,f+.078,h-.009),p(off,f+.085,h-.054-.025*stretch),.04,.031,sore,6)
+  for(let s of [-1,1]){
+   tube(p(off+s*.034,f+.076,h+.032),p(off+s*.034,f+.092,h+.024),.024,.019,0x231a1a,6)
+   tube(p(off+s*.034,f+.092,h+.024),p(off+s*.034,f+.098,h+.024),.009,.006,hit?0x55dfff:0xffb851,5,3)
+  }
+  if(near)for(let j=0;j<4;j++)tube(p(.055-j*.014,lean+.144,spine-.013),p(.03-j*.027,lean+.078,spine-.18-j*.018),.021,.004,sore,4)
+ }
+ function moving(t){
+  if(!S.box&&!rescue){
+   for(let j=0;j<9;j++)box(14.04+j*.115,3.89,0,.05,.08,1.46,steel)
+   for(let j=0;j<2;j++)box(14.5,3.94,.48+j*.44,1,.045,.099,gold)
+   caches.forEach(([id],i)=>box(14.21+i*.29,3.99,.63,.14,.061,.2,S[id]?0x36ffbb:0xff3210,0,2))
+  }
+  let blink=pref.flash?sin(t*6):.28*sin(t*2)
+  for(let s of [-1,1])box(16.5+s*.17,16.5,.939,.31,.135,.013,s>0?0x168bff:0xff2714,0,2+1.8*s*blink)
+  for(let [u,v,h] of fires){
+   for(let j=0;j<15;j++){
+    let q=t*6+j*44,w=.064+.11*(.5+.5*sin(j*3)),k=.22+.7*(.5+.5*sin(q)),a=u+.32*sin(j*31),b=v+.29*cos(j*14)
+    let top=[a+.16*sin(q*.5),b+.089,h+k*1.4]
+    let color=j%4===0?0xffc652:j%3?0xff5612:0xe9280b
+    tri([a-w,b,h],[a+w,b,h],top,color,2.6)
+    tri([a,b-w,h],[a,b+w,h],top,color,2.4)
+   }
+  }
+  for(let o of things){
+   if(o.kind==='person'){
+    tube([o.u,o.v,.04],[o.u,o.v,.46],.13,.14,0x547e71)
+    tube([o.u,o.v,.44],[o.u,o.v,.61],.074,.09,0xcfa178)
+   }
+   if(o.kind==='loot'||o.kind==='camp'){
+    box(o.u,o.v,.026,.36,.26,.23,0x958e74)
+    box(o.u,o.v,.265,.19,.051,.016,0xa51c13);box(o.u,o.v,.265,.053,.18,.016,0xa51c13)
+   }
+   if(o.kind!=='boat'&&o.kind!=='gate'&&hypot(o.u-x,o.v-y)<5.7){
+    const z=(o.kind==='search'?.73:o.kind==='book'?1.02:.49)+.047*sin(t*3)
+    tube([o.u,o.v,z],[o.u,o.v,z+.07],.034,.005,0xffd46d,6,3.7)
+   }
+  }
+  for(let z of drowned)if(hypot(z.u-x,z.v-y)<(pref.quality?16:10))undead(z,t)
+ }
+ return {still,moving}
 }
 
 // engine
@@ -1132,8 +1463,11 @@ function drawSoftware(data){
  for(let k of q){k[2]=1/k[2];k[0]=w*.5+focal*k[0]*k[2];k[1]=h*.5-focal*k[1]*k[2]}
  let fx=data[t],fy=data[t+1],fz=data[t+2]
  let warm=0
- if(!P.layer&&mode!="outfit")for(let lx of [13.6,15.4])warm+=.92/(.58+((fx-lx)**2+(fy-15.94)**2+(fz-1.09)**2)*2)
- let room=mode!='outfit'&&inside(fx,fy),lit=room?(S.fuse?.84:.47):light
+ if(P.i===2){
+  for(let [u,v,z] of fires)warm+=1.42/(1+(fx-u)**2+(fy-v)**2+(fz-z)**2)
+  warm+=.42/(1+(fx-14.5)**2+(fy-18)**2)
+ }else if(!P.layer&&mode!="outfit")for(let lx of [13.6,15.4])warm+=.92/(.58+((fx-lx)**2+(fy-15.94)**2+(fz-1.09)**2)*2)
+ let room=mode!='outfit'&&inside(fx,fy),lit=room?(S.fuse?.84:.47)*(panic>0?.8:1):light
  let textile=data===batch,woodTone=data[t+3]>data[t+5]*1.29&&data[t+3]>data[t+4]&&data[t+5]>8
  if(room){
  let nearestY=fy>12?13.3:fy>8.85?10.7:7
@@ -1166,7 +1500,7 @@ function drawSoftware(data){
  if(!room&&Z<.008)gain*=1-.43*max(0,1-((X-x)*3.9)**2-((Y-y)*5)**2)
  if(torch)gain+=max(0,1.48-d/(h*h*.067)-.11/z)
  let p=idx*4
- img[p]=red*gain*1.07+fog*84;img[p+1]=green*gain+fog*124;img[p+2]=blue*gain*(1+shade*.38)+fog*139;img[p+3]=255
+ img[p]=red*gain*1.07+fog*(P.i===2?53:84);img[p+1]=green*gain+fog*(P.i===2?67:124);img[p+2]=blue*gain*(1+shade*.38)+fog*(P.i===2?84:139);img[p+3]=255
  }
  }
  }
@@ -1192,14 +1526,25 @@ function setupGPU(){
  uniform float ambient,haze,lamp,house;
  uniform sampler2D sunDepth,material;
  uniform vec2 actor;
- uniform float below,studioMode;
+ uniform float below,studioMode,town,clock;
  uniform vec3 eye,dir;
  varying vec3 world,color;
  void main(){
  vec3 diff=world-eye; float d=length(diff);
  vec2 door=vec2(abs(world.x-14.5)-.9,world.y-15.94);
  float warm=.92/(.58+2.*(dot(door,door)+(world.z-1.1)*(world.z-1.1)));
- bool interior=below>.5||(world.x>7.&&world.x<22.&&world.y>=4.&&world.y<15.&&world.z<1.74);
+ bool interior=town<.5&&(below>.5||(world.x>7.&&world.x<22.&&world.y>=4.&&world.y<15.&&world.z<1.74));
+ if(town>.5){
+ vec3 q=world-vec3(17.45,9.45,.7);warm=2./(.65+dot(q,q));
+ q=world-vec3(6.,11.5,.7);warm+=2./(.65+dot(q,q));
+ q=world-vec3(19.94,14.5,2.36);warm+=2.2/(.65+dot(q,q));
+ q=world-vec3(9.04,8.,3.96);warm+=2./(.65+dot(q,q));
+ q=world-vec3(16.,4.,2.1);warm+=1.9/(.65+dot(q,q));
+ q=world-vec3(16.38,15.34,.61);warm+=2.7/(.65+dot(q,q));
+ q=world-vec3(9.16,16.92,3.28);warm+=2.6/(.65+dot(q,q));
+ warm*=.96+.08*sin(clock*5.+world.x);
+ q=world-vec3(14.5,18.,.6);warm+=.42/(1.+dot(q,q));
+ }
  float base=interior?house:ambient;
  vec2 tc=(world.xy+world.z*vec2(1.35,.84)+1.)/32.;
  float occlusion=0.;
@@ -1219,7 +1564,7 @@ function setupGPU(){
  float cone=lamp*smoothstep(.935,.993,dot(normalize(diff),dir))*max(0.,1.5-d*.12);
  vec3 finalColor=color*grain*albedo*contact*(vec3(base)*mix(vec3(1.1,1.,.93),vec3(.46,.55,.69),occlusion)+vec3(cone)+vec3(1.,.58,.22)*warm+vec3(.0,.0,.11));
  if(studioMode>.5)finalColor=color*albedo*vec3(1.16,1.1,1.14);
- gl_FragColor=vec4(mix(finalColor,vec3(.37,.48,.54),min(.92,d*haze)),1.);
+ gl_FragColor=vec4(mix(finalColor,mix(vec3(.37,.48,.54),vec3(.2,.26,.33),town),min(.92,d*haze)),1.);
  }`]]){
  let shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader)
  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));gl.attachShader(prog,shader)
@@ -1233,7 +1578,7 @@ function drawGPU(moving,rebuild){
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let loc=n=>gl.getUniformLocation(program,n)
  for(let [k,v] of Object.entries({eye,dir,right,up}))gl.uniform3fv(loc(k),v)
- for(let [k,v] of Object.entries({ambient:light,haze,lamp:+torch,house:S.fuse?.91:.58}))gl.uniform1f(loc(k),v)
+ for(let [k,v] of Object.entries({ambient:light,haze,lamp:+torch,town:+(P.i===2),clock:T,house:(S.fuse?.91:.58)*(panic>0?.8:1)}))gl.uniform1f(loc(k),v)
  gl.uniform1f(loc('studioMode'),mode==='outfit'?1:0);gl.uniform1f(loc('below'),P.layer?1:0);gl.uniform2f(loc('actor'),x,y)
  if(rebuild){
  if(!shadowTex){shadowTex=gl.createTexture();grainTex=gl.createTexture()}
@@ -1250,15 +1595,51 @@ function drawGPU(moving,rebuild){
  if(b===stat)drawTiles(gl);else gl.drawArrays(gl.TRIANGLES,0,v.length/6)
  }
 }
+let urban
+function glowWorld(u,v,z,size,color){
+ let delta=sub([u,v,z],eye),d=dot(delta,dir)
+ if(d<.32||!watcher.clear(x,y,u,v))return
+ let px=w/2+focal*dot(delta,right)/d,py=h/2-focal*dot(delta,up)/d,r=min(h*.58,focal*size/d)
+ if(px<-r||px>w+r||py<-r||py>h+r)return
+ let glow=ctx.createRadialGradient(px,py,0,px,py,r);glow.addColorStop(0,color);glow.addColorStop(1,'#ea843200')
+ rect(ctx,glow,px-r,py-r,2*r,2*r)
+}
+function streetFX(){
+ let t=T
+ for(let [u,v,z] of fires){
+  let A=u,B=v
+  for(let i=0;i<18&&wall(A,B);i++){A+=(x-u)*.055;B+=(y-v)*.055}
+  glowWorld(A,B,z+.36,1.38+.09*sin(t*5),'#ff76219d')
+  let d=dot(sub([A,B,z],eye),dir)
+  if(d<.5||!watcher.clear(x,y,A,B))continue
+  for(let i=0;i<23;i++){
+   let q=(i*.143+t*.45)%1,off=sub([A+q*.3*sin(i+t),B,z+.25+1.7*q],eye)
+   let px=w*.5+focal*dot(off,right)/d,py=h*.5-focal*dot(off,up)/d
+   oval(ctx,'#3229281e',px,py,focal*(.16+.36*q)/d,focal*(.13+.23*q)/d)
+   if(i%2)rect(ctx,'#ffb662c9',px,py,1,2)
+  }
+ }
+ for(let i=0;i<6;i++)if(i!==2)glowWorld(14.5+(i%2?1:-1)*4.31,5+i*3.15,2.54,1,'#ffd29187')
+ if(x>9&&x<20||y>11&&y<13)rainFX(t,pref.quality===0?30:86)
+ if(streetDanger>0){
+  let k=ctx.createRadialGradient(w*.5,h*.5,h*.21,w*.5,h*.5,w*.6)
+  k.addColorStop(0,'#40121100');k.addColorStop(1,'#600e1088');rect(ctx,k,0,0,w,h)
+ }
+}
 function draw(){
+ const town=P.i===2
+ if(town&&!urban)urban=cityMeshes({box,tube,tri,quad,ellipse,rand})
+
  let rebuild=false,studio=mode==="outfit"
  if(!canvas){canvas=document.createElement('canvas');setupGPU();if(!gpu){canvas=document.createElement('canvas');context=canvas.getContext('2d')}}
  if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=new Float32Array(w*h)}}
- if(layer!==maze){batch=[];seed=164;terrainMesh();scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
+ if(layer!==maze){batch=[];seed=164;if(town)urban.still();else terrainMesh();scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
  T=P.time;light=.28+.77*day();haze=(rain()?.039:.019)*(inside()?.65:1)
+ if(town){light=.61-.085*streetDanger;haze=.018}
+ else if(!studio&&panic>0)light*=.77+.07*sin(T*2)
  let ca=cos(a),sa=sin(a),dist=0
  bob=motion.crouch*.21+(pref.shake?.048*motion.land:0)
- if(pref.follow!==false)for(let d=.06;d<(pref.camera/100);d+=.06){if(wall(x-ca*d,y-sa*d))break;dist=d}
+ if(!town&&pref.follow!==false)for(let d=.06;d<(pref.camera/100);d+=.06){if(wall(x-ca*d,y-sa*d))break;dist=d}
  if(dist<follow)follow=dist
  else follow+=min(dist-follow,.085)
  dist=follow
@@ -1274,18 +1655,22 @@ function draw(){
  let tilt=studio?0:(fp?-.135:-.169-min(.052,max(0,1.8-dist)*.1))-pitch*1.48
  dir=[ca*cos(tilt),sa*cos(tilt),sin(tilt)];right=[-sa,ca,0];up=cross(dir,right)
  focal=w/(2*Math.tan(pref.fov*pi/360)+pace*.018)
- vista(ctx,w,h,T,.5+Math.tan(tilt)*focal/h,light*.8)
+ if(town){
+ let grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#0a1523');grad.addColorStop(.48,'#76524a');grad.addColorStop(1,'#1c222a');rect(ctx,grad,0,0,w,h)
+ }else vista(ctx,w,h,T,limit(.5+Math.tan(tilt)*focal/h,.02,.98),light*.8)
  if(studio){
  let grad=ctx.createRadialGradient(w*.48,h*.35,5,w*.5,h*.5,w*.67)
  grad.addColorStop(0,'#526764');grad.addColorStop(.55,'#12272c');grad.addColorStop(1,'#030c12')
  rect(ctx,grad,0,0,w,h);focal=h*.93
  }
- batch=[];if(!studio)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
+ batch=[];if(town)urban.moving(T);else if(!studio)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
  if(gpu&&!gpu.isContextLost())drawGPU(new Float32Array(batch),rebuild)
  else if(context){image.data.fill(0);zbuf.fill(0);drawTiles();drawSoftware(batch);context.putImageData(image,0,0)}
  else {canvas=null;layer=null;gpu=null;return}
  ctx.drawImage(canvas,0,0)
  if(studio)return
+ if(town)streetFX()
+ else{
  for(let lx of [13.6,15.4]){
  let q=sub([lx,15.94,1.08],eye),d=dot(q,dir)
  if(P.layer||d<.28||y<15)continue
@@ -1319,6 +1704,7 @@ function draw(){
  if(!inside()&&day()>.66&&!rain()){
  let grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#ffc06b2a');grad.addColorStop(.53,'#ffe89406');grad.addColorStop(1,'#0e2c4044');rect(ctx,grad,0,0,w,h)}
  
+ }
  let vignette=ctx.createRadialGradient(w*.5,h*.49,h*.22,w*.5,h*.49,w*.58)
  vignette.addColorStop(0,'#0a142100');vignette.addColorStop(1,'#03152857');rect(ctx,vignette,0,0,w,h)
  if(hurt>0)rect(ctx,'rgba(147,21,9,'+max(0,hurt-1.37)*.56+')',0,0,w,h)
@@ -1514,8 +1900,8 @@ function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
  easeLook(dt)
  P.time+=dt;stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
- if(!submerged()&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
- if(submerged()){panic=0;huntIn=20}
+ if(P.i!==2&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
+ if(P.i===2){panic=0;huntIn=20}
  else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
  else if(huntIn<0&&grace<=0){huntIn=32+Math.random()*28-P.i;panic=9+P.i+Math.random()*6;note('Something is moving…');sound(90,1,.18,34)}
  haunt(dt);if(!active)return
@@ -1535,13 +1921,13 @@ function update(dt){
  if(P.i&&walk>foot){foot=walk+pi;footstep(surface)}
  tickInjury(dt);if(!active)return
 
- if(submerged())return diveTick(dt)
+
  if(wet&&air>0)air=max(0,air-dt);P.stamina=limit(P.stamina+dt*(sprint?-12:wet&&pace>.4?-9:13),0,100)
  if(torch){P.battery=max(0,P.battery-dt*.46);if(!P.battery)torch=false}
  if(wet&&P.stamina<=0)P.health-=dt*6
  if(P.health<=0)return die('Exhaustion overtook you.')
  air=max(0,air-dt)
- if(!P.i)motion.advance(dt)
+ if(!P.i||P.i===2)motion.advance(dt)
  if(grace<=0&&air<.045&&pits.some(([u,v])=>hypot(x-u,y-v)<.42))return die('You fell into a pit. Go around the dark circle with the rusty rim.')
  if(!P.i)watcher.tick(dt)
  else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)
@@ -1554,49 +1940,85 @@ function update(dt){
   if(!active)return
  }
  beat-=dt
- if(beat<0&&(P.health<40||panic>0&&d<9||P.stamina<20)){beat=.44+min(.6,d*.06);sound(69,.23,.19,39,sin(Math.atan2(g[1]-y,g[0]-x)-a));if(P.stamina<20)sound(720,.6,.12,40,0,true)}
+ if(beat<0&&(streetDanger>0||P.health<40||panic>0&&d<9||P.stamina<20)){beat=streetDanger>0?.41:.44+min(.6,d*.06);sound(69,.23,.19,39,sin(Math.atan2(g[1]-y,g[0]-x)-a));if(P.stamina<20)sound(720,.6,.12,40,0,true)}
  auto+=dt;if(auto>5){auto=0;save()}
 }
 
 // street
-function alignLens(){
- if(!S.task)return note('The projector needs the chapel lens. Dive at the blue light in the east channel.',6)
- if(!S.fitted){S.fitted=true;if(P.bag.lens)give('lens',-1);save()}
- let k=1
- function aim(m='The brass lock is on the east end of the street.'){
-  show('beam','Harbour projector',m+'<br>Beam facing <b>'+['WEST','NORTH','EAST'][k]+'</b>',[
-   ['Left',()=>{k=max(0,k-1);aim()}],['Right',()=>{k=min(2,k+1);aim()}],
-   ['Focus',()=>{
-    if(k!==2)return aim('The beam hits brick. Turn right toward the east lock.')
-    S.rang=true;buildWorld();checkpoint();sound(440,.73,.17,1220)
-    journal('The harbour lock',I[3]+'<br><br>The beam opened the lock at the east end of the road. Follow the gold lights and tap Take. Use Pulse if the dead get too close.')
-   }],['Leave',play]])
-  let c=document.createElement('canvas');c.width=480;c.height=88;c.style.cssText='position:static;width:100%;height:19vh'
-  $('panel').insertBefore(c,$('choices'))
-  let b=c.getContext('2d')
-  rect(b,'#0c1c20',0,0,480,88)
-  for(let i=0;i<3;i++){rect(b,i==2?'#c28e49':'#38434a',40+i*180,5,40,29);label(b,['W','N','E'][i],60+i*180,26,18)}
-  path(b,'#ffd88399',232,80,248,80,76+k*180,33,44+k*180,33)
-  oval(b,'#c0ffff',240,76,11,10)
- }
- aim()
+// Quarantine row. The same dimensions drive the collision grid and the street mesh.
+const shops=[
+ {x:1,y:13,door:16,name:'RX',color:0x48edbe},
+ {x:20,y:13,door:16,name:'CAFE',color:0xff774b},
+ {x:1,y:4,door:7,name:'AUTO',color:0xfda62e},
+ {x:20,y:4,door:7,name:'PORT',color:0x86cfff}
+]
+const wrecks=[[11,11,1,3,'ambulance'],[16,15,1,3,'patrol'],[10,18,2,1,'sedan'],[17,8,1,3,'burn'],[12,6,1,2,'sedan'],[22,11,3,1,'van'],[5,11,2,1,'burn'],[19,20,3,1,'sedan']]
+const hurdles=[[9,14,2,1],[14,9,2,1],[17,13,3,1],[12,19,2,1],[9,5,2,1],[23,12,2,1]]
+const racks=[[3,14,1,2],[6,17,1,2],[23,14,3,1],[22,17,1,2],[3,6,2,1],[6,8,1,2],[22,5,1,2],[25,8,1,2]]
+const caches=[
+ ['rx',3,16,'Pharmacy','The emergency drawer bears a snowflake. A note reads “Keep cold, even during a blackout.”',['Cash drawer','Cold box','Waste bin'],1,'The cold box holds the green key and a torn ambulance manifest.'],
+ ['medic',11,14,'Ambulance','A bloody arrow points to the underside of the stretcher. The driver’s seat is empty.',['Under the stretcher','Driver’s seat','Roof rack'],0,'A red key was taped to the stretcher frame. The dispatch seal is still on it.'],
+ ['port',24,6,'Port office','The duty sheet ends at 03:12. Nobody signed on for the morning shift.',['Day locker','Evening locker','Night locker'],2,'A blue key hangs from Iri’s night shift badge. Her last entry reads “I opened the pier. They followed the sound.”']
+]
+const streetCount=()=>caches.filter(([id])=>S[id]).length
+function streetGoal(){
+ if(S.box)return ['Escape · North pier','The north gate is open. Run through it and use the skiff at the end of the pier.']
+ if(streetCount()===3)return ['3/3 · Open north gate','Use the striped gate at the north end of the road. The alarm will bring them running.']
+ const clues=['Look west for the green pharmacy cross. Search near the cold cabinets.','Follow the bloody tracks to the rear of the white ambulance at the junction.','Enter PORT under the blue sign in the northeast. Search the night shift desk.']
+ return [streetCount()+'/3 keys · '+caches.find(([id])=>!S[id])[3],clues.filter((c,i)=>!S[caches[i][0]]).join(' ')]
 }
-sprites.root=art(200,320,b=>{
- b.drawImage(sprites.tree,0,0,200,297)
- for(let i=-3;i<=3;i++)path(b,'#dcd5bd',90,280,100+i*14,90,109,257,100+i*29,312)
- b.shadowBlur=25;b.shadowColor='#ffac24';oval(b,'#fff4b3',100,277,17,18)
-})
-sprites.projector=art(160,180,b=>{
- for(let i of [-1,1])path(b,'#674a38',74,89,80+i*62,176,80+i*49,176,88,89)
- rect(b,'#9f7146',24,26,111,70);oval(b,'#332928',80,60,38,38)
- oval(b,'#76bac6',80,60,30,30);oval(b,'#d9fbee',69,48,10,8)
-})
-
-// The drowned patrol the dry road. They cannot follow a player into the channel.
-let drowned=[],flock=0,flockWait=0
+function district(line){
+ P.layer=0;delete P.oxygen;delete P.bag.lens
+ if(!S.district){
+  // Keep a completed voyage, and credit partial progress from the retired lens quest.
+  if(S.lens||S.task||S.rang)S.rx=true
+  if(S.rang)S.medic=true
+  if(S.box)S.rx=S.medic=S.port=true
+  for(let [id] of caches)if(S[id]&&!S.box)P.bag[id]=1
+  if(S.lens||S.task||S.rang||S.journal||S.box||P.checkpoint[2]){pose(...start);P.checkpoint=[...start,0]}
+  S.district=true
+ }
+ for(let b of shops){
+  line(b.x,b.y,8,7);line(b.x+1,b.y+1,6,5,0)
+  line(b.x===1?8:20,b.door,1,1,0)
+ }
+ for(let [u,v,w,h] of [...wrecks,...hurdles,...racks])line(u,v,w,h)
+ line(1,1,13,3);line(15,1,13,3)
+ if(!S.box&&!rescue){line(14,3,1,1);add('gate',14,4,'North gate · Three locks','gate')}
+ if(wall(x,y)){pose(...start)}
+ if(wall(...P.checkpoint))P.checkpoint=[...start,0]
+ if(S.box||rescue)add('boat',14,1,'Escape by skiff','boat')
+ add('orders',14,20,'Read evacuation notice','book')
+ add('camp',23,18,'Café refuge · Rest','camp')
+ add('bandage',16,21,'Bandage')
+ add('kit',4,8,'Medical kit')
+ add('cell',21,15,'Lamp battery')
+ for(let [id,u,v,label] of caches)add(id,u,v,'Search · '+label,'search')
+ spawnFallen();spawnStreet()
+}
+function streetUse(t){
+ if(t.id==='orders'){
+  collect(t);journal('Evacuation order • Pier Nine',I[2]+'<br><br>Collect all three in any order. Low helps you sneak. Pulse buys a few seconds. The café opposite the pharmacy has a rest point.');return true
+ }
+ if(t.id==='gate'){
+  if(streetCount()<3){textPage('The gate is chained',streetGoal()[1]);return true}
+  S.box=true;for(let [id] of caches)delete P.bag[id]
+  give('key');collect(t);maze[3][14]=0;add('boat',14,1,'Escape by skiff','boat')
+  award('Last ferry');raiseAlarm();save();note('Gate open · Run north to the skiff!',5);return true
+ }
+ const row=caches.find(r=>r[0]===t.id)
+ if(!row)return false
+ const [id,u,v,title,hint,options,correct,story]=row
+ show('search',title,hint,options.map((name,i)=>[name,()=>{
+  if(i!==correct){sound(126,.32,.08,53);msg('Empty. Check the clue again.');return}
+  give(id);collect(t);ambush(u,v);grace=max(grace,2.3);award('Key keeper')
+  journal(title+' · '+streetCount()+'/3',story+'<br><br>'+streetGoal()[1])
+ }]).concat([['Leave',play]]))
+ return true
+}
+let flock=0,flockWait=0,drowned=[],streetDanger=0,alarm=0,spawnClock=0
 function resetHaunt(){
- spotted=false;cryWait=0;flock=0;flockWait=0
- drowned=P.i===2&&!P.layer?[{u:6,v:17.44,dir:1},{u:23,v:18.36,dir:-1}]:[]
+ spotted=false;cryWait=0;flock=0;flockWait=0;drowned=[];alarm=streetDanger=0
 }
 function haunt(dt){
  cryWait-=dt;flock-=dt;flockWait-=dt
@@ -1604,99 +2026,113 @@ function haunt(dt){
   flock=2.25;flockWait=24
   spatial(3650,.4,.11,14,12,true);spatial(2550,.34,.065,15,13)
  }
- if(stun>0)return
+ if(P.i===2)streetTick(dt)
+}
+function walker(u,v,fast=false){
+ if(wall(u,v))return
+ drowned.push({u,v,fast,r:Math.random()*6,step:Math.random()*6,life:Math.random()*8,body:drowned.length%4,
+  memory:0,cool:.4,wind:0,repath:0,target:null,noise:1+Math.random()*3,vocal:0,pace:0})
+}
+function spawnStreet(){
+ nextMoan=0;cityChime=1;embers=.4;panic=0
+ for(let [u,v] of [[10,16],[18,12],[13,8],[22,11],[6,12],[18,5],[10,9]])walker(u+.5,v+.5,Math.random()<.22)
+ spawnClock=9+Math.random()*9
+}
+const alleys=[[2,12],[26,12],[3,21],[25,21],[9,4],[19,4]]
+function ambush(u,v){
+ let pts=alleys.map(([i,j])=>[i+.5,j+.5]).filter(([i,j])=>hypot(i-x,j-y)>3)
+ pts.sort(([i,j],[k,l])=>hypot(i-u,j-v)-hypot(k-u,l-v))
+ let spot=pts[Math.random()<.72?0:1]
+ if(spot&&drowned.length<13)walker(...spot,true)
+ spatial(288,.8,.19,u,v,true)
+ for(let z of drowned)if(hypot(z.u-u,z.v-v)<6){z.memory=5;z.target=[u+.5,v+.5]}
+}
+function raiseAlarm(){
+ alarm=8;ambush(14,5);horn(14,4,1)
+}
+function streetTick(dt){
+ streetDanger=max(0,streetDanger-dt);alarm-=dt;spawnClock-=dt
+ if(spawnClock<=0){
+  spawnClock=12+Math.random()*12
+  if(!rescue&&drowned.length<11)ambush(x,y)
+ }
+ streetAudio(dt)
  for(let z of drowned){
-  let d=hypot(x-z.u,y-z.v),chasing=d<(low&&!torch?1.75:5)&&y>=16.5&&y<=20
-  if(chasing){
-   z.u=limit(z.u+dt*1.12*(x-z.u)/max(.1,d),4,25)
-   z.v=limit(z.v+dt*(y-z.v)/max(.1,d),17.1,18.9)
-   if(d<.6&&grace<=0){
-    damage(14,'The drowned dragged you under.');grace=3;z.dir*=-1
-    if(active)note('The drowned attack · Pulse stuns them. Crouch to slip past.',4)
-    return
-   }
-  }else{
-   z.u+=dt*z.dir*.54
-   if(z.u>24||z.u<5)z.dir*=-1
+  z.life+=dt;z.cool-=dt;z.noise-=dt;z.repath-=dt;z.memory-=dt;z.vocal-=dt
+  let d=hypot(x-z.u,y-z.v),sight=d<10&&watcher.clear(z.u,z.v,x,y)
+  if(stun>0){z.wind=0;z.pace=0;continue}
+  let sees=sight&&d<(torch?8:low?1.85:4.7),hears=pace>1.65&&d<(pace>3.4?6.3:2.9)
+  if(sees||hears||alarm>0){
+   if(z.memory<=0&&d<7&&z.noise<1.9){zombieVoice(z,true);z.noise=3}
+   z.memory=3.6;z.target=[x,y]
   }
+  if(sight&&d<3.7)streetDanger=.6
+  if(z.noise<=0&&d<7){zombieVoice(z,z.memory>0);z.noise=2.3+Math.random()*4}
+  if(z.wind>0){
+   z.wind-=dt;z.pace=0
+   if(z.wind<=0){
+    z.cool=1.5
+    if(sight&&d<1.05&&grace<=0&&hurt<=0){
+     damage([10,16,22][pref.horror],'The drowned caught you on Pier Nine.');grace=2.1
+     if(!active)return
+     note('Bitten · Pulse stuns the pack. Treat injuries in Bag.',3)
+    }
+   }
+   continue
+  }
+  if(sight&&d<.83&&z.cool<=0&&grace<=0){z.wind=.46;zombieVoice(z,true);continue}
+  if(z.memory<=0&&(!z.target||hypot(z.target[0]-z.u,z.target[1]-z.v)<.45||z.roam<P.time)){
+   let [u,v]=alleys[floor(Math.random()*alleys.length)]
+   z.target=[u+.5,v+.5];z.roam=P.time+3+Math.random()*7
+  }
+  if(!z.target)continue
+  if(z.repath<=0||!z.via){
+   z.repath=.24+Math.random()*.14
+   z.via=streetStep(z.u,z.v,...z.target)
+  }
+  let [u,v]=z.via,angle=Math.atan2(v-z.v,u-z.u)
+  z.r+=Math.atan2(sin(angle-z.r),cos(angle-z.r))*min(1,dt*8)
+  let speed=(z.memory>0?(z.fast?2.33:1.56):.54)*(.84+.12*pref.horror)*(.93+.16*sin(z.step*2))
+  let step=min(dt*speed,hypot(u-z.u,v-z.v))
+  let dx=step*cos(angle),dy=step*sin(angle)
+  for(let o of drowned)if(o!==z){let r=hypot(z.u-o.u,z.v-o.v);if(r<.46&&r>.001){let t=dt*3*(.46-r)/r;dx+=(z.u-o.u)*t;dy+=(z.v-o.v)*t}}
+  if(!wall(z.u+dx+Math.sign(dx)*.13,z.v))z.u+=dx
+  if(!wall(z.u,z.v+dy+Math.sign(dy)*.13))z.v+=dy
+  z.step+=step*6.5;z.pace=speed
  }
 }
-sprites.dead=art(128,240,b=>{
- for(let s of [-1,1]){
-  path(b,'#222c30',64,122,64+s*26,117,64+s*19,225,64+s*30,234,64+s*6,234)
-  path(b,'#778172',64+s*24,62,64+s*46,90,64+s*49,51,64+s*54,97,64+s*42,115,64+s*16,93)
-  for(let i=0;i<4;i++)path(b,'#9fa88a',64+s*(45+i*3),63,64+s*(49+i*3),41+i,64+s*(48+i*3),70)
- }
- path(b,'#493832',26,58,61,46,102,66,91,151,64,135,31,152)
- for(let j=0;j<5;j++)path(b,'#242527',35,67+j*14,90,85+j*12,47,78+j*14)
- oval(b,'#818772',54,34,22,30,-.39)
- for(let u of [41,60]){oval(b,'#151d20',u,31,8,6);oval(b,'#fff3b7',u,32,2,2)}
- oval(b,'#1b1518',56,49,10,7)
-})
-sprites.streetlight=art(100,300,b=>{
- rect(b,'#272839',45,25,10,270);rect(b,'#272839',35,264,30,35)
- path(b,'#252a29',20,26,50,5,82,26,69,73,31,73)
- b.shadowBlur=25;b.shadowColor='#ffb749';rect(b,'#ffdf98',33,30,34,35)
-})
-sprites.amber=art(88,88,b=>{
- b.shadowColor='#ffbe38';b.shadowBlur=15
- path(b,'#ffe093',12,14,72,44,12,74,31,44)
-})
-sprites.diveLight=art(110,180,b=>{
- rect(b,'#243337',39,91,32,89);rect(b,'#647c79',24,99,62,14)
- b.shadowColor='#47e3ff';b.shadowBlur=20;oval(b,'#70e7ff',55,69,32,37)
- oval(b,'#e3ffff',55,69,17,23)
-})
+
+// A separate, unsaved run for players who want to replay the street.
+function practiceStreet(){
+ let p=fresh(2)
+ p.practice=true;hydrate(p);grace=10
+ show('district','Pier Nine · Practice',I[2]+'<br><br>Reach the north pier. This run ends at the skiff. Your campaign save stays where you left it.',[['Enter street',play],['Back',home]])
+}
 
 // depths
-function submerged(){return P.i===2&&P.layer===1}
-function dive(){
- if(P.stamina<32)return note('Stay still for 3 seconds to catch your breath, then tap Use again.',4)
- show('dive','The drowned chapel','Swim north around the fallen beam for the gold lens. Return to the blue light in the south before your 45 seconds of air run out. The air pocket in the west refills your lungs.',[
- ['Dive',()=>{
-  P.layer=1;P.oxygen=45;P.stamina-=22;pose(14.5,15.5);buildWorld()
-  panic=0;grace=6;air=0;save();play();sound(360,1,.23,60,0,true)
- }],['Stay ashore',play]])
-}
-function surface(forced=false){
- P.layer=0;delete P.oxygen;pose(19.5,7.5,pi/2)
- if(S.lens)S.task=true
- buildWorld();panic=0;huntIn=18;grace=7;P.stamina=max(P.stamina,35)
- sound(740,.7,.15,82,0,true)
- if(forced){hurt=0;damage(12,'You ran out of air.')}
- else note(S.task?'Lens secured. Use the projector on the south road.':'Back at the channel. The lens is still below.',5)
- save()
-}
-function diveTick(dt){
- let old=P.oxygen
- P.oxygen-=dt
- if(P.oxygen<=0)return surface(true)
- if(floor(old/3)!==floor(P.oxygen/3))sound(255,.56,.12,70,0,true)
- if(P.oxygen<10&&floor(old)!==floor(P.oxygen))sound(80,.32,.14,34)
- air=0;P.stamina=max(32,P.stamina)
- auto+=dt;if(auto>3){auto=0;save()}
-}
-function underwater(){
- let t=P.time
- let light=ctx.createLinearGradient(0,0,0,H)
- light.addColorStop(0,'#45d8d361');light.addColorStop(.56,'#05546752');light.addColorStop(1,'#001322ac')
- rect(ctx,light,0,0,W,H)
- for(let i=0;i<7;i++){
- let u=W*(.5+.6*sin(i*11+.075*t-a))
- path(ctx,'#a5fcf50c',u,0,u+W*.05,0,u+W*.24,H*.94,u+W*.08,H*.94)
+// First hop to the last sighting. Search backwards from the goal on the collision grid.
+const streetQueue=new Int16Array(29*25),streetParents=new Int16Array(29*25)
+function streetStep(u,v,tx,ty){
+ if(watcher.clear(u,v,tx,ty))return [tx,ty]
+ const start=floor(u)+29*floor(v),end=floor(tx)+29*floor(ty)
+ streetParents.fill(-1);streetParents[end]=end;streetQueue[0]=end
+ for(let i=0,n=1;i<n;i++){
+  let p=streetQueue[i];if(p===start)break
+  for(let j of [p-1,p+1,p-29,p+29]){
+   if(streetParents[j]!==-1||wall(j%29,floor(j/29)))continue
+   streetParents[j]=p;streetQueue[n++]=j
+  }
  }
- for(let i=0;i<47;i++){
- let y1=H-((i*91+t*(13+i%12))%H)
- oval(ctx,'#c2fff95c',W*(.5+.48*sin(i*72-a))+.015*W*sin(t+i),y1,1+i%2,1.35+i%2)
- }
+ let k=streetParents[start]
+ return k<0?[u,v]:[k%29+.5,floor(k/29)+.5]
 }
 function trailBearing(){
- if(rescue||P.i<1||P.i>2)return ''
- let id=submerged()?(S.lens?'surface':'lens'):S.box?'boat':S.rang?'looseKey':S.task?'projector':!S.journal?'journal':'task'
+ if(rescue||P.i!==1)return ''
+ let id=S.box?'boat':S.rang?'looseKey':!S.journal?'journal':'task'
  let o=things.find(o=>o.id===id)
  if(!o)return ''
  let dx=o.u-x,dy=o.v-y,d=hypot(dx,dy)
- if(d<1.5)return ' · nearby'
+ if(d<1.48)return ' · nearby'
  return ' · '+['E','SE','S','SW','W','NW','N','NE'][(Math.round(Math.atan2(dy,dx)*4/pi)+8)%8]+' '+Math.ceil(d)+' m'
 }
 
@@ -1722,7 +2158,7 @@ function trial(){
 }
 
 // gameplay
-const items={lens:['Chapel lens','Powers the harbour projector on the south road'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
+const items={rx:['Pharmacy key','Green lock · north gate'],medic:['Ambulance key','Red lock · north gate'],port:['Port key','Blue lock · north gate'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
 function give(n,k=1){P.bag[n]=(P.bag[n]||0)+k}
 function consume(n){
  if(!P.bag[n])return
@@ -1745,7 +2181,7 @@ function textPage(title,s){show('read',title,s,[['Return',play]])}
 function journal(title,body){if(!P.read.includes(title+' • '+body))P.read.push(title+' • '+body);save();textPage(title,body)}
 function ring(seq=''){
  const code=I[4]
- show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?((P.i===2&&S.fitted?'Lens fitted. ':'')+(S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.')):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
+ show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?((S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.')):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
  [...['☀','◆','☾'].map((s,j)=>[s,()=>{sound(330+j*110,.75,.14,320+j*110);let n=seq+s
  if(n.length<code.length)return ring(n)
  if(n!=code)return textPage('A hollow note','The brass pins fall back into place. The wall stays closed.')
@@ -1758,7 +2194,6 @@ function task(t){
   if(!low)return note('Tap Low to crouch, then Use at the white roots.',5)
   S.rang=true;collect(t);buildWorld();checkpoint();sound(142,.8,.21,39)
   return journal('Under the white tree',I[3]+'<br><br>You lift a root and uncover a gold key. Tap Return, then Take at this same tree.')
- case 2:ok=P.stamina>=40;msg='You need 40 stamina to dive.';if(ok)P.stamina-=40;break
  case 3:ok=S.east&&S.south;msg='Two hearths remain. Look east and south.';break
  case 4:ok=P.bag.rope&&P.stamina>=30;msg='Find rope west of the ridge and recover 30 stamina.';if(ok)P.stamina-=30;break
  case 5:ok=P.bag.battery||P.battery>=20;msg='Recharge with a cell or rest at camp.';if(ok)P.bag.battery?give('battery',-1):P.battery-=20;break
@@ -1774,25 +2209,23 @@ function interact(){
  if(!active)return
  let t=nearest();if(!t)return
  let id=t.id
- if(id==='surface')return surface()
- if(id==='pocket'){P.oxygen=45;save();sound(630,.6,.13,60,0,true);return note('Air replenished · 45 seconds')}
- if(id==='lens'){give('lens');collect(t);return note('Lens in bag · Return to the blue light in the south.',4)}
- if(id==='plaque'){collect(t);return journal('A register sealed in wax','Iri crossed out every name on the list of the drowned. Underneath she wrote, “Then who was singing in the well?”')}
+ if(P.i===2&&streetUse(t))return
  if(t.kind=='hazard'){collect(t);note('Sharp debris cleared');return}
  if(id=='fallen'){if(!P.bag.bandage&&!P.bag.kit)return note('A bandage or kit is needed. Search the west beach.')
  give(P.bag.bandage?'bandage':'kit',-1);rescue.carry=true;collect(t);panic=40;return note('Carry them back to the skiff.')}
  if(id=='boat'){
+  if(P.practice)return show('escaped','Pier Nine cleared','Three keys. One way out. Your campaign is unchanged.',[['Replay',practiceStreet],['Menu',home]])
   if(rescue)return rescue.carry?finishHelp():note('Find the lost explorer first.')
   if(!S.box)return travel()
   if(P.i==islands.length-1)return S.finale?ending():note('Light both beach beacons before leaving.')
   return travel()
  }
- if(id=='camp'){P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note('Rested • checkpoint saved')}
+ if(id=='camp'){P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note(P.practice?'Rested · Practice checkpoint':'Rested • checkpoint saved')}
  if(id=='door'){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
   give('latch',-1);S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return note('West bedroom open. The bells guard the boat key.',5)
  }
- if(id==='projector')return alignLens()
+
  if(id==='looseKey'){
  S.box=true;give('key');collect(t);checkpoint()
  return journal('Brass key collected · '+I[0],islandLead()[1])
@@ -1801,7 +2234,7 @@ function interact(){
   if(P.i&&!S.task)return note(P.i<=2?islandLead()[1]:'The brass pins are stuck. Read the local log.',6)
   return ring()
  }
- if(id=='task'&&P.i==2)return dive(t)
+
  if(id=='task'&&P.i==4)return P.bag.rope?climb(t):note('Take the rope on the western ridge.')
  if(id=='task')return task(t)
  if(id=='east'||id=='south'){collect(t);note('The stone warms.');return}
@@ -1827,7 +2260,7 @@ function travel(){
  const n=P.i+1
  const ready=S.box&&n<islands.length
  const lead=ready?'Hold Ahead and steer between the gold lights. Escape keeps you here.':P.i<=2?islandLead()[1]:'Find the boat key before sailing.'
- show('travel','South dock',lead,[...(ready?[[levelName(n),()=>sail(n)]]:[]),['Escape',play]])
+ show('travel',P.i===2?'North pier':'South dock',lead,[...(ready?[[levelName(n),()=>sail(n)]]:[]),['Escape',play]])
 }
 function levelName(n){return 'Level '+(n+1)+' - '+islands[n][0]}
 function ending(){
@@ -1892,15 +2325,15 @@ function hud(){
  $('stats').innerHTML=vals.map(([n,v,c])=>n+'<b><i style="background:'+c+';width:'+Math.ceil(v)+'%"></i></b>').join('')
  $('goal').textContent=rescue?(rescue.carry?'Return to the skiff':'Find the fallen • '+rescue.where):P.i<=2?islandLead()[0]:P.i==9&&S.box&&!S.finale?(P.trial==2?'East beach beacon':'West beach beacon'):S.box?'Return to the skiff':I[0]
  $('goal').textContent+=trailBearing()
- $('jump').hidden=$('duck').hidden=$('use').hidden=submerged()
+
  let heading=(a*180/pi+450)%360
  $('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+floor(heading)+'°'
- $('tip').textContent=['looseKey','projector'].includes(t?.id)?t.label:t?.id==='task'&&P.i===1?(low?'Reach under roots · Use':'Tap Low to crouch'):pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
- $('act').hidden=!t;$('act').textContent=t?.kind=='loot'||t?.kind=='brass'||t?.id==='lens'?'Take':t?.kind=='book'?'Read':'Use'
+ $('tip').textContent=(t?.id==='looseKey'||(P.i===2&&t))?t.label:t?.id==='task'&&P.i===1?(low?'Reach under roots · Use':'Tap Low to crouch'):pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
+ $('act').hidden=!t;$('act').textContent=t?.kind==='search'?'Search':t?.kind=='loot'||t?.kind=='brass'?'Take':t?.kind=='book'?'Read':'Use'
  $('use').textContent=cool>0?Math.ceil(cool)+'s':'Pulse'
  $('danger').textContent=panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':''
  if(spotted)$('danger').textContent='⚠'
- if(submerged())$('danger').textContent='AIR · '+Math.ceil(P.oxygen)+' s'+(P.oxygen<11?' · Surface now':'')
+ if(P.i===2&&streetDanger>0)$('danger').textContent=stun>0?'STUNNED':'⚠  CLOSE'
  $('veil').style.boxShadow=hurt>0||P.health<35?'inset 0 0 14vmin #b9211c99':'none'
 }
 $('lure').onpointerdown=watcher.scatter
@@ -1918,6 +2351,7 @@ function die(why){
 }
 function loss(){
  let l=P.loss
+ if(P.practice)return show('loss','Pier Nine · Practice',l.why,[['Checkpoint',restart],['Retry',practiceStreet],['Menu',home]])
  show('loss','Signal lost',l.why+' Your supplies and discoveries are saved.',[...(net?[['Call friend',()=>publish()]]:[]),['Pass this phone',()=>startHelp({point:l.point,local:true})],['Checkpoint',restart],['Menu',home]])
  if(l.live)msg('Private rescue code • '+l.code)
 }
@@ -1941,7 +2375,7 @@ function join(){
 function startHelp(r){
  let [i,l,u,v]=r.point
  rescue={...r,carry:false,where:l==1?'cellar':l==2?'attic':(v<12?'north':'south')+(u<14?'west':'east')}
- let p=fresh(i);p.bag.latch=1;p.bag.bandage=0;hydrate(p);huntIn=9;play();note('Take a bandage from the west beach.',5)
+ let p=fresh(i);p.bag.latch=1;p.bag.bandage=0;hydrate(p);huntIn=9;play();note(i===2?'Take the bandage just east of the entrance.':'Take a bandage from the west beach.',5)
 }
 function spawnFallen(){
  if(!rescue||rescue.carry||P.layer!==rescue.point[1])return
@@ -1978,20 +2412,20 @@ function home(){
  rescue=null;hydrate(fresh())
  show('home',brand.title,'The islands remember.',[
  ['New Game',()=>db.run?show('confirm','New voyage','Replace the current adventure? Your profile stays.',[['Start over',newGame],['Back',home]]):newGame()],
- ['Continue Adventure',db.run?resume:null],['Field Guide',()=>fieldGuide(home)],['Island Map',()=>chart(home)],['Settings',()=>settings(home)],['Player Profile',profile],['Achievements',awards],...(net?[['Rescue a friend',join]]:[]),...(nativeShell?[['Exit Game',()=>location.href='meridian:exit']]:window.opener?[['Exit Game',()=>window.close()]]:[]),...(document.fullscreenEnabled?[['Full screen',()=>document.documentElement.requestFullscreen().catch(()=>{})]]:[])])
+ ['Continue Adventure',db.run?resume:null],['Pier Nine · Practice',practiceStreet],['Field Guide',()=>fieldGuide(home)],['Island Map',()=>chart(home)],['Settings',()=>settings(home)],['Player Profile',profile],['Achievements',awards],...(net?[['Rescue a friend',join]]:[]),...(nativeShell?[['Exit Game',()=>location.href='meridian:exit']]:window.opener?[['Exit Game',()=>window.close()]]:[]),...(document.fullscreenEnabled?[['Full screen',()=>document.documentElement.requestFullscreen().catch(()=>{})]]:[])])
 }
 function resume(){hydrate(db.run);if(P.loss)loss();else play()}
 function newGame(){fieldGuide(home,true)}
 function beginVoyage(){db.run=fresh();hydrate(db.run);save();cinema('intro')}
 function fieldGuide(back,starting=false){
- const entries=[['<span class="pit-sample"></span>','Collapsed floor / pit','Dark round patch with a rusty rim. This is a pit. Walk around its rim or jump all the way across. Falling requires rescue or a checkpoint restart.'],['◇','Sharp debris','Jagged glass or scrap can injure you and cause bleeding. Approach carefully and use the interaction prompt to clear it.'],['☠','The drowned','On the settlement road, tap Low and switch off the lamp to sneak. Pulse briefly stops the dead.'],['✦','The Warden','A cry and warning symbol mean it sees you. Break sight, crouch or use Pulse. Mild mode softens the sound.'],['♥','Survival meters','Heart shows health. Lightning shows stamina. Use bandages or kits in Bag. Rest at camp to recover.'],['↔','Movement','Drag the left joystick to move; swipe the right side to look. Jump clears small hazards; Low toggles crouching.'],['⌕','Clues and items','Read diaries, collect keys and follow the changing objective. Use appears when you are close to an interactive object.'],['☼','Tools','Lamp lights dark rooms; Map shows islands; Bag holds supplies; II pauses.'],['≈','Sailing','Hold Ahead to move. Steer with the arrows. Avoid red reef lights. Slow between the two gold dock lights.'],['+','Rescue','If incapacitated, choose checkpoint recovery or a rescue option. Online friend rescue requires a connected relay.']];
+ const entries=[['<span class="pit-sample"></span>','Collapsed floor / pit','Dark round patch with a rusty rim. This is a pit. Walk around its rim or jump all the way across. Falling requires rescue or a checkpoint restart.'],['◇','Sharp debris','Jagged glass or scrap can injure you and cause bleeding. Approach carefully and use the interaction prompt to clear it.'],['☠','The drowned','At Pier Nine, keep the lamp off and crouch to avoid attracting zombies. Sprinting draws the pack. Pulse briefly stuns them.'],['✦','The Warden','A cry and warning symbol mean it sees you. Break sight, crouch or use Pulse. Mild mode softens the sound.'],['♥','Survival meters','Heart shows health. Lightning shows stamina. Use bandages or kits in Bag. Rest at camp to recover.'],['↔','Movement','Drag the left joystick to move; swipe the right side to look. Jump clears small hazards; Low toggles crouching.'],['⌕','Clues and items','Read diaries, collect keys and follow the changing objective. Use appears when you are close to an interactive object.'],['☼','Tools','Lamp lights dark rooms; Map shows islands; Bag holds supplies; II pauses.'],['≈','Sailing','Hold Ahead to move. Steer with the arrows. Avoid red reef lights. Slow between the two gold dock lights.'],['+','Rescue','If incapacitated, choose checkpoint recovery or a rescue option. Online friend rescue requires a connected relay.']];
  show('guide','Explorer field guide','Iri disappeared while hunting treasure. Find her diary inside the bungalow to learn how to unlock her skiff.',[[starting?'Begin adventure':'Back',starting?beginVoyage:back],...(starting?[['Back to menu',back]]:[])],'<div class="guide-list">'+entries.map(([symbol,title,desc])=>'<div class="guide-entry"><span class="guide-symbol">'+symbol+'</span><div><strong>'+title+'</strong><div>'+desc+'</div></div></div>').join('')+'</div>');
 }
 function play(){unlock();release();mode='run';active=true;$('menu').hidden=$('paper').hidden=true;$('hud').hidden=false;last=performance.now();hud()}
 function pauseGame(){
  if(mode==="sea")return stopSea()
  if(!active)return
- save();show('pause','Shelter',leadText()+I[0], [['Resume',play],...(P.i===0?[['Explorer',outfit]]:[]),['Settings',()=>settings(play)],['Journal',journalList],['Field Guide',()=>fieldGuide(play)],...(rescue?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
+ save();show('pause','Shelter',leadText()+I[0], [['Resume',play],...(P.i===0?[['Explorer',outfit]]:[]),['Settings',()=>settings(play)],['Journal',journalList],['Field Guide',()=>fieldGuide(play)],...(rescue||P.practice?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
 }
 function journalList(){show('journal','Field notes',leadText()+(P.read.map(s=>s.replace(/</g,'&lt;')).join('<br><br>')||'No documents yet.'),[['Back',play]])}
 function profile(){let p=db.run;show('profile','Explorer','Private rescues • '+db.wins+'<br>Islands charted • '+(p?p.unlocked+1:0)+'<br>Survivors helped • '+Object.values(p?.worlds||{}).filter(w=>w.stranger).length+'<br>Documents • '+(p?.read.length||0),[['Back',home]])}
@@ -1999,7 +2433,7 @@ function awards(){show('awards','Achievements',db.awards.join('<br>')||'Explore 
 function bag(){
  show('bag','Field bag','Health '+Math.ceil(P.health)+' • '+['Unhurt','Limping','Severe injury'][P.injury],
  [['Return',play],['Journal',journalList]],Object.entries(P.bag).filter(([k,n])=>n>0).map(([k,n])=>'<div class=row><button id=item-'+k+'>'+items[k][0]+' × '+n+'</button>'+items[k][1]+'</div>').join(''))
- for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>P.i<=2&&!rescue&&['latch','key'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
+ for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>P.i<=2&&!rescue&&['latch','key','rx','medic','port'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
 }
 function settings(back){
  let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['reverseX','Reverse horizontal drag'],['reverseY','Reverse vertical drag'],['fov','Field of view',68,108],['camera','Camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
@@ -2024,15 +2458,13 @@ $('gear').onpointerup=$('gear').onpointercancel=()=>orbitX=null
 
 // Derive guidance from the world so old saves and out-of-order finds stay accurate.
 function islandLead(){
- if(submerged())return S.lens?['Surface · Blue light','The lens is in your bag. Swim around either end of the beam and use the blue light in the south.']:['Find the gold lens','Swim around the fallen beam to the north. The bubbles in the west mark breathable air. The blue light in the south leads back out.']
- if(P.i===1||P.i===2){
+ if(P.i===2)return streetGoal()
+ if(P.i===1){
  let next=islands[P.i+1][0]
  if(S.box)return P.unlocked>P.i?['Passage open · South dock','The skiff is unlocked. Choose '+next+' to continue Iri’s trail.']:['Key in bag · South dock','You have the brass key. Board the skiff at the south dock to open the route to '+next+'.']
- if(S.rang)return P.i===1?['Take key · White tree','The roots have lifted. Face the gold key at the same tree and tap Take.']:['Take key · East lock','Follow the gold trail east to the gold key. Tap Take. Pulse stuns the dead for a moment.']
- if(P.i===2&&S.task)return ['Use projector · South road','Follow the channel south. At the brass projector north of the dock tap Use. Turn the beam toward the east lock, then focus it.']
+ if(S.rang)return ['Take key · White tree','The roots have lifted. Face the gold key at the same tree and tap Take.']
  if(!S.journal)return ['Read log · West of dock','Find the book just north of camp. The compass bearing beside your goal points straight to it. Walk around walls.']
- if(P.i===1)return [low?'Use · White tree':'White tree · Low then Use','Walk up the east side of the long grove to the glowing white tree. At its roots tap Low to crouch, then Use. The key is right there.']
- return ['Dive · East channel','Swim to the blue light between the middle and eastern houses. Tap Use and dive for the lens.']
+ return [low?'Use · White tree':'White tree · Low then Use','Walk up the east side of the long grove to the glowing white tree. At its roots tap Low to crouch, then Use. The key is right there.']
  }
  if(S.box)return P.unlocked>0
   ?['Passage open · Skiff','The brass key released the skiff. Board it at the south dock and choose Whispering Forest to follow Iri’s trail.']
@@ -2086,12 +2518,13 @@ function pilot(dt){
  for(let [u,z] of s.rocks)if(hypot(u-s.u,z-s.z)<2.7){
   s.z=z-3;s.v=0;s.hit=1.8;buzz(36);sound(139,.39,.18,38)
  }
- if(s.v>1&&s.wash<=0){s.wash=.46;sound(620,.62,.018*s.v,117,drift,true);sound(68+s.v*5,.53,.054,70+s.v*4)}
+ if(s.wash<=0)wakeWash(s,drift)
  if(s.z>=s.length-1&&abs(s.dock-s.u)<2.6){
   if(s.v>2){s.v=max(0,s.v-dt*11);return drawSea()}
   $('helm').hidden=true;helm.clear();if(P.unlocked<s.n){P.unlocked=s.n;if(P.bag.key)give('key',-1);award('Open sea')}
   P.i=s.n;sea=null;P.layer=0;pose(...start);buildWorld()
-  grace=13;panic=0;huntIn=25;checkpoint();play();note(I[0]+' · '+(P.i<=2?islandLead()[0]:I[2]),6);return
+  grace=13;panic=0;huntIn=25;checkpoint();play();if(P.i===2){ttl=0;return show('district','Pier Nine',I[2]+'<br><br>Get through the north gate. Sprinting draws the dead. Use Pulse if surrounded.',[['Enter street',play]])}
+  note(I[0]+' · '+(P.i<=2?islandLead()[0]:I[2]),6);return
  }
  drawSea()
 }

@@ -45,7 +45,7 @@ function floorPixels(mid,f,ca,sa,tail,light){
  let cut=max(0,Math.ceil(mid*.5));if(cut<ground.height)ctx.drawImage(ground,0,cut,ground.width,ground.height-cut,0,cut*2,W,H-cut*2)
 }
 function render(){
- if(P.i===0)return coast.draw()
+ if(P.i===0||P.i===2)return coast.draw()
  let indoor=inside(),bright=indoor?(S.fuse?.85:.47):.38+.62*day(),f=W/(2*Math.tan(pref.fov*pi/360)+pace*.026)
  bob+=(Number(low)*.21-bob)*.16
  let mid=H*(.5-pitch+(pref.shake?.008*sin(walk)*min(1,pace):0)),tail=.59-(terrain(x,y)=="water"?.21+.035*sin(P.time*5):0)-bob+(air?sin(pi*air/.67)*.31:0),ca=cos(a),sa=sin(a)
@@ -70,11 +70,6 @@ function render(){
  for(let [u,v] of pits){let [tx,ty,d]=project(u,v,tail);if(d<.1||tx<0||tx>=W||depth[tx|0]<d-.35)continue
  oval(ctx,'#c15136',tx,ty,f*.47/d,f*.25/(d*d));oval(ctx,'#1a1112',tx,ty,f*.42/d,f*.22/(d*d))}
  let objs=things.concat(trees)
- if(P.i===2&&!P.layer){
-  for(let z of drowned)objs.push({u:z.u,v:z.v,kind:'dead',h:1.37+(stun>0?-.43:.034*sin(P.time*6+z.u))})
-  for(let u of [5,9,13,17,21,25])objs.push({u,v:16.86,kind:'streetlight',h:1.91})
-  if(S.rang&&!S.box)for(let u=15;u<=20;u++)objs.push({u,v:17.49,kind:'amber',h:.2})
- }
  if(panic>0)objs.push({u:g[0],v:g[1],kind:'ghost',h:pref.horror?1.76:1.55})
  if(P.i===9&&S.box&&!S.finale)objs.push({u:P.trial===2?25.5:3.5,v:P.trial===2?18.5:19.5,kind:'lamp',h:2.5})
  let visible=[]
@@ -94,6 +89,6 @@ function render(){
  if(!indoor)for(let j=0;j<4;j++){let k=(P.time*29+j*32)%W,m=H*.14+sin(P.time+j)*5;path(ctx,'#152729',k-7,m-3*sin(P.time*9),k,m+3,k+7,m-3*sin(P.time*9),k,m)}
  if(indoor){for(let q=0;q<18+pref.quality*15;q++)oval(ctx,'#ffe1a844',W*(.5+.48*sin(q*316+P.time*.043)),H*(.5+.46*cos(q*172+P.time*.12)),.8,.8);if(!S.fuse&&pref.flash&&sin(P.time*4)>.96)rect(ctx,'#08060967',0,0,W,H)}
  if(gesture>0||torch){let u=W*.69,v=H*(.91+.16*(gesture>0?cos(gesture*7):0));hand(ctx,u,v,H*.11,1);if(torch)rect(ctx,'#252e2c',u-H*.034,v-H*.15,H*.076,H*.2);if(gesture>0){let img='#e8d6af';rect(ctx,img,u-H*.044,v-H*.135,H*.084,H*.14);if(actionName=='bandage'||actionName=='kit'){rect(ctx,'#953221',u-H*.028,v-H*.076,H*.054,H*.014);rect(ctx,'#953221',u-H*.008,v-H*.097,H*.014,H*.054)}}if(gesture>0)label(ctx,actionName,u,v-H*.18,H*.038)}
- if(submerged())underwater()
+
  if(blink>0)rect(ctx,'rgba(146,230,255,'+blink+')',0,0,W,H)
 }

@@ -11,14 +11,14 @@ function cross(){
  if(abs(delta)<.3)helm.delete(3);else helm.set(3,delta>0?'right':'left')
  pilot(.04)
  }
- drawSea=paint;ok(active&&waves>300&&waves<1600,'steered crossing '+P.i)
+ drawSea=paint;if(mode==='district')click('Enter street');ok(active&&waves>300&&waves<1600,'steered crossing '+P.i)
 }
 function at(id){let t=things.find(t=>t.id==id);if(!t)throw Error('Missing '+id);x=t.u;y=t.v;interact()}
 function route(id){
  let target=things.find(t=>t.id==id),q=[[floor(x),floor(y),[]]],visited=new Set()
  for(let [u,v,path] of q){
  if(visited.has(u+','+v))continue;visited.add(u+','+v)
- if(u==floor(target.u)&&v==floor(target.v)||furnished(target.u,target.v)&&hypot(target.u-u-.5,target.v-v-.5)<=1.16){
+ if(u==floor(target.u)&&v==floor(target.v)||(target.kind=='door'||furnished(target.u,target.v))&&hypot(target.u-u-.5,target.v-v-.5)<=1.16){
  for(let [i,j] of path){let dx=i+.5-x,dy=j+.5-y;a=Math.atan2(dy,dx);forward=.94;let d=hypot(dx,dy),l=0
  while(d>.065&&l++<100){update(.012);if(!active)throw Error('unexpected loss '+id);d=hypot(i+.5-x,j+.5-y)}
  if(l>=100)throw Error('stuck '+id+' at '+x+','+y+' targeting '+i+','+j);forward=0}
@@ -85,6 +85,16 @@ try{
  beginVoyage();arrive();P.unlocked=1
  for(let n=1;n<10;n++){
  P.i=n;buildWorld();paths();render()
+ if(n===2){
+  at('gate');ok(!S.box&&mode==='read','three locks required');click('Return')
+  at('orders');click('Return')
+  for(let [id,u,v,title,clue,opts,idx] of caches){
+   at(id);click(opts[(idx+1)%3]);ok(!S[id]&&mode==='search','wrong search safe '+id)
+   click(opts[idx]);click('Return');save();resume();ok(S[id]&&P.bag[id]===1&&!things.some(t=>t.id===id),'saved key '+id)
+  }
+  at('gate');ok(S.box&&alarm>0&&!wall(14,3)&&!P.bag.medic,'escape gate opens')
+  at('boat');click(levelName(3));cross();continue
+ }
  at('journal');click('Return')
  if(n==1){low=false;at('task');ok(!S.task&&toast.includes('Low'),'standing clue');low=true}
  if(n==3)at('south')
@@ -93,11 +103,7 @@ try{
  if(n==6)P.time=174
  if(n==8)P.time=pi*8-P.seed
  if(n==9)P.worlds[0]={box:true}
- at('task');if(n==2){click('Dive');render();hud();ok(submerged()&&$('danger').textContent.includes('AIR'),'chapel air')
- P.oxygen=.01;update(.025);ok(!P.layer&&P.health===88&&!S.task,'air failure surfaces safely')
- at('task');click('Dive');route('pocket');ok(P.oxygen===45,'breathe');route('plaque');click('Return');route('lens')
- save();resume();ok(submerged()&&S.lens&&P.bag.lens===1&&!things.some(o=>o.id==='lens'),'lens survives reload');route('surface');ok(!P.layer&&S.task,'swim out with lens')}if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
- if(n===2){at('projector');ok(S.fitted&&!P.bag.lens,'lens fitted');click('Focus');ok(!S.rang,'wrong beam safe');click('Leave');at('projector');click('Right');click('Focus')}
+ at('task');if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
  if(n>2){at('box');for(let s of I[4])click(s)}if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
  if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){ok($('choices').children.length===2&&!$('choices').textContent.includes(islands[n-1][0]),'forward only '+n);click(levelName(n+1));cross()}
  }
@@ -235,16 +241,46 @@ try{
  wheel.onpointercancel({pointerId:5});throttle.onpointerup({pointerId:4});ok(!helm.size,'release helm')
  pauseGame();click('Return to shore')
  pose(14.5,13);haunt(.01);render();ok(flock>0,'bat flight in hall')
- P.i=2;P.layer=0;buildWorld();pose(6,17.4);grace=0;stun=2;P.health=100;haunt(.02);ok(P.health===100,'pulse stops drowned')
- stun=0;hurt=0;haunt(.02);render();ok(P.health===86,'street ambush')
+ P.i=2;P.layer=0;buildWorld();pose(14.5,15.5);grace=0;stun=2;P.health=100
+ drowned=[];walker(14.5,15);haunt(.02);ok(!drowned[0].wind&&P.health===100,'pulse stops drowned')
+ stun=0;hurt=0;for(let j=0;j<21;j++)haunt(.02);ok(drowned[0].wind>0&&P.health===100,'bite has windup')
+ for(let i=0;i<25;i++)haunt(.02);render();ok(P.health===84,'street ambush')
  let wave=cryBuffer.getChannelData(0)
  ok(wave.every(v=>Number.isFinite(v)&&Math.abs(v)<=1)&&wave.some(v=>Math.abs(v)>.2),'cry has finite audible samples')
  beginVoyage();arrive();P.i=1;P.unlocked=1;buildWorld();grace=200
  route('journal');click('Return');route('task');low=true;interact();click('Return');interact()
  ok(S.box&&P.bag.key===1,'walk from forest dock to roots and take key')
  click('Return');route('boat');click('Escape');ok(P.i===1&&P.bag.key===1,'forest escape retains key')
- P.bag.key=0;P.i=2;pose(...start);buildWorld();grace=200;route('journal');click('Return');route('task');if(active){ok(P.stamina<32,'tired swimmer needs rest');for(let i=0;i<160;i++)update(.025);interact()}click('Dive');route('lens');route('surface')
- grace=200;route('projector');click('Right');click('Focus');click('Return');route('looseKey');click('Return');route('boat')
- ok(P.bag.key>0&&mode==='travel','walk through settlement route')
+ let legacy=fresh(2);legacy.layer=1;legacy.worlds[2]={lens:true,task:true};legacy.bag.lens=1
+ hydrate(legacy);ok(S.rx&&P.layer===0&&!P.bag.lens&&!wall(x,y),'legacy chapel save')
+ ok(infectedSamples[1]&&infectedSamples[1]!==cryBuffer,'zombie and Warden sounds differ')
  console.error('HOUSE TOTAL '+count)
 }catch(e){console.error('FAILED '+e.stack)}
+
+// Play from the logo without changing the character coordinates or supplying quest state.
+try{
+ home();click('New Game');if(mode==='confirm')click('Start over')
+ click('Begin adventure');paper.click();ok(P.i===0&&active,'new campaign from menu')
+ route('journal');click('Return');route('drawer');route('door')
+ route('box');for(let s of ['☀','◆','☾'])click(s);click('Return')
+ if(cool<=0)$('use').onpointerdown()
+ route('boat');click(levelName(1));cross()
+ route('journal');click('Return');route('task');$('duck').onpointerdown();interact();click('Return');interact();click('Return')
+ $('duck').onpointerdown();route('boat');click(levelName(2));cross()
+ route('orders');click('Return');ok(P.i===2&&streetCount()===0,'walked and sailed to Pier Nine')
+ for(let [id,choice] of [['rx','Cold box'],['medic','Under the stretcher'],['port','Night locker']]){
+  if(cool<=0)$('use').onpointerdown()
+  route(id);click(choice);click('Return')
+  if(P.health<85&&P.bag.bandage)consume('bandage')
+  ok(S[id],'live street search '+id)
+ }
+ route('gate');ok(alarm>0,'alarm in live run');route('boat')
+ ok(mode==='travel'&&P.health>0&&P.worlds[0].box&&P.worlds[1].box,'survived from first landing to north pier')
+ click(levelName(3));cross();ok(P.i===3,'arrived at Cursed Village')
+ home();let existing=JSON.stringify(db.run);click('Pier Nine · Practice');click('Enter street')
+ ok(P.practice&&P.i===2&&active,'practice entry')
+ at('medic');click('Under the stretcher');click('Return');die('Practice loss');click('Checkpoint')
+ ok(P.bag.medic===1,'practice checkpoint')
+ pauseGame();click('Menu');ok(JSON.stringify(db.run)===existing,'practice preserves campaign');click('Continue Adventure');ok(P.i===3,'campaign resumed after practice')
+ console.error('CAMPAIGN TOTAL '+count)
+}catch(e){console.error('FAILED PLAY '+e.stack)}

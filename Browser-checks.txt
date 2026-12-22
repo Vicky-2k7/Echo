@@ -55,18 +55,14 @@ PASS physical pickup 1
 PASS key 1
 PASS forward only 1
 PASS steered crossing 2
-PASS chapel air
-PASS air failure surfaces safely
-PASS breathe
-PASS lens survives reload
-PASS swim out with lens
-PASS task 2
-PASS lens fitted
-PASS wrong beam safe
-PASS key waits on reload 2
-PASS physical pickup 2
-PASS key 2
-PASS forward only 2
+PASS three locks required
+PASS wrong search safe rx
+PASS saved key rx
+PASS wrong search safe medic
+PASS saved key medic
+PASS wrong search safe port
+PASS saved key port
+PASS escape gate opens
 PASS steered crossing 3
 PASS task 3
 PASS key 3
@@ -168,9 +164,25 @@ PASS two helm actions
 PASS release helm
 PASS bat flight in hall
 PASS pulse stops drowned
+PASS bite has windup
 PASS street ambush
 PASS cry has finite audible samples
 PASS walk from forest dock to roots and take key
 PASS forest escape retains key
-PASS tired swimmer needs rest
-PASS walk through settlement route
+PASS legacy chapel save
+PASS zombie and Warden sounds differ
+PASS new campaign from menu
+PASS steered crossing 1
+PASS steered crossing 2
+PASS walked and sailed to Pier Nine
+PASS live street search rx
+PASS live street search medic
+PASS live street search port
+PASS alarm in live run
+PASS survived from first landing to north pier
+PASS steered crossing 3
+PASS arrived at Cursed Village
+PASS practice entry
+PASS practice checkpoint
+PASS practice preserves campaign
+PASS campaign resumed after practice
