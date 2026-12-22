@@ -4,6 +4,9 @@ const brand={title:'Undertow',studio:'MERIDIAN',mark:'✥'},slot='meridian-lante
 let db={id:random(24),wins:0,awards:[],prefs:{sensitivity:5,fov:88,quality:1,fps:30,shake:true,flash:false,lefty:false,haptic:true,sprint:true,horror:1,volume:65,pad:9,buttons:0},run:null},stored=true
 for(let k of [slot,slot+'.bak'])try{let s=JSON.parse(localStorage.getItem(k));if(s?.id&&s.prefs&&s.awards&&(!s.run||s.run.worlds&&s.run.bag&&Number.isFinite(s.run.x))){db=s;break}}catch{}
 const pref=db.prefs
+// The 0.11 reverse-drag flags described scenery movement, not look direction.
+if(pref.mouseSpeed===undefined)pref.mouseSpeed=5
+pref.invertX=pref.invertX===true;pref.invertY=pref.invertY===true
 if(!pref.camera)pref.camera=208
 if(pref.follow===undefined)pref.follow=true
 let P,x,y,a,pitch=0,g,active=false,mode='launch',air=0,stun=0,cool=0,pace=0,walk=0,side=0,forward=0,blink=0,low=false,grace=0,torch=false,noise=0,toast='',ttl=0,stamp=0,fade=0,gesture=0,actionName='',storm=0,panic=0,rescue=null,busy=false
@@ -12,7 +15,7 @@ function store(){try{let s=JSON.stringify(db);localStorage.setItem(slot,s);local
 function save(){if(P&&!rescue&&db.run===P){Object.assign(P,{x,y,a});store()}}
 function award(n){if(P?.practice)return;if(!db.awards.includes(n)){db.awards.push(n);store()}}
 function note(s,d=3){toast=s;ttl=d}
-function pose(u,v,r=-pi/2){x=u;y=v;a=r;pitch=air=pace=walk=0;low=false;motion.reset()}
+function pose(u,v,r=-pi/2){resetLook();x=u;y=v;a=r;pitch=air=pace=walk=0;low=false;motion.reset()}
 function hydrate(p){stridePhase=stepIndex=0;stains=[];P=p;delete P.food;delete P.water;delete P.bag.food;delete P.bag.water;if(!rescue&&P.worlds[0]?.open)delete P.bag.latch;pose(p.x,p.y,p.a);torch=false;buildWorld();grace=6;cool=stun=panic=hurt=blink=gesture=0;huntIn=23;foot=0;ttl=0}
 function checkpoint(){P.checkpoint=[x,y,P.layer];save()}
 function restart(){let [u,v,l]=P.checkpoint;delete P.loss;P.layer=l;pose(u,v);buildWorld();grace=12;P.health=max(P.health,60);P.bleed=0;P.injury=0;P.stamina=80;save();play()}

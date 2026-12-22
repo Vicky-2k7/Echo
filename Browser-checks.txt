@@ -186,3 +186,16 @@ PASS practice entry
 PASS practice checkpoint
 PASS practice preserves campaign
 PASS campaign resumed after practice
+PASS look 80 0
+PASS look -80 0
+PASS look 0 40
+PASS look 0 -40
+PASS look 60 -30
+PASS look -60 30
+PASS look 50 50
+PASS look -50 -50
+PASS mouse sensitivity ratio
+PASS capture warp rejected
+PASS relative delta
+PASS unlock clears pending motion
+PASS checkpoint resets look

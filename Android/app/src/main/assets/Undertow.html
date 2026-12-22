@@ -32,6 +32,9 @@ const brand={title:'Undertow',studio:'MERIDIAN',mark:'✥'},slot='meridian-lante
 let db={id:random(24),wins:0,awards:[],prefs:{sensitivity:5,fov:88,quality:1,fps:30,shake:true,flash:false,lefty:false,haptic:true,sprint:true,horror:1,volume:65,pad:9,buttons:0},run:null},stored=true
 for(let k of [slot,slot+'.bak'])try{let s=JSON.parse(localStorage.getItem(k));if(s?.id&&s.prefs&&s.awards&&(!s.run||s.run.worlds&&s.run.bag&&Number.isFinite(s.run.x))){db=s;break}}catch{}
 const pref=db.prefs
+// The 0.11 reverse-drag flags described scenery movement, not look direction.
+if(pref.mouseSpeed===undefined)pref.mouseSpeed=5
+pref.invertX=pref.invertX===true;pref.invertY=pref.invertY===true
 if(!pref.camera)pref.camera=208
 if(pref.follow===undefined)pref.follow=true
 let P,x,y,a,pitch=0,g,active=false,mode='launch',air=0,stun=0,cool=0,pace=0,walk=0,side=0,forward=0,blink=0,low=false,grace=0,torch=false,noise=0,toast='',ttl=0,stamp=0,fade=0,gesture=0,actionName='',storm=0,panic=0,rescue=null,busy=false
@@ -40,7 +43,7 @@ function store(){try{let s=JSON.stringify(db);localStorage.setItem(slot,s);local
 function save(){if(P&&!rescue&&db.run===P){Object.assign(P,{x,y,a});store()}}
 function award(n){if(P?.practice)return;if(!db.awards.includes(n)){db.awards.push(n);store()}}
 function note(s,d=3){toast=s;ttl=d}
-function pose(u,v,r=-pi/2){x=u;y=v;a=r;pitch=air=pace=walk=0;low=false;motion.reset()}
+function pose(u,v,r=-pi/2){resetLook();x=u;y=v;a=r;pitch=air=pace=walk=0;low=false;motion.reset()}
 function hydrate(p){stridePhase=stepIndex=0;stains=[];P=p;delete P.food;delete P.water;delete P.bag.food;delete P.bag.water;if(!rescue&&P.worlds[0]?.open)delete P.bag.latch;pose(p.x,p.y,p.a);torch=false;buildWorld();grace=6;cool=stun=panic=hurt=blink=gesture=0;huntIn=23;foot=0;ttl=0}
 function checkpoint(){P.checkpoint=[x,y,P.layer];save()}
 function restart(){let [u,v,l]=P.checkpoint;delete P.loss;P.layer=l;pose(u,v);buildWorld();grace=12;P.health=max(P.health,60);P.bleed=0;P.injury=0;P.stamina=80;save();play()}
@@ -2271,19 +2274,71 @@ function finish(s){P.ending=s;save();award('Keeper of tides');show('final','The 
 
 // input
 let left=null,right=null,rx,ry,ox,oy
-// Retain only the unfinished part of a drag. Time-based damping is independent of event rate.
-let lookX=0,lookY=0
-function easeLook(dt){
- const k=1-Math.exp(-dt*66)
- a+=lookX*k;pitch=limit(pitch+lookY*k,-.4,.4)
- lookX*=1-k;lookY*=1-k
- if(abs(lookX)<.00001)lookX=0
- if(abs(lookY)<.00001)lookY=0
+// +X is east, +Y south. Yaw increases clockwise from east. Positive pitch is down.
+// Browser dx/dy already match these axes. Invert only on an explicit preference.
+let lookX=0,lookY=0,locked=false,skipWarp=false
+const held=new Set()
+function queueLook(dx,dy,mouse){
+ if(!active||!Number.isFinite(dx+dy))return
+ let gain=(mouse?pref.mouseSpeed:pref.sensitivity)*.32/max(1,innerHeight)
+ lookX+=gain*(pref.invertX?-dx:dx)
+ lookY=limit(lookY+gain*(pref.invertY?-dy:dy)/1.48,-.44-pitch,.44-pitch)
 }
-function release(){lookX=lookY=0;left=right=null;side=forward=0;$('stick').style.transform=''}
+function easeLook(dt){
+ const k=1-Math.exp(-dt*100)
+ a+=lookX*k;pitch=limit(pitch+lookY*k,-.44,.44)
+ lookX*=1-k;lookY*=1-k
+ if(abs(lookX)<.000001)lookX=0
+ if(abs(lookY)<.000001)lookY=0
+}
+function resetLook(){lookX=lookY=0;right=null;rx=ry=0}
+function release(){
+ resetLook();left=null;held.clear();side=forward=0;$('stick').style.transform=''
+ if(document.pointerLockElement)document.exitPointerLock()
+}
+function lockState(on){
+ locked=on;skipWarp=on;resetLook()
+ if(on&&!active)document.exitPointerLock?.()
+}
+document.addEventListener('pointerlockchange',()=>lockState(document.pointerLockElement===$('c')))
+document.addEventListener('pointerlockerror',()=>{lockState(false);note('Mouse capture unavailable. Drag to look.')})
+function toggleLock(){
+ if(locked)return document.exitPointerLock()
+ try{
+  if(!$('c').requestPointerLock)throw Error()
+  let promise=$('c').requestPointerLock()
+  promise?.catch(()=>note('Drag to look. Mouse capture unavailable.'))
+ }catch{note('Drag to look. Mouse capture unavailable.')}
+}
+function relativeLook(dx,dy){
+ if(!locked||!active)return
+ if(skipWarp){
+  skipWarp=false
+  if(abs(dx)>innerWidth*.24||abs(dy)>innerHeight*.24)return
+ }
+ queueLook(dx,dy,true)
+}
+// Locked browsers may fire both mousemove and pointermove. Consume only one.
+document.addEventListener('mousemove',e=>relativeLook(e.movementX,e.movementY))
+function keyMovement(){
+ if(left!==null)return
+ forward=Number(held.has('KeyW'))-Number(held.has('KeyS'))
+ side=Number(held.has('KeyD'))-Number(held.has('KeyA'))
+ let m=max(1,hypot(side,forward));side/=m;forward/=m
+}
+document.addEventListener('keydown',e=>{
+ if(!active||e.altKey||e.metaKey||e.ctrlKey)return
+ if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code)){held.add(e.code);keyMovement();e.preventDefault();return}
+ if(e.repeat)return
+ const ops={KeyL:toggleLock,KeyE:interact,KeyP:pauseGame,Escape:pauseGame,KeyM:()=>chart(play),KeyB:bag,
+ KeyF:()=>$('light').onpointerdown(),KeyC:()=>$('duck').onpointerdown(),Space:()=>$('jump').onpointerdown(),KeyQ:()=>$('use').onpointerdown()}
+ if(ops[e.code]){e.preventDefault();ops[e.code]()}
+})
+document.addEventListener('keyup',e=>{if(held.delete(e.code))keyMovement()})
 function moveStick(e){let dx=e.clientX-ox,dy=e.clientY-oy,r=$('pad').offsetWidth*.43,m=max(r,hypot(dx,dy));side=dx/m;forward=-dy/m;$('stick').style.transform='translate('+side*r*(pref.lefty?-1:1)+'px,'+-forward*r+'px)'}
 onpointerdown=e=>{
  if(!active||e.target.closest('button'))return
+ if(locked){if(e.button===0)interact();return}
  if(e.isTrusted&&e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId)
  const cursor=e.pointerType==='mouse'
  let pad=$('pad').getBoundingClientRect()
@@ -2292,10 +2347,8 @@ onpointerdown=e=>{
 }
 onpointermove=e=>{
  if(e.pointerId===left)moveStick(e)
- if(e.pointerId===right){
-  const scale=pref.sensitivity*.32/innerHeight
-  lookX+=(pref.reverseX?1:-1)*(e.clientX-rx)*scale
-  lookY=limit(lookY+(pref.reverseY?1:-1)*(e.clientY-ry)*scale/1.48,-.4-pitch,.4-pitch)
+ if(!locked&&e.pointerId===right){
+  queueLook(e.clientX-rx,e.clientY-ry,e.pointerType==='mouse')
   rx=e.clientX;ry=e.clientY
  }
 }
@@ -2326,7 +2379,7 @@ function hud(){
  $('goal').textContent=rescue?(rescue.carry?'Return to the skiff':'Find the fallen • '+rescue.where):P.i<=2?islandLead()[0]:P.i==9&&S.box&&!S.finale?(P.trial==2?'East beach beacon':'West beach beacon'):S.box?'Return to the skiff':I[0]
  $('goal').textContent+=trailBearing()
 
- let heading=(a*180/pi+450)%360
+ let heading=((a*180/pi+90)%360+360)%360
  $('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+floor(heading)+'°'
  $('tip').textContent=(t?.id==='looseKey'||(P.i===2&&t))?t.label:t?.id==='task'&&P.i===1?(low?'Reach under roots · Use':'Tap Low to crouch'):pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
  $('act').hidden=!t;$('act').textContent=t?.kind==='search'?'Search':t?.kind=='loot'||t?.kind=='brass'?'Take':t?.kind=='book'?'Read':'Use'
@@ -2436,8 +2489,8 @@ function bag(){
  for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>P.i<=2&&!rescue&&['latch','key','rx','medic','port'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
 }
 function settings(back){
- let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['reverseX','Reverse horizontal drag'],['reverseY','Reverse vertical drag'],['fov','Field of view',68,108],['camera','Camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
- show('prefs','Settings','Changes save automatically.',[['Done',back]],fields.map(([k,label,l,h])=>'<label>'+label+(Array.isArray(l)?'<select id=p-'+k+'>'+l.map((v,i)=>'<option value="'+(k=='fps'?v:i)+'">'+v+'</option>').join('')+'</select>':h?'<input id=p-'+k+' type=range min='+l+' max='+h+'>':'<input id=p-'+k+' type=checkbox>')+'</label>').join(''))
+ let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['mouseSpeed','Mouse sensitivity',1,12],['invertX','Invert horizontal look'],['invertY','Invert vertical look'],['fov','Field of view',68,108],['camera','Camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
+ show('prefs','Settings','Changes save automatically. Mouse users can drag or press L to capture. WASD moves, E interacts, P pauses.',[['Done',back]],fields.map(([k,label,l,h])=>'<label>'+label+(Array.isArray(l)?'<select id=p-'+k+'>'+l.map((v,i)=>'<option value="'+(k=='fps'?v:i)+'">'+v+'</option>').join('')+'</select>':h?'<input id=p-'+k+' type=range min='+l+' max='+h+'>':'<input id=p-'+k+' type=checkbox>')+'</label>').join(''))
  for(let [k] of fields){let el=$('p-'+k),prop=el.type=='checkbox'?'checked':'value';el[prop]=pref[k];el.oninput=()=>{pref[k]=prop=='checked'?el.checked:+el.value;layout();unlock();store()}}
 }
 
@@ -2642,6 +2695,6 @@ function frame(now){
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()
  else if(mode==='sea')pilot(dt);else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
 }
-document.title=brand.title;onresize=()=>{resize();if(!active&&mode!='home')render();if(mode=='chart')drawMap()}
+document.title=brand.title;onresize=()=>{release();resize();if(!active&&mode!='home')render();if(mode=='chart')drawMap()}
 hydrate(fresh());layout();cinema('launch');requestAnimationFrame(frame)
 </script></html>

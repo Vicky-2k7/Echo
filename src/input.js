@@ -1,17 +1,69 @@
 let left=null,right=null,rx,ry,ox,oy
-// Retain only the unfinished part of a drag. Time-based damping is independent of event rate.
-let lookX=0,lookY=0
-function easeLook(dt){
- const k=1-Math.exp(-dt*66)
- a+=lookX*k;pitch=limit(pitch+lookY*k,-.4,.4)
- lookX*=1-k;lookY*=1-k
- if(abs(lookX)<.00001)lookX=0
- if(abs(lookY)<.00001)lookY=0
+// +X is east, +Y south. Yaw increases clockwise from east. Positive pitch is down.
+// Browser dx/dy already match these axes. Invert only on an explicit preference.
+let lookX=0,lookY=0,locked=false,skipWarp=false
+const held=new Set()
+function queueLook(dx,dy,mouse){
+ if(!active||!Number.isFinite(dx+dy))return
+ let gain=(mouse?pref.mouseSpeed:pref.sensitivity)*.32/max(1,innerHeight)
+ lookX+=gain*(pref.invertX?-dx:dx)
+ lookY=limit(lookY+gain*(pref.invertY?-dy:dy)/1.48,-.44-pitch,.44-pitch)
 }
-function release(){lookX=lookY=0;left=right=null;side=forward=0;$('stick').style.transform=''}
+function easeLook(dt){
+ const k=1-Math.exp(-dt*100)
+ a+=lookX*k;pitch=limit(pitch+lookY*k,-.44,.44)
+ lookX*=1-k;lookY*=1-k
+ if(abs(lookX)<.000001)lookX=0
+ if(abs(lookY)<.000001)lookY=0
+}
+function resetLook(){lookX=lookY=0;right=null;rx=ry=0}
+function release(){
+ resetLook();left=null;held.clear();side=forward=0;$('stick').style.transform=''
+ if(document.pointerLockElement)document.exitPointerLock()
+}
+function lockState(on){
+ locked=on;skipWarp=on;resetLook()
+ if(on&&!active)document.exitPointerLock?.()
+}
+document.addEventListener('pointerlockchange',()=>lockState(document.pointerLockElement===$('c')))
+document.addEventListener('pointerlockerror',()=>{lockState(false);note('Mouse capture unavailable. Drag to look.')})
+function toggleLock(){
+ if(locked)return document.exitPointerLock()
+ try{
+  if(!$('c').requestPointerLock)throw Error()
+  let promise=$('c').requestPointerLock()
+  promise?.catch(()=>note('Drag to look. Mouse capture unavailable.'))
+ }catch{note('Drag to look. Mouse capture unavailable.')}
+}
+function relativeLook(dx,dy){
+ if(!locked||!active)return
+ if(skipWarp){
+  skipWarp=false
+  if(abs(dx)>innerWidth*.24||abs(dy)>innerHeight*.24)return
+ }
+ queueLook(dx,dy,true)
+}
+// Locked browsers may fire both mousemove and pointermove. Consume only one.
+document.addEventListener('mousemove',e=>relativeLook(e.movementX,e.movementY))
+function keyMovement(){
+ if(left!==null)return
+ forward=Number(held.has('KeyW'))-Number(held.has('KeyS'))
+ side=Number(held.has('KeyD'))-Number(held.has('KeyA'))
+ let m=max(1,hypot(side,forward));side/=m;forward/=m
+}
+document.addEventListener('keydown',e=>{
+ if(!active||e.altKey||e.metaKey||e.ctrlKey)return
+ if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code)){held.add(e.code);keyMovement();e.preventDefault();return}
+ if(e.repeat)return
+ const ops={KeyL:toggleLock,KeyE:interact,KeyP:pauseGame,Escape:pauseGame,KeyM:()=>chart(play),KeyB:bag,
+ KeyF:()=>$('light').onpointerdown(),KeyC:()=>$('duck').onpointerdown(),Space:()=>$('jump').onpointerdown(),KeyQ:()=>$('use').onpointerdown()}
+ if(ops[e.code]){e.preventDefault();ops[e.code]()}
+})
+document.addEventListener('keyup',e=>{if(held.delete(e.code))keyMovement()})
 function moveStick(e){let dx=e.clientX-ox,dy=e.clientY-oy,r=$('pad').offsetWidth*.43,m=max(r,hypot(dx,dy));side=dx/m;forward=-dy/m;$('stick').style.transform='translate('+side*r*(pref.lefty?-1:1)+'px,'+-forward*r+'px)'}
 onpointerdown=e=>{
  if(!active||e.target.closest('button'))return
+ if(locked){if(e.button===0)interact();return}
  if(e.isTrusted&&e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId)
  const cursor=e.pointerType==='mouse'
  let pad=$('pad').getBoundingClientRect()
@@ -20,10 +72,8 @@ onpointerdown=e=>{
 }
 onpointermove=e=>{
  if(e.pointerId===left)moveStick(e)
- if(e.pointerId===right){
-  const scale=pref.sensitivity*.32/innerHeight
-  lookX+=(pref.reverseX?1:-1)*(e.clientX-rx)*scale
-  lookY=limit(lookY+(pref.reverseY?1:-1)*(e.clientY-ry)*scale/1.48,-.4-pitch,.4-pitch)
+ if(!locked&&e.pointerId===right){
+  queueLook(e.clientX-rx,e.clientY-ry,e.pointerType==='mouse')
   rx=e.clientX;ry=e.clientY
  }
 }
@@ -54,7 +104,7 @@ function hud(){
  $('goal').textContent=rescue?(rescue.carry?'Return to the skiff':'Find the fallen • '+rescue.where):P.i<=2?islandLead()[0]:P.i==9&&S.box&&!S.finale?(P.trial==2?'East beach beacon':'West beach beacon'):S.box?'Return to the skiff':I[0]
  $('goal').textContent+=trailBearing()
 
- let heading=(a*180/pi+450)%360
+ let heading=((a*180/pi+90)%360+360)%360
  $('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+floor(heading)+'°'
  $('tip').textContent=(t?.id==='looseKey'||(P.i===2&&t))?t.label:t?.id==='task'&&P.i===1?(low?'Reach under roots · Use':'Tap Low to crouch'):pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
  $('act').hidden=!t;$('act').textContent=t?.kind==='search'?'Search':t?.kind=='loot'||t?.kind=='brass'?'Take':t?.kind=='book'?'Read':'Use'

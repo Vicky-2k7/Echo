@@ -34,12 +34,12 @@ paper.click();ok(active,'arrival')
 ok($('goal').textContent.includes('diary'),'arrival goal');journalList();ok($('panel').textContent.includes('treasure'),'mission context');click('Back');at('drawer');ok(islandLead()[1].includes('diary'),'latch before diary');at('door');ok(islandLead()[0].includes('order'),'door before diary');beginVoyage();arrive()
 $('map').click();drawMap();ok(!paper.hidden,'map');paper.click()
 let ev=(type,id,u,v)=>$('c').dispatchEvent(new PointerEvent('pointer'+type,{pointerId:id,clientX:u,clientY:v,bubbles:true}))
-let startA=a;ev('down',1,143,280);ev('down',2,480,140);ev('move',1,143,192);ev('move',2,560,150);update(.02);ok(forward>.8&&a<startA&&pitch<0&&y<21.5,'two pointers')
+let startA=a;ev('down',1,143,280);ev('down',2,480,140);ev('move',1,143,192);ev('move',2,560,150);update(.02);ok(forward>.8&&a>startA&&pitch>0&&y<21.5,'two pointers')
 ev('up',1,143,192);ev('up',2,560,150);ok(!forward,'release')
 let yawAfter=a,tiltAfter=pitch;update(.02);ok(yawAfter===a&&tiltAfter===pitch,'no drift after release')
-ev('down',3,660,170);ev('move',3,580,120);update(.02);ok(a>yawAfter&&pitch>tiltAfter,'reverse drag directions');ev('cancel',3,580,120)
-pref.reverseY=pref.reverseX=true;let upside=pitch,leftside=a
-ev('down',4,555,100);ev('move',4,601,122);ev('up',4,601,122);ok(pitch>upside&&a>leftside,'independent alternate axes');pref.reverseY=pref.reverseX=false
+ev('down',3,660,170);ev('move',3,580,120);update(.02);ok(a<yawAfter&&pitch<tiltAfter,'reverse drag directions');ev('cancel',3,580,120)
+pref.invertY=pref.invertX=true;let upside=pitch,leftside=a
+ev('down',4,555,100);ev('move',4,601,122);ev('up',4,601,122);ok(pitch<upside&&a<leftside,'independent alternate axes');pref.invertY=pref.invertX=false
 beginVoyage();arrive();P.bag.food=1;P.water=20;hydrate(P);ok(!('water' in P)&&!P.bag.food&&!things.some(t=>['water','food'].includes(t.id)),'retire legacy supplies')
 bag();ok(!$('item-water'),'clean bag');click('Return')
 route('journal');ok(mode=='read'&&P.read.length==1,'read diary');click('Return')
@@ -284,3 +284,19 @@ try{
  pauseGame();click('Menu');ok(JSON.stringify(db.run)===existing,'practice preserves campaign');click('Continue Adventure');ok(P.i===3,'campaign resumed after practice')
  console.error('CAMPAIGN TOTAL '+count)
 }catch(e){console.error('FAILED PLAY '+e.stack)}
+try{
+ let initialYaw=a
+ for(let [dx,dy] of [[80,0],[-80,0],[0,40],[0,-40],[60,-30],[-60,30],[50,50],[-50,-50]]){
+  let before=a,oldPitch=pitch
+  queueLook(dx,dy,true);easeLook(.025)
+  ok(Math.sign(a-before)===Math.sign(dx)&&Math.sign(pitch-oldPitch)===Math.sign(dy),'look '+dx+' '+dy)
+  easeLook(1)
+ }
+ let old=pref.mouseSpeed,base=a;pref.mouseSpeed=2;queueLook(25,0,true);easeLook(1)
+ let slow=a-base;base=a;pref.mouseSpeed=8;queueLook(25,0,true);easeLook(1)
+ ok(abs(a-base-4*slow)<.00001,'mouse sensitivity ratio');pref.mouseSpeed=old
+ let n=a;lockState(true);relativeLook(innerWidth,innerHeight);easeLook(.02);ok(a===n,'capture warp rejected')
+ relativeLook(11,5);easeLook(.02);ok(a>n,'relative delta');n=a;lockState(false);relativeLook(80,0);easeLook(.02);ok(a===n,'unlock clears pending motion')
+ queueLook(90,10,true);restart();update(.01);ok(a===-pi/2&&pitch===0,'checkpoint resets look')
+ console.error('LOOK TOTAL '+count)
+}catch(e){console.error('FAILED LOOK '+e.stack)}

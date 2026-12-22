@@ -62,5 +62,5 @@ function frame(now){
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()
  else if(mode==='sea')pilot(dt);else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
 }
-document.title=brand.title;onresize=()=>{resize();if(!active&&mode!='home')render();if(mode=='chart')drawMap()}
+document.title=brand.title;onresize=()=>{release();resize();if(!active&&mode!='home')render();if(mode=='chart')drawMap()}
 hydrate(fresh());layout();cinema('launch');requestAnimationFrame(frame)
