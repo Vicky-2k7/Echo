@@ -115,12 +115,13 @@ function sequence(name){
  shot=name;release();active=false;mode='sequence';elapsed=0
  $('menu').hidden=$('hud').hidden=true;paper.hidden=false
  sound(name==='rise'?108:76,1.8,.17,name==='flight'?24:295)
- if(name==='rise')chorus(14.5,12.5,1)
+ if(name==='rise')mournerCry(14.5,12.5)
 }
 function cutFrame(){
  let old=[x,y,a,pitch,P.time],t=min(1,elapsed/3.6),rise=shot==='rise',flight=shot==='flight'
  if(rise){x=14.5;y=14.2-t*.74;a=-pi/2;pitch=.16-.24*t;echo.well=3*(1-t)}
- else{x=14.5+sin(t*pi)*.6;y=flight?22.8:20.7-t*5;a=-pi/2;pitch=.02-t*.12}
+ else if(flight){x=14.5+sin(t*pi)*.6;y=22.8;a=-pi/2;pitch=.02-t*.12}
+ else{x=14.5;y=18-t*10;a=-pi/2;pitch=-.18-.085*t}
  P.time+=elapsed;coast.draw();[x,y,a,pitch,P.time]=old
  let b=brush,w=paper.width,h=paper.height
  b.clearRect(0,0,w,h);b.fillStyle='#05090e';b.fillRect(0,0,w,.11*h);b.fillRect(0,.84*h,w,.16*h)

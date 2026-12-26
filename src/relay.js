@@ -39,7 +39,17 @@ function startHelp(r){
 function spawnFallen(){
  if(!rescue||rescue.carry||P.layer!==rescue.point[1])return
  let [,,u,v]=rescue.point
- if(wall(u,v)){u=14;v=16}
+ // A loss on top of a collectible must leave a clear rescue prompt.
+ const open=(i,j)=>!wall(i,j)&&!furnished(i+.5,j+.5)&&!things.some(t=>floor(t.u)===i&&floor(t.v)===j)
+ if(!open(u,v)){
+  let q=[[u,v]],seen=new Set()
+  for(let [i,j] of q){
+   if(seen.has(i+j*29))continue
+   seen.add(i+j*29)
+   if(open(i,j)){u=i;v=j;break}
+   for(let p of [[i+1,j],[i-1,j],[i,j-1],[i,j+1]])if(!wall(...p))q.push(p)
+  }
+ }
  add('fallen',u,v,'Stabilize explorer','person',.9)
 }
 async function finishHelp(){

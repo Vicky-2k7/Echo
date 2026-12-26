@@ -1,7 +1,7 @@
 let left=null,right=null,rx,ry,ox,oy
 // +X is east, +Y south. Yaw increases clockwise from east. Positive pitch is down.
 // Browser dx/dy already match these axes. Invert only on an explicit preference.
-let lookX=0,lookY=0,locked=false,skipWarp=false
+let badMotion=0,pendingLock=false,lookX=0,lookY=0,locked=false,skipWarp=false
 const held=new Set()
 function queueLook(dx,dy,mouse){
  if(!active||!Number.isFinite(dx+dy))return
@@ -17,31 +17,42 @@ function easeLook(dt){
  if(abs(lookY)<.000001)lookY=0
 }
 function resetLook(){lookX=lookY=0;right=null;rx=ry=0}
+// A browser can decline capture while the separate pointer-lock prompt is open.
+// Keep window-level drag handling alive in that case (and on older WebViews).
+function holdPointer(el,e){
+ if(!e.isTrusted||!el.setPointerCapture)return
+ try{el.setPointerCapture(e.pointerId)}catch{}
+}
 function release(){
  resetLook();left=null;held.clear();side=forward=0;$('stick').style.transform=''
- if(document.pointerLockElement)document.exitPointerLock()
+ if(document.pointerLockElement||pendingLock)document.exitPointerLock?.();pendingLock=false
 }
 function lockState(on){
- locked=on;skipWarp=on;resetLook()
+ badMotion=0;pendingLock=false;locked=on;skipWarp=on;resetLook()
  if(on&&!active)document.exitPointerLock?.()
 }
 document.addEventListener('pointerlockchange',()=>lockState(document.pointerLockElement===$('c')))
 document.addEventListener('pointerlockerror',()=>{lockState(false);note('Mouse capture unavailable. Drag to look.')})
 function toggleLock(){
- if(locked)return document.exitPointerLock()
+ if(locked||pendingLock){pendingLock=false;return document.exitPointerLock?.()}
  try{
   if(!$('c').requestPointerLock)throw Error()
-  let promise=$('c').requestPointerLock()
-  promise?.catch(()=>note('Drag to look. Mouse capture unavailable.'))
- }catch{note('Drag to look. Mouse capture unavailable.')}
+  pendingLock=true;let promise=$('c').requestPointerLock()
+  promise?.catch(()=>{pendingLock=false;note('Drag to look. Mouse capture unavailable.')})
+ }catch{pendingLock=false;note('Drag to look. Mouse capture unavailable.')}
 }
 function relativeLook(dx,dy){
  if(!locked||!active)return
- if(skipWarp){
-  skipWarp=false
-  if(abs(dx)>innerWidth*.24||abs(dy)>innerHeight*.24)return
+ // A failed cursor grab may emit a stream of INT_MIN-based coordinates,
+ // even after the first recenter. Never allow one into the saved heading.
+ let warp=skipWarp;skipWarp=false
+ if(!Number.isFinite(dx+dy)||abs(dx)>max(96,innerWidth*(warp?.24:.48))||abs(dy)>max(96,innerHeight*(warp?.24:.6))){
+  if(++badMotion>=3&&document.pointerLockElement){
+   document.exitPointerLock();lockState(false);note('Mouse capture lost · drag to look.')
+  }
+  return
  }
- queueLook(dx,dy,true)
+ badMotion=0;queueLook(dx,dy,true)
 }
 // Locked browsers may fire both mousemove and pointermove. Consume only one.
 document.addEventListener('mousemove',e=>relativeLook(e.movementX,e.movementY))
@@ -64,20 +75,21 @@ function moveStick(e){let dx=e.clientX-ox,dy=e.clientY-oy,r=$('pad').offsetWidth
 onpointerdown=e=>{
  if(!active||e.target.closest('button'))return
  if(locked){if(e.button===0)interact();return}
- if(e.isTrusted&&e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId)
+ holdPointer(e.target,e)
  const cursor=e.pointerType==='mouse'
  let pad=$('pad').getBoundingClientRect()
  if((!cursor||hypot(e.clientX-pad.x-pad.width/2,e.clientY-pad.y-pad.height/2)<pad.width*.66)&&(pref.lefty?innerWidth-e.clientX:e.clientX)<innerWidth*.44&&left===null){left=e.pointerId;let b=$('pad').getBoundingClientRect();ox=b.x+b.width/2;oy=b.y+b.height/2;if(hypot(e.clientX-ox,e.clientY-oy)>b.width*.61){ox=e.clientX;oy=e.clientY}moveStick(e)}
  else if(right===null){right=e.pointerId;rx=e.clientX;ry=e.clientY}
 }
 onpointermove=e=>{
+ if(!active)return
  if(e.pointerId===left)moveStick(e)
  if(!locked&&e.pointerId===right){
   queueLook(e.clientX-rx,e.clientY-ry,e.pointerType==='mouse')
   rx=e.clientX;ry=e.clientY
  }
 }
-onpointercancel=onpointerup=e=>{if(e.pointerId===left){left=null;side=forward=0;$('stick').style.transform=''}if(e.pointerId===right){if(e.type==='pointercancel')lookX=lookY=0;else easeLook(1);right=null}}
+onpointercancel=onlostpointercapture=onpointerup=e=>{if(e.pointerId===left){left=null;side=forward=0;$('stick').style.transform=''}if(e.pointerId===right){if(e.type==='pointercancel')lookX=lookY=0;else easeLook(1);right=null}}
 $('jump').onpointerdown=()=>{if(!air&&P.stamina>10){P.stamina-=10;air=.67;sound(90,.12)}}
 $('turn').onpointerdown=()=>a+=pi
 $('pause').onclick=pauseGame

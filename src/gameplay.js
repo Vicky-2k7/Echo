@@ -93,6 +93,9 @@ function travel(){
 function levelName(n){return 'Level '+(n+1)+' - '+islands[n][0]}
 function ending(){
  let lives=Object.values(P.worlds).filter(w=>w.stranger).length
- show('end','A chest of voices',I[3]+' You saved '+lives+' people. What will you do?',...[[['Return the voices',()=>finish(lives?'The rescued families take the cylinders home. Nell’s song fills the harbor.':'You leave the archive at the deserted pier. Only the gulls answer.')],['Seal the vault',()=>finish('You bury the cylinders beneath the tide. The Mourner lays down her veil. For the first time in a century, the well is silent.')]]])
+ show('end','A chest of voices',I[3]+' The newest cylinder is still warm. Iri’s voice says, “I stayed to keep them safe. Decide who gets to hear us.”',[
+  ['Return the voices',()=>finish(lives?'The people you rescued carry the cylinders home. At dawn Iri names every missing villager. Across the harbour, families answer.':'You leave the cylinders on the pier. Iri calls out the names of the missing. Only the gulls answer, until a light comes on in the village.')],
+  ['Seal the vault',()=>finish('You lower the gold beneath the tide. The Mourner lays down her veil. The well falls silent. On the way home you find Iri’s last message stitched into the sail. “Thank you for keeping our names safe.”')]
+ ])
 }
 function finish(s){P.ending=s;save();award('Keeper of tides');completion()}

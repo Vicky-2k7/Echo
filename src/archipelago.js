@@ -103,6 +103,16 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
     if(type==='pine')evergreen(u+i+.5,v+j+.5,3+rand()*2)
     else tube([u+i+.5,v+j+.5,.32],[u+i+.5,v+j+.5,.97],.69,.36,0x425937,7)
    }
+  }else if(type==='column'&&P.i===9){
+   // Organ pipes, fanned out in groups, form the walls of Mara’s acoustic vault.
+   box(u+w/2,v+h/2,0,w,h,.31,0x41363b)
+   for(let i=0;i<w*3;i++)for(let j=0;j<h;j++){
+    let a=u+.2+i*.33,b=v+j+.53,z=.8+3.5*(.55+.45*cos((i-4)*.65+j*.39))
+    tube([a,b,.31],[a,b,z],.157,.11,0x82553a,7)
+    tube([a,b,z-.14],[a,b,z+.07],.118,.159,bronze,7)
+    ellipse(a,b,z+.08,.109,.109,pine)
+    tube([a,b,.53],[a,b,.62],.171,.167,bronze,6)
+   }
   }else if(type==='column'){
    box(u+w/2,v+h/2,0,w,h,.42,isle.stone)
    for(let a of [-1,1])for(let b of [-1,1]){
@@ -181,7 +191,7 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
   if(n===3)village()
   if(n===5)for(let k of [-1,1])rod([7.5+k,7,0],[7.5,7,4.4],.046,slate)
   if(n===8)for(let s of [-1,1])rod([14.5,3.5,.12],[14.5+9*s,5.5,.12],.026,bronze)
-  if(n===9)for(let i=0;i<22;i++){
+  if(n===9)for(let i=0;i<20;i++){
    let r=i*pi/20;rod([14.5+3*cos(r),3,3*sin(r)],[14.5+3*cos(r+.17),3,3*sin(r+.17)],.27,bronze)
   }
  }
@@ -374,6 +384,14 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
    }
    if(e.sil>0&&!panic)entity(...e.spot,T,true)
   }
+  if(n===9){
+   let span=mode==='sequence'?min(1,elapsed/3.2):S.finale?1:0
+   for(let j=0;j<9;j++){
+    let r=j*pi*2/9+T*.12,q=14.5+cos(r)*(2.16-span*1.94),z=2.96+sin(r)*2.15
+    tube([q,3.1,z-.3],[q,3.1,z+.32],.092,.092,span>0?gold:bronze,8,1.45+span)
+    if(span>0)rod([q,3.1,z],[14.5,3.2,1.8],.011,gold,2)
+   }
+  }
   if(n===9)for(let [u,id] of [[3.5,'westLight'],[25.5,'eastLight']])if(S[id])for(let j=0;j<5;j++)tube([u+.12*cos(j),19.5,0],[u+.16*sin(T*4+j),19.5,.95+.3*sin(T*6+j)],.127,.01,gold,5,2.3)
   if((panic>0||n>=4&&n<=8&&!S.box||shot==='rise'||shot==='flight')&&hypot(x-g[0],y-g[1])<24)entity(...g,T)
   if(y>14)for(let i=0;i<88;i++){
@@ -389,6 +407,7 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
    glowWorld(o.u,o.v,o.kind==='loot'?.23:.75,.39+.06*sin(T*2+o.u),o.kind==='crystal'?'#74e5ffbb':'#ffba537d')
   }
   if(n===3&&S.solved)glowWorld(14.5,12.5,.66,1.65,'#4de7ffd9')
+  if(n===9&&S.finale)glowWorld(14.5,3.5,2.1,3.2,'#ffd384d9')
   if(n===9)for(let u of [3.5,25.5])glowWorld(u,19.5,.78,1.1,'#ff982db5')
   if(n===8||n===5&&rain())rainFX(T,80)
   if(n===6&&S.plate&&!S.lens&&hypot(x-24.5,y-4.5)<1.66){
@@ -401,5 +420,62 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
   if(pref.quality>0)for(let j=0;j<32;j++)oval(ctx,'#eee1bd60',W*(.5+.5*sin(j*3+T*.16-a)),H*((.9+j*.37+T*.042)%1),.84,.84)
   if(e.rift>0)rect(ctx,'rgba(39,26,89,'+min(.36,e.rift*.16)+')',0,0,W,H)
  }
- return {still,moving,atmosphere}
+ function grove(){
+  // Silhouettes of the rock gullies match the original collision rectangles.
+  quad([0,0,0],[29,0,0],[29,22,0],[0,22,0],0x475432,1.15)
+  quad([-10,22,-.05],[40,22,-.05],[40,45,-.05],[-10,45,-.05],0x3b6571)
+  for(let j=0;j<13;j++)box(14.5,20.9+j*.186,-.07,1.68,.178,.09,oak)
+  for(let v=1;v<=21;v++)for(let u=1;u<=27;u++){
+   let a=u+.5,b=v+.5
+   if(wall(u,v)){
+    let h=1.12+.78*rand()
+    tube([a,b,0],[a,b,h],.75,.55,0x44483f,6)
+    tube([a,b,h],[a-.02,b,h+.22],.59,.31,0x4c6037,6)
+    if(rand()<.46)evergreen(a,b,h+2+rand()*3)
+   }else{
+    let edge=abs(a-16.35-.55*sin(v))<1.2&&v>3&&v<19||u>=9&&u<=16&&v===18
+    if(edge)ellipse(a,b,.008,.81,.77,0x8e754b,.71+rand()*.24,7)
+    for(let k=0;k<4&&!edge;k++){
+     let x0=a+rand()-.5,y0=b+rand()-.5
+     for(let r of [-1,1])tri([x0,y0,0],[x0+.064,y0+.046,0],[x0+r*.11,y0+.13,.07+rand()*.18],k%2?0x7b8333:0x394e2c)
+    }
+   }
+  }
+  for(let i=0;i<48;i++)evergreen(i<28?i+.5:i%2?.5:28.5,i<28?.67:i-27,3+rand()*4)
+  // The silver tree at the east edge of the grove splits over the key.
+  let c=0xe0d5ae
+  for(let k=0;k<7;k++){
+   let r=k*.9,u=17.61,v=5.25,w=[u+.28*cos(r),v+.28*sin(r),1.26]
+   tube([u+.33*cos(r),v+.26*sin(r),.04],w,.112,.094,c,6,1.4)
+   let fork=[u+.76*cos(r),v+.71*sin(r),2.18+rand()]
+   tube(w,fork,.116,.057,c,6,1.3)
+   for(let q of [-1,1])tube(fork,[fork[0]+q*.65,fork[1]+.53*sin(r),fork[2]+.83],.071,.008,c,6,1.6)
+   tube([u+.19*cos(r),v+.15*sin(r),.32],[u+.75*cos(r),v+.6*sin(r),.02],.128,.032,c,7,1.2)
+  }
+  for(let [u,v] of pits){
+   ellipse(u,v,.026,.52,.52,0x8c3d1c)
+   ellipse(u,v,.032,.438,.438,0x080a10)
+   for(let i=0;i<13;i++){
+    let r=i*pi/6.5
+    tube([u+.46*cos(r),v+.46*sin(r),.02],[u+.4*cos(r),v+.4*sin(r),.095],.04,.011,0x935439,5)
+   }
+  }
+ }
+ function forestMotion(T){
+  for(let t of things){
+   if(t.id==='task')continue
+   if(t.id==='looseKey'){
+    let p=[17.5,5.47,.33+.045*sin(T*2)]
+    rod(p,[p[0]-.25,p[1],p[2]],.037,gold,2.3)
+    tube(p,[p[0],p[1]+.03,p[2]],.074,.074,gold,8,2.6)
+   }else relic(t,T)
+  }
+ }
+ function forestAir(T){
+  if(!S.box)glowWorld(17.5,5.65,.62,.86,'#ffc65fa9')
+  for(let o of things)if(o.kind==='book'||o.kind==='loot')glowWorld(o.u,o.v,.54,.5,'#ffba68a0')
+  if(rain())rainFX(T,60)
+  for(let i=0;i<10;i++)glowWorld(14.85+sin(i)*1.81,16-1.2*i,.32+.18*sin(i+T),.079,'#fff4b8de')
+ }
+ return {still,moving,atmosphere,grove,forestMotion,forestAir}
 }

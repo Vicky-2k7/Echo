@@ -343,7 +343,7 @@ try{
  console.error('CAMPAIGN TOTAL '+count);walkChapters()
 }catch(e){console.error('FAILED PLAY '+e.stack)}
 try{
- if(!active){beginVoyage();arrive()}
+ if(mode==='final')click('Explore again')
  let initialYaw=a
  for(let [dx,dy] of [[80,0],[-80,0],[0,40],[0,-40],[60,-30],[-60,30],[50,50],[-50,-50]]){
   let before=a,oldPitch=pitch
@@ -355,7 +355,99 @@ try{
  let slow=a-base;base=a;pref.mouseSpeed=8;queueLook(25,0,true);easeLook(1)
  ok(abs(a-base-4*slow)<.00001,'mouse sensitivity ratio');pref.mouseSpeed=old
  let n=a;lockState(true);relativeLook(innerWidth,innerHeight);easeLook(.02);ok(a===n,'capture warp rejected')
+ relativeLook(-2147483107,-2147483447);relativeLook(9830,339);easeLook(.02)
+ ok(n===a,'repeated host cursor warps discarded')
  relativeLook(11,5);easeLook(.02);ok(a>n,'relative delta');n=a;lockState(false);relativeLook(80,0);easeLook(.02);ok(a===n,'unlock clears pending motion')
  queueLook(90,10,true);restart();update(.01);ok(a===-pi/2&&pitch===0,'checkpoint resets look')
  console.error('LOOK TOTAL '+count)
 }catch(e){console.error('FAILED LOOK '+e.stack)}
+
+try{
+ // Adversarial state transitions. These are isolated from the continuous voyage above.
+ const send=(code,down=true)=>document.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code}))
+ home();click('Village · Practice');click('Land')
+ ok(P.practice&&!S.page&&!!db.run.ending,'village replay preserves completed save')
+ at('page');click('Return');pauseGame();click('Restart island');click('Keep exploring');ok(S.page,'cancel restart')
+ pauseGame();click('Restart island');click('Restart island')
+ ok(!S.page&&!S.solved&&!wall(x,y)&&things.some(o=>o.id==='page'),'island restart clears just local progress')
+ ok(furnished(14.5,12.5)&&furnished(8.5,15.5),'well and desk are solid')
+ pose(14.5,14.6);send('KeyW');lapse(.66);send('KeyW',false)
+ ok(y>=13.32&&y<=13.55,'cannot enter well')
+ P.battery=0;send('KeyF');lapse(.15);ok(torch,'village lamp works without a cell')
+ at('page');click('Return');at('furrow');click('Return');ok(S.furrow,'inscription at zero battery')
+ villageEvent();bellAt(14,4);chorus(x-2,y);spatial(260,.45,.12,8,15)
+ ok(!!master&&master.gain.value<=1,'village audio graph')
+ ok(mourningCall?.length===48000,'well cry decoded')
+ let original=[x,y,a];pauseGame();click('Resume')
+ ok(original[0]===x&&original[1]===y&&original[2]===a,'pause keeps position and yaw')
+ S.solved=S.risen=true;g=[x-.42,y];grace=0;P.health=1;stun=0;update(.025)
+ ok(mode==='loss'&&!active,'Mourner can incapacitate')
+ click('Checkpoint');ok(active&&!P.loss&&grace>10&&S.solved&&S.risen,'resume the chase after loss')
+ for(let i=0;i<3;i++){send('KeyD');queueLook(15,-5,true);update(.025);send('KeyD',false)}
+ ok(pitch<0&&a>-pi/2,'camera and strafe during chase')
+ pauseGame();click('Settings');$('p-mouseSpeed').value=3;$('p-mouseSpeed').oninput()
+ $('p-invertX').checked=true;$('p-invertX').oninput();click('Done')
+ let prev=a,oldTilt=pitch;queueLook(50,12,true);update(.025)
+ ok(a<prev&&pitch>oldTilt,'settings invert X alone')
+ pref.mouseSpeed=5;pref.invertX=false;store()
+ home();click('Replay chapter');click(levelName(1));pref.quality=1;layout();render()
+ ok(!!$('c').width,'render 3D forest');pref.quality=0;layout();render()
+ ok($('c').width===480,'forest low setting fallback')
+ home();click('Replay chapter');click(levelName(9));click('Land')
+ at('vault');for(let r of ['Bungalow','Expedition','Forbidden'])click(r)
+ at('eastLight');ok(!S.eastLight&&!S.box,'cannot skip west fire')
+ at('westLight');at('eastLight');paper.click();at('boat');click('Seal the vault')
+ ok(mode==='final'&&!!P.ending&&P.ending!==db.run.ending,'alternative ending in replay')
+ home();click('Continue Adventure');ok(P.ending===db.run.ending&&!P.practice,'resume original ending')
+ for(let i=3;i<10;i++){
+  let p=fresh(i);p.practice=true;hydrate(p);play()
+  if(i===3)S.solved=S.risen=true
+  if(i===4)echo.alarm=4
+  if(i===5)echo.alarm=4
+  if(i===6)torch=true
+  if(i===8)echo.clock=6
+  if(i===9)S.openVault=true
+  if(i===7)echo.clock=Math.atan2(y-g[1],x-g[0])/.93
+  let old=g.slice();lapse(.18);render()
+  ok(!wall(...g)&&hypot(g[0]-old[0],g[1]-old[1])>0,'live enemy navigation '+i)
+ }
+ for(let k of [0,1,2]){
+  pref.quality=k;layout();replay(3);click('Land');render()
+  let times=[]
+  for(let i=0;i<9;i++){
+   let tick=performance.now();queueLook(3,0,true);update(.025);render()
+   times.push(performance.now()-tick)
+  }
+  times.sort((a,b)=>a-b)
+  console.error('RENDER COST '+coast.mode()+' '+W+'x'+H+' median ms '+times[4].toFixed(1)+' worst '+times[8].toFixed(1))
+ }
+ home();console.error('FINAL TOTAL '+count)
+}catch(e){console.error('FAILED REGRESSION '+e.stack)}
+
+// Exercise the mixer offline, independent of the host speaker and autoplay policy.
+async function verifyAudio(){
+ async function measure(cue){
+  let live=[audio,master,noiseBuffer,roomSend,mourningCall],offline=new OfflineAudioContext(2,48000*3.3,48000)
+  try{
+   audio=offline;master=audio.createGain();master.gain.value=.65;master.connect(audio.destination)
+   roomSend=null;mourningCall=null
+   cue()
+  }finally{[audio,master,noiseBuffer,roomSend,mourningCall]=live}
+  let buffer=await offline.startRendering()
+  return [0,1].map(side=>{
+   let data=buffer.getChannelData(side),peak=0,sum=0
+   for(let n of data){peak=max(peak,abs(n));sum+=n*n}
+   return {rms:Math.sqrt(sum/data.length),peak}
+  })
+ }
+ const side=(s,d)=>measure(()=>spatial(775,.93,.25,x-s*d*sin(a),y+s*d*cos(a),false,true))
+ let l=await side(-1,1),r=await side(1,1),far=await side(1,7)
+ let call=await measure(()=>mournerCry(x,y-1))
+ let bell=await measure(()=>bellAt(x,y-1))
+ console.error('AUDIO RMS/PEAK '+JSON.stringify({l,r,far,call,bell}))
+ ok(l[0].rms>l[1].rms&&r[1].rms>r[0].rms,'offline stereo positions')
+ ok(far[1].rms<r[1].rms&&far[1].rms>0,'distance attenuation')
+ ok(call[0].rms>0&&bell[0].rms>0&&[...call,...bell].every(s=>s.peak<1),'audible well cry and bell below full scale')
+ console.error('AUDIO TOTAL '+count)
+}
+verifyAudio().catch(e=>console.error('FAILED SOUND '+e.stack))

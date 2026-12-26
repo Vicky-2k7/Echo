@@ -16,7 +16,7 @@ function stopSea(){
  show('anchor','Engine idle','Your last save is on '+I[0]+'.',[['Keep sailing',()=>{last=performance.now();mode='sea';$('menu').hidden=true;$('helm').hidden=false}],['Return to shore',()=>{sea=null;play()}]])
 }
 for(let el of document.querySelectorAll('#helm [data-steer]')){
- el.onpointerdown=e=>{if(mode!=='sea')return;if(e.isTrusted&&el.setPointerCapture)el.setPointerCapture(e.pointerId);helm.set(e.pointerId,el.dataset.steer)}
+ el.onpointerdown=e=>{if(mode!=='sea')return;holdPointer(el,e);helm.set(e.pointerId,el.dataset.steer)}
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>helm.delete(e.pointerId)
 }
 $('anchor').onclick=stopSea
@@ -37,9 +37,8 @@ function pilot(dt){
  if(s.z>=s.length-1&&abs(s.dock-s.u)<2.6){
   if(s.v>2){s.v=max(0,s.v-dt*11);return drawSea()}
   $('helm').hidden=true;helm.clear();if(P.unlocked<s.n){P.unlocked=s.n;if(P.bag.key)give('key',-1);award('Open sea')}
-  P.i=s.n;sea=null;P.stamina=100;P.layer=0;pose(...start);buildWorld()
+  P.i=s.n;sea=null;P.stamina=100;ttl=gesture=blink=stun=cool=hurt=0;torch=false;P.layer=0;pose(...start);buildWorld()
   grace=13;panic=0;huntIn=25;checkpoint();play();if(P.i===2){ttl=0;return show('district','Pier Nine',I[2]+'<br><br>Get through the north gate. Sprinting draws the dead. Use Pulse if surrounded.',[['Enter street',play]])}
-  torch=low=false;stun=cool=0
   if(P.i>=3)return show('arrival',levelName(P.i),isle.arrival,[['Land',play]])
   note(I[0]+' · '+islandLead()[0],6);return
  }

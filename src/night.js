@@ -37,6 +37,10 @@ function villageEvent(){
 }
 function chapterAudio(dt){
  let e=echo,n=P.i
+ if(P.i===3&&e.quiet<=0&&e.event>.8&&Math.floor(e.clock/4)!==Math.floor((e.clock-dt)/4)){
+  let b=sites.homes[Math.floor(Math.random()*3)]
+  spatial(565,1.65,.063,b.c+.5,b.d,true)
+ }
  e.event-=dt;e.shut-=dt;e.sil-=dt;e.rift-=dt;e.water-=dt;e.quiet-=dt;e.rumble-=dt
  if(wind)wind.gain.setTargetAtTime(e.quiet>0||panic>0?.002:underRoof(x,y)?.004:.009,audio.currentTime,.15)
  if(e.sil>0&&hypot(x-e.spot[0],y-e.spot[1])<2.65)e.sil=0
@@ -105,4 +109,29 @@ function specialHint(t){
  if(P.i===8&&!S.box)return (closeCover()?'Sheltered':(t?.label||'Storm'))+' · '+(charge()<=6?'LOW':charge()>8?'STRIKE IN '+Math.ceil(10-charge()):'HIGH')
  if(P.i===5&&t?.id==='source'&&!S.radio)return 'A silent tarpaulin'
  return t?.label||''
+}
+
+// The key reveal uses one dedicated 16 kHz mono take, packed with G.711 mu-law.
+let mourningCall
+function mournerCry(u,v){
+ if(!master)return
+ if(!pref.horror){spatial(122,.69,.12,u,v);return}
+ if(!mourningCall){
+  let data=atob('__MOURNER__')
+  mourningCall=audio.createBuffer(1,data.length,16000)
+  let wave=mourningCall.getChannelData(0)
+  for(let j=0;j<data.length;j++){
+   let b=(~data.charCodeAt(j))&255
+   let magnitude=(((b&15)*8+132)<<((b>>4)&7))-132
+   wave[j]=(b&128?-1:1)*magnitude/32768
+  }
+ }
+ let node=audio.createBufferSource(),pan=audio.createPanner(),amp=audio.createGain()
+ node.buffer=mourningCall
+ let dx=u-x,dy=v-y
+ pan.setPosition(-dx*sin(a)+dy*cos(a),.06,-dx*cos(a)-dy*sin(a))
+ pan.panningModel='HRTF';pan.refDistance=2
+ amp.gain.value=pref.horror===2?.53:.38
+ node.connect(amp);amp.connect(pan);pan.connect(master)
+ node.start(audio.currentTime+.19);node.onended=()=>pan.disconnect()
 }

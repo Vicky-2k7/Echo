@@ -218,6 +218,36 @@ PASS look 50 50
 PASS look -50 -50
 PASS mouse sensitivity ratio
 PASS capture warp rejected
+PASS repeated host cursor warps discarded
 PASS relative delta
 PASS unlock clears pending motion
 PASS checkpoint resets look
+PASS village replay preserves completed save
+PASS cancel restart
+PASS island restart clears just local progress
+PASS well and desk are solid
+PASS cannot enter well
+PASS village lamp works without a cell
+PASS inscription at zero battery
+PASS village audio graph
+PASS well cry decoded
+PASS pause keeps position and yaw
+PASS Mourner can incapacitate
+PASS resume the chase after loss
+PASS camera and strafe during chase
+PASS settings invert X alone
+PASS render 3D forest
+PASS forest low setting fallback
+PASS cannot skip west fire
+PASS alternative ending in replay
+PASS resume original ending
+PASS live enemy navigation 3
+PASS live enemy navigation 4
+PASS live enemy navigation 5
+PASS live enemy navigation 6
+PASS live enemy navigation 7
+PASS live enemy navigation 8
+PASS live enemy navigation 9
+PASS offline stereo positions
+PASS distance attenuation
+PASS audible well cry and bell below full scale

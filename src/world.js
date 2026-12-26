@@ -86,5 +86,18 @@ const furniture=[
  [[18.56,7.53,.625,.38],[10,6.35,.5,.34],[11,6.35,.5,.34],[18,6.35,.5,.34],[19,6.35,.5,.34]]
 ]
 function furnished(u,v){
+ if(P.i>=3){
+  if(P.i===3&&hypot(u-14.5,v-12.5)<.84)return true
+  for(let b of sites.homes){
+   if(b.type==='temple')continue
+   if(abs(u-b.u-1.55)<.60&&abs(v-b.v-2.4)<1.09)return true
+   if(abs(u-b.c-1.73)<.93&&abs(v-b.v-1.34)<.46)return true
+  }
+  for(let t of things){
+   if(abs(u-t.u)>.68||abs(v-t.v)>.55)continue
+   if(['book','plate','fuse','radio','signal','rune','shrine','crystal','rod','mast','mirror','lens','vault','bath','beacon','ladder','camp'].includes(t.kind))return true
+  }
+  return false
+ }
  return !P.i&&furniture[P.layer].some(([i,j,w,h])=>abs(u-i)<w&&abs(v-j)<h)
 }

@@ -16,7 +16,7 @@ function chapterWorld(line){
  if(!S.edition){
   if(Object.keys(S).length>1&&!rescue){
    // Bell-era maps had different walls. Honour an earned crossing on upgrade.
-   if(S.box&&n===9){S.openVault=true;S.westLight=P.trial>=2}
+   if(S.box&&n===9){S.openVault=true;S.westLight=P.trial>=2;S.box=!!S.finale}
    if(S.box&&n===3)S.gateOpen=true
    pose(...start);P.checkpoint=[...start,0]
   }
@@ -36,7 +36,7 @@ function chapterWorld(line){
  }
  const prop=(id,u,v,label,k='relic')=>add(id,u,v,label,k)
  function road(...points){sites.trails.push(points)}
- g=[[14,8],[23,4],[6,4],[22,5],[24,11],[23,5],[14,4]][n-3].map(z=>z+.5)
+ g=[[14,8],[20,5],[6,4],[22,5],[24,11],[23,5],[14,2]][n-3].map(z=>z+.5)
  echo={clock:0,sil:0,spot:null,shut:0,vocal:0,event:3,quiet:0,rift:0,well:0,face:0,step:0,rumble:1,water:0,indoors:0,alarm:0}
  road([14.5,23],[14.5,19],[13.6,16],[15.4,13],[13.5,9],[14.5,4])
  if(n===3){
@@ -49,10 +49,10 @@ function chapterWorld(line){
   prop('loom',6,7,'A quilt of names','book');prop('oven',22,10,'The last loaf','book')
   prop('furrow',22,18,'Inspect the plough stone','rune');prop('tomb',23,4,'Inspect the nameless grave','rune')
   prop('rite',14,3,'Temple · offering bowls','shrine')
-  prop('well',14,12,'Look into the well','well');prop('arch',14,20,'South arch · sealed passage','arch')
+  prop('well',14,12,'Look into the well','well');prop('arch',14,20,'South arch · village exit','arch')
   if(!S.gateOpen&&!rescue){
    line(1,21,27,1,1)
-   if(y>20.8){pose(14.5,19.65,-2.66);P.checkpoint=[x,y,0]}
+   if(y>20.8){pose(14.5,19.65,-1.99);P.checkpoint=[x,y,0]}
   }
   sites.lamps.push([13.65,12.6,1.19],[21.6,17.95,.82],[23.95,4.55,.88])
  }else if(n===4){
@@ -85,7 +85,7 @@ function chapterWorld(line){
   prop('westLight',3,19,'West fire','beacon');prop('eastLight',25,19,'East fire','beacon')
   road([3,19.5],[14,19.5],[25,19.5])
  }
- prop('camp',12,18,'Rest · checkpoint','camp');prop('bandage',n===6?3:4,17,'Bandage','loot');prop('cell',25,16,'Battery','loot')
+ prop('camp',n===3?16:12,18,'Rest · checkpoint','camp');prop('bandage',n===6?3:4,17,'Bandage','loot');prop('cell',25,16,'Battery','loot')
  prop('boat',14,22,n===9?'Open the archive':'Board skiff','boat')
  if(n===5||n===8){prop('stranger',26,17,'Help the lookout','person');if(S.stranger)prop('cache',3,3,'Salvage tin','loot')}
  spawnFallen()
