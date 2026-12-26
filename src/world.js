@@ -2,13 +2,13 @@ const islands=[
  ['Forgotten Island','The bell keeper','“I put the skiff key back behind Mara’s bells in the west bedroom. Ring them as the day passes.” Below, Iri drew a sun, a gull and a moon.','The first keeper, Mara Venn, hid a brass key in the wall of her house. The bell still answers her.','☀◆☾','#62794d'],
  ['Whispering Forest','The silent grove','Iri buried the key under the white tree on the east side of the long grove. Follow the gold glow. Stand beside the trunk, tap Low, then Use to reach under the roots.','Mara kept the names of those who crossed the strait. The trees learned to repeat them.','◆☾☀','#355e45'],
  ['Pier Nine','The last ferry','Three wardens chained the evacuation gate. The pharmacist kept the green key cold. The medics hid the red one in their ambulance. The night dispatcher took the blue one to the port office. Look for their signs and search in any order.','Iri found the well beneath the pier. Its song woke the dead.','','#526e72'],
- ['Cursed Village','The empty feast','Three hearths remember the dead. Light the cold ones before you ring.','The families fled in a single night. Their shadows stayed for supper.','◆☀☾◆','#916545'],
- ['Hollow Mountains','A split in the sky','Take rope to the north ledge. The survey mark is above the cliff.','The surveyors drilled into a cavern of resonant glass. Each echo held a memory.','☾◆◆☀','#776c62'],
- ['Lost Expedition','The last broadcast','The radio needs a spare cell. Find the expedition camp.','Iri transmitted the names of the missing. Their echoes followed her home, wearing her face.','☀☾◆☀','#807b42'],
- ['Island of Shadows','Borrowed light','The darkroom plate appears only after sunset. Rest at camp to advance time.','The Warden is the last watch of the drowned keepers. They guard the living from the archive.','◆◆☀☾◆','#344850'],
- ['Ancient Ruins','Counterweight','Restore the two stone seals. The eastern seal must wake first.','Mara made a lock from nine bearings. No single captain could open the vault.','☾☀◆☾☀','#887557'],
- ['Forbidden Island','Squall line','The mast collects lightning during a storm. Wait near it or rest at camp.','The last expedition wanted to sell the voices. Iri sank their boat and scattered the bearings.','☀◆☀☾◆☾','#476b61'],
- ['Treasure Island','The keeper’s choice','Read your bearings, then evade the keeper and bring the last bell to shore.','Mara left the archive here for the islands’ children. Its gold cylinders contain the last voices of an entire people.','◆☾☀◆☀☾','#978455']]
+ ['Cursed Village', 'The last supper', 'Follow the diary from the red cottage to the temple.', 'The well still knows every name the Mourner stole.', '', '#916545'],
+ ['Hollow Mountains', 'The singing seam', 'Take the rope to the central ledge.', 'The surveyors found a cavern of resonant glass.', '', '#776c62'],
+ ['Lost Expedition', 'Station Six', 'Find the ceramic fuse and tune the field receiver.', 'Iri transmitted the names of the missing.', '', '#807b42'],
+ ['Island of Shadows', 'A borrowed face', 'Expose the plate and process it in darkness.', 'The photograph holds a second shadow.', '', '#344850'],
+ ['Ancient Ruins', 'The sun engine', 'Route the sun through both mirrors.', 'Mara made a lock from nine bearings.', '', '#887557'],
+ ['Forbidden Island', 'A line to ground', 'Earth both cables before connecting the mast.', 'Iri sank the salvage boat before it reached the archive.', '', '#476b61'],
+ ['Treasure Island', 'The archive', 'Fit the bearings and light the fires.', 'Mara left the archive here for the islands’ children. Its gold cylinders contain the last voices of an entire people.', '', '#978455']]
 const start=[14.5,21.5],size=29
 let maze,things,trees,pits,S,I
 function wall(u,v){return maze[floor(v)]?.[floor(u)]!==0}

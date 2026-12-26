@@ -22,6 +22,16 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
    box(a,v+h/2,0,.95,h,eave,paint)
    box(a,v+h/2,0,1.01,h+.03,.23,slate)
    for(let z=.27;z<eave;z+=.23)box(a,v+h/2,z,1.002,h+.04,.021,pine)
+   // The outer lane has a boarded side window and a patched stone foundation.
+   let sx=a+.512*k,sy=v+2.73
+   box(sx,sy,.65,.026,1.28,.77,0x211f26)
+   for(let j of [-1,1]){
+    box(sx+.036*k,sy+j*.645,.58,.098,.09,.89,oak)
+    box(sx+.036*k,sy,1+j*.408,.11,1.47,.087,pine)
+    for(let l of [0,1])box(sx+.046*k,sy+j*(.13+l*.29),.68,.052,.17,.63,0xf29746,0,.87+.19*j)
+   }
+   for(let z of [.76,1.16])rod([sx+k*.086,sy-.72,z],[sx+k*.095,sy+.68,z+.19],.066,oak)
+   for(let j=0;j<8;j++)box(sx,sy-2.33+.74*j,.01,.064,.705,.14+.12*rand(),isle.stone)
    // Open panes beside the door with plaster above and below the sill.
    let width=span-G-.48,centre=X+k*(G+width*.5)
    box(centre,Y,0,width,.96,.64,paint)
@@ -137,7 +147,12 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
    let a=14.5+k*1.02
    box(a,21.5,0,.35,.55,2.23,0x643526)
    for(let z of [.02,1.79,2.17])box(a,21.5,z,.52,.68,.13,bronze)
-   for(let i=0;i<12;i++)box(14.5+k*(1.8+i),21.5,0,.94,.65,1.16+.1*sin(i),isle.stone)
+   for(let i=0;i<12;i++){
+    let p=14.5+k*(1.8+i)
+    for(let j=0;j<5;j++)box(p+k*(j%2)*.18,21.5,.229*j,.973,.648+.062*rand(),.222,slate,0,.79+.28*rand())
+    box(p,21.5,1.14,1,.84,.076,0x405033)
+    if(i%3!==0)evergreen(p,22.3,2.4+rand()*1.9)
+   }
    rod([14.5+.61*k,12.5,.06],[14.5+.61*k,12.5,1.69],.063,oak)
   }
   box(14.5,21.5,1.85,3.21,.21,.15,oak);box(14.5,21.5,2.23,3.59,.74,.14,pine)

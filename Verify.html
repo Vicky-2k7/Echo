@@ -53,13 +53,13 @@ const islands=[
  ['Forgotten Island','The bell keeper','“I put the skiff key back behind Mara’s bells in the west bedroom. Ring them as the day passes.” Below, Iri drew a sun, a gull and a moon.','The first keeper, Mara Venn, hid a brass key in the wall of her house. The bell still answers her.','☀◆☾','#62794d'],
  ['Whispering Forest','The silent grove','Iri buried the key under the white tree on the east side of the long grove. Follow the gold glow. Stand beside the trunk, tap Low, then Use to reach under the roots.','Mara kept the names of those who crossed the strait. The trees learned to repeat them.','◆☾☀','#355e45'],
  ['Pier Nine','The last ferry','Three wardens chained the evacuation gate. The pharmacist kept the green key cold. The medics hid the red one in their ambulance. The night dispatcher took the blue one to the port office. Look for their signs and search in any order.','Iri found the well beneath the pier. Its song woke the dead.','','#526e72'],
- ['Cursed Village','The empty feast','Three hearths remember the dead. Light the cold ones before you ring.','The families fled in a single night. Their shadows stayed for supper.','◆☀☾◆','#916545'],
- ['Hollow Mountains','A split in the sky','Take rope to the north ledge. The survey mark is above the cliff.','The surveyors drilled into a cavern of resonant glass. Each echo held a memory.','☾◆◆☀','#776c62'],
- ['Lost Expedition','The last broadcast','The radio needs a spare cell. Find the expedition camp.','Iri transmitted the names of the missing. Their echoes followed her home, wearing her face.','☀☾◆☀','#807b42'],
- ['Island of Shadows','Borrowed light','The darkroom plate appears only after sunset. Rest at camp to advance time.','The Warden is the last watch of the drowned keepers. They guard the living from the archive.','◆◆☀☾◆','#344850'],
- ['Ancient Ruins','Counterweight','Restore the two stone seals. The eastern seal must wake first.','Mara made a lock from nine bearings. No single captain could open the vault.','☾☀◆☾☀','#887557'],
- ['Forbidden Island','Squall line','The mast collects lightning during a storm. Wait near it or rest at camp.','The last expedition wanted to sell the voices. Iri sank their boat and scattered the bearings.','☀◆☀☾◆☾','#476b61'],
- ['Treasure Island','The keeper’s choice','Read your bearings, then evade the keeper and bring the last bell to shore.','Mara left the archive here for the islands’ children. Its gold cylinders contain the last voices of an entire people.','◆☾☀◆☀☾','#978455']]
+ ['Cursed Village', 'The last supper', 'Follow the diary from the red cottage to the temple.', 'The well still knows every name the Mourner stole.', '', '#916545'],
+ ['Hollow Mountains', 'The singing seam', 'Take the rope to the central ledge.', 'The surveyors found a cavern of resonant glass.', '', '#776c62'],
+ ['Lost Expedition', 'Station Six', 'Find the ceramic fuse and tune the field receiver.', 'Iri transmitted the names of the missing.', '', '#807b42'],
+ ['Island of Shadows', 'A borrowed face', 'Expose the plate and process it in darkness.', 'The photograph holds a second shadow.', '', '#344850'],
+ ['Ancient Ruins', 'The sun engine', 'Route the sun through both mirrors.', 'Mara made a lock from nine bearings.', '', '#887557'],
+ ['Forbidden Island', 'A line to ground', 'Earth both cables before connecting the mast.', 'Iri sank the salvage boat before it reached the archive.', '', '#476b61'],
+ ['Treasure Island', 'The archive', 'Fit the bearings and light the fires.', 'Mara left the archive here for the islands’ children. Its gold cylinders contain the last voices of an entire people.', '', '#978455']]
 const start=[14.5,21.5],size=29
 let maze,things,trees,pits,S,I
 function wall(u,v){return maze[floor(v)]?.[floor(u)]!==0}
@@ -170,7 +170,7 @@ function chapterWorld(line){
  const n=P.i
  isle=chapters[n-3]
  if(!S.edition){
-  if(Object.keys(S).length>1&&!rescue){
+  if(Object.keys(S).some(k=>k!=='startRead')&&!rescue){
    // Bell-era maps had different walls. Honour an earned crossing on upgrade.
    if(S.box&&n===9){S.openVault=true;S.westLight=P.trial>=2;S.box=!!S.finale}
    if(S.box&&n===3)S.gateOpen=true
@@ -434,7 +434,7 @@ function villageEvent(){
  if(k===0)bellAt(14,5,.17)
  if(k===1){e.shut=2.7;spatial(185,1.4,.19,b.c,b.d);spatial(1350,.82,.14,b.c,b.d,true)}
  if(k===2||k===3){
-  e.spot=k===2?[b.c+2.5,b.d+.28]:[x+6*cos(a),y+6*sin(a)]
+  e.spot=k===2?[b.c+2,b.d+.11]:[x+6*cos(a),y+6*sin(a)]
   if(wall(...e.spot))e.spot=[14.5,9.5]
   e.sil=3.9;chorus(...e.spot)
  }
@@ -537,7 +537,7 @@ function mournerCry(u,v){
  let dx=u-x,dy=v-y
  pan.setPosition(-dx*sin(a)+dy*cos(a),.06,-dx*cos(a)-dy*sin(a))
  pan.panningModel='HRTF';pan.refDistance=2
- amp.gain.value=pref.horror===2?.53:.38
+ amp.gain.value=pref.horror===2?.83:.64
  node.connect(amp);amp.connect(pan);pan.connect(master)
  node.start(audio.currentTime+.19);node.onended=()=>pan.disconnect()
 }
@@ -567,6 +567,16 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
    box(a,v+h/2,0,.95,h,eave,paint)
    box(a,v+h/2,0,1.01,h+.03,.23,slate)
    for(let z=.27;z<eave;z+=.23)box(a,v+h/2,z,1.002,h+.04,.021,pine)
+   // The outer lane has a boarded side window and a patched stone foundation.
+   let sx=a+.512*k,sy=v+2.73
+   box(sx,sy,.65,.026,1.28,.77,0x211f26)
+   for(let j of [-1,1]){
+    box(sx+.036*k,sy+j*.645,.58,.098,.09,.89,oak)
+    box(sx+.036*k,sy,1+j*.408,.11,1.47,.087,pine)
+    for(let l of [0,1])box(sx+.046*k,sy+j*(.13+l*.29),.68,.052,.17,.63,0xf29746,0,.87+.19*j)
+   }
+   for(let z of [.76,1.16])rod([sx+k*.086,sy-.72,z],[sx+k*.095,sy+.68,z+.19],.066,oak)
+   for(let j=0;j<8;j++)box(sx,sy-2.33+.74*j,.01,.064,.705,.14+.12*rand(),isle.stone)
    // Open panes beside the door with plaster above and below the sill.
    let width=span-G-.48,centre=X+k*(G+width*.5)
    box(centre,Y,0,width,.96,.64,paint)
@@ -682,7 +692,12 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
    let a=14.5+k*1.02
    box(a,21.5,0,.35,.55,2.23,0x643526)
    for(let z of [.02,1.79,2.17])box(a,21.5,z,.52,.68,.13,bronze)
-   for(let i=0;i<12;i++)box(14.5+k*(1.8+i),21.5,0,.94,.65,1.16+.1*sin(i),isle.stone)
+   for(let i=0;i<12;i++){
+    let p=14.5+k*(1.8+i)
+    for(let j=0;j<5;j++)box(p+k*(j%2)*.18,21.5,.229*j,.973,.648+.062*rand(),.222,slate,0,.79+.28*rand())
+    box(p,21.5,1.14,1,.84,.076,0x405033)
+    if(i%3!==0)evergreen(p,22.3,2.4+rand()*1.9)
+   }
    rod([14.5+.61*k,12.5,.06],[14.5+.61*k,12.5,1.69],.063,oak)
   }
   box(14.5,21.5,1.85,3.21,.21,.15,oak);box(14.5,21.5,2.23,3.59,.74,.14,pine)
@@ -1333,8 +1348,9 @@ function wakeWash(s,drift){
 // render
 let W,H,depth,ground,gb,buf,px,horizon,sky=0,bob=0
 function resize(){
- W=$('c').width=min([480,720,980][pref.quality],Math.round(innerWidth*(devicePixelRatio||1)))
- H=$('c').height=max(1,Math.round(W*innerHeight/innerWidth));depth=new Float32Array(W)
+ let rw=min([480,720,980][pref.quality],Math.round(innerWidth*(devicePixelRatio||1))),rh=max(1,Math.round(rw*innerHeight/innerWidth))
+ if(W===rw&&H===rh)return
+ W=$('c').width=rw;H=$('c').height=rh;depth=new Float32Array(W)
  ground=art(W>>1,max(1,H>>1),()=>{});gb=ground.getContext('2d');buf=gb.createImageData(ground.width,ground.height);px=buf.data
  $('paper').width=1080;$('paper').height=max(1,Math.round(1080*H/W))
 }
@@ -3262,14 +3278,21 @@ function keyMovement(){
  let m=max(1,hypot(side,forward));side/=m;forward/=m
 }
 document.addEventListener('keydown',e=>{
- if(!active||e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(mode==='sea'){
+  let k={KeyW:'ahead',ArrowUp:'ahead',KeyS:'brake',ArrowDown:'brake',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'}[e.code]
+  if(k){e.preventDefault();helm.set(e.code,k)}
+  if(!e.repeat&&['KeyP','Escape'].includes(e.code))pauseGame()
+  return
+ }
+ if(!active)return
  if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code)){held.add(e.code);keyMovement();e.preventDefault();return}
  if(e.repeat)return
  const ops={KeyL:toggleLock,KeyE:interact,KeyP:pauseGame,Escape:pauseGame,KeyM:()=>chart(play),KeyB:bag,
  KeyF:()=>$('light').onpointerdown(),KeyC:()=>$('duck').onpointerdown(),Space:()=>$('jump').onpointerdown(),KeyQ:()=>$('use').onpointerdown()}
  if(ops[e.code]){e.preventDefault();ops[e.code]()}
 })
-document.addEventListener('keyup',e=>{if(held.delete(e.code))keyMovement()})
+document.addEventListener('keyup',e=>{helm.delete(e.code);if(held.delete(e.code))keyMovement()})
 function moveStick(e){let dx=e.clientX-ox,dy=e.clientY-oy,r=$('pad').offsetWidth*.43,m=max(r,hypot(dx,dy));side=dx/m;forward=-dy/m;$('stick').style.transform='translate('+side*r*(pref.lefty?-1:1)+'px,'+-forward*r+'px)'}
 onpointerdown=e=>{
  if(!active||e.target.closest('button'))return
@@ -3435,9 +3458,9 @@ function bag(){
  for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>!rescue&&['latch','key','rx','medic','port','wellKey','rope'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
 }
 function settings(back){
- let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['mouseSpeed','Mouse sensitivity',1,12],['invertX','Invert horizontal look'],['invertY','Invert vertical look'],['fov','Field of view',68,108],['camera','Camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
- show('prefs','Settings','Changes save automatically. Mouse users can drag or press L to capture. WASD moves, E interacts, P pauses.',[['Done',back]],fields.map(([k,label,l,h])=>'<label>'+label+(Array.isArray(l)?'<select id=p-'+k+'>'+l.map((v,i)=>'<option value="'+(k=='fps'?v:i)+'">'+v+'</option>').join('')+'</select>':h?'<input id=p-'+k+' type=range min='+l+' max='+h+'>':'<input id=p-'+k+' type=checkbox>')+'</label>').join(''))
- for(let [k] of fields){let el=$('p-'+k),prop=el.type=='checkbox'?'checked':'value';el[prop]=pref[k];el.oninput=()=>{pref[k]=prop=='checked'?el.checked:+el.value;layout();unlock();store()}}
+ let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['mouseSpeed','Mouse sensitivity',1,12],['invertX','Invert horizontal look'],['invertY','Invert vertical look'],['fov','Field of view',68,108],['camera','Bungalow camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Bungalow follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
+ show('prefs','Settings','Changes save automatically. Mouse users can drag or press L to capture. WASD moves and steers the skiff. E interacts. P pauses.',[['Done',back]],fields.map(([k,label,l,h])=>'<label>'+label+(Array.isArray(l)?'<select id=p-'+k+'>'+l.map((v,i)=>'<option value="'+(k=='fps'?v:i)+'">'+v+'</option>').join('')+'</select>':h?'<input id=p-'+k+' type=range min='+l+' max='+h+'>':'<input id=p-'+k+' type=checkbox>')+'</label>').join(''))
+ for(let [k] of fields){let el=$('p-'+k),prop=el.type=='checkbox'?'checked':'value';el[prop]=pref[k];el.oninput=()=>{pref[k]=prop=='checked'?el.checked:+el.value;layout();if(mode==='prefs'){if(back===home)landscape(elapsed);else render()}unlock();store()}}
 }
 
 const kit={yaw:pi-.38,height:.49,distance:1.08}
@@ -3564,8 +3587,25 @@ function drawSea(){
  b.save();b.translate(dx,dy);b.scale(k,k)
  oval(b,'#173c3a',0,-.8,35,1.35)
  for(let i=-10;i<=10;i++){
-  let tall=4+sin(i*84+s.n)*1.8
-  b.drawImage(sprites.tree,i*2.9-2,-tall-1,4,tall)
+  let tall=4+sin(i*84+s.n)*1.8,q=i*2.9
+  if(s.n===2){
+   rect(b,'#1c222c',q-1.42,-2*tall,2.8,tall*2)
+   for(let j=2;j<tall*2;j+=1.1)rect(b,j%2<1?'#cf693d':'#354047',q-.67,-j,.92,.51)
+  }else if(s.n===4){
+   path(b,'#43485b',q-6,0,q,-2.4*tall,q+6,0)
+   path(b,'#c5bcb2',q-1.2,-1.92*tall,q,-2.4*tall,q+1.2,-1.92*tall)
+  }else if([7,9].includes(s.n)){
+   rect(b,'#524034',q-.54,-tall,.99,tall)
+   rect(b,'#ae8051',q-.86,-tall,1.65,.38)
+  }else b.drawImage(sprites.tree,q-2,-tall-1,4,tall)
+ }
+ if(s.n===3){
+  rect(b,'#72311f',-5,-5.3,10,4.3)
+  for(let i=0;i<3;i++)path(b,'#312731',-7+i,-5-i*1.67,0,-7.6-i*1.67,7-i,-5-i*1.67)
+  for(let i of [-2,2])oval(b,'#ffbe62',i,-3.9,.27,.49)
+ }
+ if(s.n===9){
+  b.strokeStyle='#dfae58';b.lineWidth=.49;b.beginPath();b.arc(0,-3,6,pi,pi*2);b.stroke()
  }
  path(b,'#885d40',-2,-.65,2,-.65,2.6,0,-2.6,0)
  for(let j of [-1,1]){rect(b,'#422f28',j*2.45-.14,-2,.28,2);oval(b,'#ffcf67',j*2.45,-2,.26,.31)}
@@ -3597,6 +3637,7 @@ function drawSea(){
  rect(b,'#14252a',-13,13,26,31);rect(b,'#9f4730',-11,18,22,4);b.restore()
  let diff=s.dock-s.u,near=s.rocks.find(([u,z])=>z>s.z&&z-s.z<25&&abs(s.u-u)<3.4)
  let hint=s.hit>0?'Rock strike · Steer clear, then hold Ahead':near?'Reef ahead · Steer around the red light':r<20?abs(diff)>2.5?'Dock '+(diff>0?'right →':'← left')+' · '+Math.ceil(abs(diff))+' m':'Between the lights · Slow to dock':s.z<8?'Hold Ahead • steer around red lights':'Aim for the two gold lights'
+ if(s.n===6||s.n===8){rect(b,'#0913364d',0,0,W,H);rainFX(t,68)}
  rect(b,'#06191ee6',0,0,W,H*.18)
  label(b,islands[s.n][0]+'  ·  '+Math.ceil(r)+' m  ·  '+Math.round(s.v*3.6)+' km/h',W/2,H*.075,H*.051)
  label(b,hint,W/2,H*.146,H*.043,near?'#ffad87':'#e2f3e2','sans-serif')
@@ -3612,7 +3653,7 @@ function hand(b,x,y,s,dir){
 }
 const paper=$('paper'),brush=paper.getContext('2d')
 function drawMap(k=1,zoom=0){
- let b=brush,w=paper.width,h=paper.height,p=mode=='chart'&&db.run&&!rescue?db.run:P
+ let b=brush,w=paper.width,h=paper.height,p=mode=='chart'&&db.run&&!rescue&&!P.practice?db.run:P
  b.clearRect(0,0,w,h);rect(b,'#03141b99',0,0,w,h)
  let scale=min(w/1040,h/594)*(.88+.12*k)
  b.save();b.translate(w/2,h*(.5+.65*(1-k)));b.scale(scale,scale)
@@ -3735,6 +3776,11 @@ route('boat');let dock=[x,y,a].join();ok($('choices').children.length===2,'two o
 ok(!S.stranger,'optional survivor skipped');interact();click('Level 2 - Whispering Forest');pilot(.05);ok(P.i===0&&sea.z===0,'boat waits for input')
  helm.set(1,'ahead');for(let j=0;j<110;j++)pilot(.05)
  ok(sea.hit>0&&sea.z<35,'reef stops skiff');pauseGame();click('Return to shore');ok(P.i===0&&active,'cancel sailing')
+ at('boat');click(levelName(1))
+ for(let k of ['KeyW','KeyA'])document.dispatchEvent(new KeyboardEvent('keydown',{code:k}))
+ pilot(.095);ok(sea.z>0&&sea.u<0,'keyboard throttle and steering')
+ document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyP'}));click('Return to shore')
+ ok(!helm.size&&active,'helm input released after pause')
  at('boat');click(levelName(1));pauseGame();click('Keep sailing');cross();ok(P.i==1&&P.unlocked===1&&!P.bag.key,'sailing')
 at('boat');ok($('choices').children.length===1,'locked skiff');click('Escape');sail(0);ok(active&&P.i===1,'reverse travel rejected')
 beginVoyage();arrive()

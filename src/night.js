@@ -28,7 +28,7 @@ function villageEvent(){
  if(k===0)bellAt(14,5,.17)
  if(k===1){e.shut=2.7;spatial(185,1.4,.19,b.c,b.d);spatial(1350,.82,.14,b.c,b.d,true)}
  if(k===2||k===3){
-  e.spot=k===2?[b.c+2.5,b.d+.28]:[x+6*cos(a),y+6*sin(a)]
+  e.spot=k===2?[b.c+2,b.d+.11]:[x+6*cos(a),y+6*sin(a)]
   if(wall(...e.spot))e.spot=[14.5,9.5]
   e.sil=3.9;chorus(...e.spot)
  }
@@ -131,7 +131,7 @@ function mournerCry(u,v){
  let dx=u-x,dy=v-y
  pan.setPosition(-dx*sin(a)+dy*cos(a),.06,-dx*cos(a)-dy*sin(a))
  pan.panningModel='HRTF';pan.refDistance=2
- amp.gain.value=pref.horror===2?.53:.38
+ amp.gain.value=pref.horror===2?.83:.64
  node.connect(amp);amp.connect(pan);pan.connect(master)
  node.start(audio.currentTime+.19);node.onended=()=>pan.disconnect()
 }

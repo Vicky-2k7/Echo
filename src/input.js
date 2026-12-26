@@ -63,14 +63,21 @@ function keyMovement(){
  let m=max(1,hypot(side,forward));side/=m;forward/=m
 }
 document.addEventListener('keydown',e=>{
- if(!active||e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(mode==='sea'){
+  let k={KeyW:'ahead',ArrowUp:'ahead',KeyS:'brake',ArrowDown:'brake',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'}[e.code]
+  if(k){e.preventDefault();helm.set(e.code,k)}
+  if(!e.repeat&&['KeyP','Escape'].includes(e.code))pauseGame()
+  return
+ }
+ if(!active)return
  if(['KeyW','KeyS','KeyA','KeyD'].includes(e.code)){held.add(e.code);keyMovement();e.preventDefault();return}
  if(e.repeat)return
  const ops={KeyL:toggleLock,KeyE:interact,KeyP:pauseGame,Escape:pauseGame,KeyM:()=>chart(play),KeyB:bag,
  KeyF:()=>$('light').onpointerdown(),KeyC:()=>$('duck').onpointerdown(),Space:()=>$('jump').onpointerdown(),KeyQ:()=>$('use').onpointerdown()}
  if(ops[e.code]){e.preventDefault();ops[e.code]()}
 })
-document.addEventListener('keyup',e=>{if(held.delete(e.code))keyMovement()})
+document.addEventListener('keyup',e=>{helm.delete(e.code);if(held.delete(e.code))keyMovement()})
 function moveStick(e){let dx=e.clientX-ox,dy=e.clientY-oy,r=$('pad').offsetWidth*.43,m=max(r,hypot(dx,dy));side=dx/m;forward=-dy/m;$('stick').style.transform='translate('+side*r*(pref.lefty?-1:1)+'px,'+-forward*r+'px)'}
 onpointerdown=e=>{
  if(!active||e.target.closest('button'))return

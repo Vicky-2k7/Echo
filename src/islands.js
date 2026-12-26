@@ -14,7 +14,7 @@ function chapterWorld(line){
  const n=P.i
  isle=chapters[n-3]
  if(!S.edition){
-  if(Object.keys(S).length>1&&!rescue){
+  if(Object.keys(S).some(k=>k!=='startRead')&&!rescue){
    // Bell-era maps had different walls. Honour an earned crossing on upgrade.
    if(S.box&&n===9){S.openVault=true;S.westLight=P.trial>=2;S.box=!!S.finale}
    if(S.box&&n===3)S.gateOpen=true

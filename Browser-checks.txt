@@ -35,6 +35,8 @@ PASS optional survivor skipped
 PASS boat waits for input
 PASS reef stops skiff
 PASS cancel sailing
+PASS keyboard throttle and steering
+PASS helm input released after pause
 PASS steered crossing 1
 PASS sailing
 PASS locked skiff

@@ -55,8 +55,25 @@ function drawSea(){
  b.save();b.translate(dx,dy);b.scale(k,k)
  oval(b,'#173c3a',0,-.8,35,1.35)
  for(let i=-10;i<=10;i++){
-  let tall=4+sin(i*84+s.n)*1.8
-  b.drawImage(sprites.tree,i*2.9-2,-tall-1,4,tall)
+  let tall=4+sin(i*84+s.n)*1.8,q=i*2.9
+  if(s.n===2){
+   rect(b,'#1c222c',q-1.42,-2*tall,2.8,tall*2)
+   for(let j=2;j<tall*2;j+=1.1)rect(b,j%2<1?'#cf693d':'#354047',q-.67,-j,.92,.51)
+  }else if(s.n===4){
+   path(b,'#43485b',q-6,0,q,-2.4*tall,q+6,0)
+   path(b,'#c5bcb2',q-1.2,-1.92*tall,q,-2.4*tall,q+1.2,-1.92*tall)
+  }else if([7,9].includes(s.n)){
+   rect(b,'#524034',q-.54,-tall,.99,tall)
+   rect(b,'#ae8051',q-.86,-tall,1.65,.38)
+  }else b.drawImage(sprites.tree,q-2,-tall-1,4,tall)
+ }
+ if(s.n===3){
+  rect(b,'#72311f',-5,-5.3,10,4.3)
+  for(let i=0;i<3;i++)path(b,'#312731',-7+i,-5-i*1.67,0,-7.6-i*1.67,7-i,-5-i*1.67)
+  for(let i of [-2,2])oval(b,'#ffbe62',i,-3.9,.27,.49)
+ }
+ if(s.n===9){
+  b.strokeStyle='#dfae58';b.lineWidth=.49;b.beginPath();b.arc(0,-3,6,pi,pi*2);b.stroke()
  }
  path(b,'#885d40',-2,-.65,2,-.65,2.6,0,-2.6,0)
  for(let j of [-1,1]){rect(b,'#422f28',j*2.45-.14,-2,.28,2);oval(b,'#ffcf67',j*2.45,-2,.26,.31)}
@@ -88,6 +105,7 @@ function drawSea(){
  rect(b,'#14252a',-13,13,26,31);rect(b,'#9f4730',-11,18,22,4);b.restore()
  let diff=s.dock-s.u,near=s.rocks.find(([u,z])=>z>s.z&&z-s.z<25&&abs(s.u-u)<3.4)
  let hint=s.hit>0?'Rock strike · Steer clear, then hold Ahead':near?'Reef ahead · Steer around the red light':r<20?abs(diff)>2.5?'Dock '+(diff>0?'right →':'← left')+' · '+Math.ceil(abs(diff))+' m':'Between the lights · Slow to dock':s.z<8?'Hold Ahead • steer around red lights':'Aim for the two gold lights'
+ if(s.n===6||s.n===8){rect(b,'#0913364d',0,0,W,H);rainFX(t,68)}
  rect(b,'#06191ee6',0,0,W,H*.18)
  label(b,islands[s.n][0]+'  ·  '+Math.ceil(r)+' m  ·  '+Math.round(s.v*3.6)+' km/h',W/2,H*.075,H*.051)
  label(b,hint,W/2,H*.146,H*.043,near?'#ffad87':'#e2f3e2','sans-serif')

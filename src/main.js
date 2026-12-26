@@ -7,7 +7,7 @@ function hand(b,x,y,s,dir){
 }
 const paper=$('paper'),brush=paper.getContext('2d')
 function drawMap(k=1,zoom=0){
- let b=brush,w=paper.width,h=paper.height,p=mode=='chart'&&db.run&&!rescue?db.run:P
+ let b=brush,w=paper.width,h=paper.height,p=mode=='chart'&&db.run&&!rescue&&!P.practice?db.run:P
  b.clearRect(0,0,w,h);rect(b,'#03141b99',0,0,w,h)
  let scale=min(w/1040,h/594)*(.88+.12*k)
  b.save();b.translate(w/2,h*(.5+.65*(1-k)));b.scale(scale,scale)

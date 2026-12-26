@@ -1,7 +1,8 @@
 let W,H,depth,ground,gb,buf,px,horizon,sky=0,bob=0
 function resize(){
- W=$('c').width=min([480,720,980][pref.quality],Math.round(innerWidth*(devicePixelRatio||1)))
- H=$('c').height=max(1,Math.round(W*innerHeight/innerWidth));depth=new Float32Array(W)
+ let rw=min([480,720,980][pref.quality],Math.round(innerWidth*(devicePixelRatio||1))),rh=max(1,Math.round(rw*innerHeight/innerWidth))
+ if(W===rw&&H===rh)return
+ W=$('c').width=rw;H=$('c').height=rh;depth=new Float32Array(W)
  ground=art(W>>1,max(1,H>>1),()=>{});gb=ground.getContext('2d');buf=gb.createImageData(ground.width,ground.height);px=buf.data
  $('paper').width=1080;$('paper').height=max(1,Math.round(1080*H/W))
 }

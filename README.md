@@ -1,46 +1,75 @@
-# Echo · Undertow 0.11 — Pier Nine
+# Echo · Undertow 0.12
 
-Open Undertow.html in landscape. Choose **Pier Nine · Practice** to play Level 3 on its own. The practice checkpoint lasts until you leave and has no effect on campaign saves or achievements. Use **New Game** for the story, rescues and the ferry to the next island.
+A mobile-first, single-player survival adventure across ten islands. Start with Iri’s map, trace a vanished village and decide what to do with the treasure. Optional rescue missions use a second player on the same device or a private network.
 
-## Pier Nine
+## Start a voyage
 
-Read the evacuation notice at the entrance. Look for the pharmacy cross, the ambulance and the blue port sign. Search in any order. Inspect the clues before choosing a compartment. Use Pause → Journal for the remaining leads. Crouch and turn off the lamp to sneak. Sprinting can attract a pack. A zombie winds up before biting. Step away or use Pulse. Once all three keys are yours, use the north gate and sprint through to the skiff before the alarm draws the dead.
+Open **Undertow.html** in a JavaScript-enabled browser, turn the screen sideways and tap the opening sequence to enable sound. The game and its audio are embedded in the file. A file preview that blocks scripts will not run the game.
 
-Pier Nine replaces the chapel route in Level 3. A previous lens discovery carries over as one key. Releasing the old brass key counts as two, and a completed crossing stays open. Old checkpoints inside this level may move to the street entrance.
+- **New Game** opens the field guide. Scroll down to **Begin adventure**. Replacing an existing campaign requires confirmation.
+- **Village · Practice** starts Level 4 directly. **Pier Nine · Practice** starts Level 3. **Replay chapter** revisits a shore unlocked by the current campaign. These runs keep progression, inventory and awards separate. Leaving practice discards that run.
+- **Continue Adventure** uses browser storage. Stay on the same device, browser and origin. File storage may be isolated by filename or blocked by private browsing. The private relay below offers a consistent browser address.
+- **Pause → Journal** shows the next lead and the clues you have already read. Use **Map** for the order of the islands. **Bag** contains consumable supplies.
+- **Pause → Save** records the current position. The game also saves periodically, at checkpoints and on important discoveries. **Restart island** resets local objectives and restores the bag from arrival. It keeps earlier chapters. A loss offers checkpoint recovery with discoveries intact.
 
-## Controls and sound
+## Controls
 
-Drag the right side to move the scene with your finger. Mouse users can drag anywhere outside the joystick and buttons. Reverse either drag axis independently in Settings. The first island supports a follow camera. Pier Nine is first person. The skiff uses Ahead, Slow and the steering arrows. Escape at the dock leaves your key intact until landing.
+| Action | Phone or tablet | Desktop |
+| --- | --- | --- |
+| Move | Left stick, push forward to sprint | WASD |
+| Look | Swipe the right side | Drag the scene, or press L to toggle mouse capture where supported |
+| Use, search, take, read | Face the object and tap the contextual button | E or the action button |
+| Jump, crouch | Jump, Low | Space, C |
+| Light, stun | Lamp, Pulse | F, Q |
+| Map, inventory, pause | Map, Bag, II | M, B, P |
+| Skiff | Hold Ahead and steer. Brake near the gold lights | W/A/S/D or arrows |
 
-The Warden has a high cry with a delayed second voice. Street zombies have a low rasp. Mild horror softens the Warden cue. The boat wake scales with speed. Sound is synthesized or included in the project. The street and bungalow use original procedural 3D meshes. The other islands use the earlier raycaster.
+Right and up look right and up. In Settings, mouse speed and swipe speed are independent. Both inversion options default to off. For a closer view on Forgotten Island disable **Bungalow follow camera**. The other chapters use first person. Use Low graphics on slower hardware. Change the frame cap, field of view, handedness, button positions, volume, camera bob and horror intensity in Settings. Lightning flashes are optional.
 
-## Building
+## The crossing
 
-Run `python build.py --test` to rebuild the browser game, Android asset and isolated verification page. The explorer mesh in assets is a static editable reference. The game animates its own procedural mesh.
+A dark pit with a rusty rim is a real drop. Walk around it or jump clear. Shards and wire can cause bleeding. Clear them first, or use a bandage in the bag. Use Pulse to stun a nearby threat. At camp you can rest, recharge and set a checkpoint.
 
-## Start playing
-Open Undertow.html in a browser with JavaScript enabled. Turn the phone sideways. Some file previews block scripts or storage. For more reliable saves use the Wi-Fi instructions below. Tap the opening screen to enable sound. Use the same browser, address and port when you return. Local saves do not sync between phones.
+| Level | Shore | What to investigate |
+| --- | --- | --- |
+| 1 | Forgotten Island | Find Iri’s east study diary, repair the west lock and recover the boat key. The attic, cellar and Nell are optional. |
+| 2 | Whispering Forest | Follow the log to the glowing white tree. Crouch, use the roots and take the revealed key at that same spot. |
+| 3 | Pier Nine | Search the pharmacy, ambulance and port office in any order. Open the north gate and outrun the alarm. |
+| 4 | Cursed Village | Read the red house diary. Compare the baker’s and weaver’s accounts with two inscriptions. Use the oil lantern at both stones. The temple and well hold the rest. |
+| 5 | Hollow Mountains | Take the rope to the central cliff. Rest to regain 30 stamina and follow the glass echoes. Running wakes the Listener. |
+| 6 | Lost Expedition | Repair and tune a field receiver, then track the rising signal. Stay out of the drone’s sight. |
+| 7 | Island of Shadows | Time an exposure and carry the glass back to the red darkroom. Keep the lamp off and crouch on the return. |
+| 8 | Ancient Ruins | Redirect a beam with two mirrors. The Surveyor sweeps the crossing. |
+| 9 | Forbidden Island | Ground the cables and connect the mast when the charge is low. Use the canopies for shelter. |
+| 10 | Treasure Island | Align the nine bearings, outrun the Archivist and ignite the fires. Your decision at the chest and any survivors you helped shape the epilogue. |
 
-Start a new game. Tap the introduction to skip. Move with the left stick, push up to sprint and drag the right half to look. Look at objects from about a step away and use the action button. Low crouches and can help avoid the Warden. Pulse buys a few seconds. Jump glowing red holes. The two meters show health and stamina. Open Bag for treatment or batteries. Tap the map to put it away. Pause opens notes and manual saving. Rest in the tent to recover and change your checkpoint.
+At each unlocked departure choose the next island or **Escape** to stay. Steer around red reef lights. Slow between the two gold lights. If you leave during a crossing your save stays on the departure shore. There is no hunger or thirst system.
 
-## First crossing • spoilers
-Go north from the dock. Read the diary in the east study. Take the brass latch from the east study and approach the west door from the central corridor. A side entrance also leads to the west wing. Use the bells in Sun, Gull, Moon order. The cabinet contains a key. Return south to the skiff. The attic has a chart and the cellar has a storm drain. You can spare a bandage for Nell on the northeast beach or walk away. Supplies are finite. Camp restores health and stamina.
+## Optional rescue
 
-## Rescue on a trusted private Wi-Fi network
-Extract the entire folder on a Windows PC with Python 3.10 or later. Run Play.cmd. On other systems set BEACON_BIND to the host's LAN address and run python3 relay.py. Keep the host running. On both phones open http://HOST:8787/ replacing HOST with the host's private Wi-Fi IPv4 address. Avoid guest networks that isolate devices. The Windows launcher binds all interfaces. Do not expose it to the public internet.
+The standalone file and Android shell support local pass-and-play. After a loss select **Pass this phone**. The helper finds medical supplies, reaches the stranded explorer, stabilizes them and escorts them back to the skiff. A checkpoint is always available for solo recovery.
 
-After an actual loss tap Call friend. Share the code privately. The helper picks Rescue a friend at the main menu. Find a bandage on the west beach (at Pier Nine look east of the entrance), locate the person in the named sector or room, stabilize them and carry them back to the skiff. The explorer may close the game after receiving the code. Return via Continue Adventure on the original device. The game polls every four seconds on the loss screen. Pass this phone is local play. Checkpoint resumes without a helper.
+For a private network session, extract the project and run **Play.cmd** on Windows with Python 3.10 or newer. On other systems set the BEACON_BIND environment variable to the host’s private LAN address and run `python3 relay.py` from the project folder. The relay listens on port 8787. Both players must open the same host address in their browsers. Use **Call friend** after a loss and share the code privately. The helper selects **Rescue a friend**. The original player can reopen Continue Adventure while the code is active.
 
-The relay uses plain HTTP and SQLite. Codes expire after seven days. The server records the target coordinates and accepts one winner, trusting the client to perform the extraction. Recovery via checkpoint leaves any previously shared code orphaned until expiry. Previous missions cannot change the new run. The helper's in-progress rescue is temporary. Their own adventure remains saved.
+Use a trusted private network. The Windows launcher binds all interfaces. The relay uses HTTP and SQLite, accepts one winner and trusts the game client to complete the mission. Codes expire after seven days. The server is for private playtests. Keep it off the public internet. There is no matchmaking or hosted multiplayer service.
 
-## Android source
-Open Android in Android Studio with Android SDK 35, JDK 17 and Gradle 8.9 available. The project uses Android Gradle Plugin 8.7.3 and does not bundle a Gradle wrapper. The offline activity loads the same bundled game in a WebView. The offline shell supports local pass-and-play and checkpoints. Use the browser build for the Wi-Fi relay. No signed binary is included. Android compilation, system back handling, device permissions and lifecycle require device validation.
+## Platforms and source
 
-## Source
-Edit src/state.js for the temporary brand. The launcher label is in Android/app/src/main/AndroidManifest.xml. src/world.js holds chapters and layouts. gameplay.js and trials.js contain interactions and objectives. hunt.js handles survival and pursuit. art.js and render.js build the original procedural artwork. input.js, main.js, sound.js, relay.js and ui.js handle the other game systems. Run python3 build.py to regenerate both HTML copies.
+The shipped runtime is HTML, JavaScript, Canvas, WebGL and Web Audio. WebGL is preferred. A software rasterizer is included, with a lighter forest on Low. The browser game and the Android WebView share identical HTML. Android source targets SDK 35 with minimum API 26, JDK 17, Gradle 8.9 and Android Gradle Plugin 8.7.3. Open **Android** in Android Studio with these installed. No wrapper, APK or signing key is included. The offline WebView disables network loads.
+
+Edit **src** and run `python3 build.py --test` from the project folder. It regenerates both copies of Undertow.html and the isolated Verify.html page. Keep all three generated files in sync.
+
+| System | Source |
+| --- | --- |
+| Brand, saved state, campaign and islands | state.js, world.js, islands.js, chapters.js, trials.js |
+| Input, survival, rescue and enemies | input.js, gameplay.js, hunt.js, injury.js, relay.js, street.js, depths.js, warden.js, night.js |
+| Rendering, menus, boat and sound | engine.js, render.js, art.js, urban.js, archipelago.js, main.js, ui.js, sea.js, sound.js |
+| Testing and hosting | verify.js, test_relay.py, relay.py |
+
+## Asset credits
+
+The environment geometry, materials, creature rigs, sky, water effects and particles are built in the project. **assets/Explorer.glb** is the existing static reference exported from the explorer geometry. The runtime animates the procedural model. Sounds are synthesized with Web Audio except for the inherited **audio/ouch.wav** injury cue and **audio/Mourner.mulaw.b64**, an original nonverbal creature effect generated with OpenAI Sound for this project and converted to mono 16 kHz G.711 µ-law. No music or third-party game assets were added. The injury cue matches the earlier Echo and Dusk files byte for byte. The Dusk project notes identify it as a synthetic reaction.
 
 ## Verification
 
-Open Verify.html in a landscape browser. The last console line should include CAMPAIGN TOTAL. Check for any FAILED messages. Browser-checks.txt records the checks run under Qt WebEngine at 844 × 390 with software rendering. The campaign check starts a fresh adventure, walks calculated routes through the first three islands, drives the skiff and arrives in Level 4. It drives the game programmatically. Separate checks simulate touch events and supply state or positions for isolated scenarios. Run `python test_relay.py` for local relay checks.
-
-Physical device speed, haptics, speaker output and Android packaging still need device testing. The scenes use stylized graphics and procedural animation. The included preview, if distributed separately, uses staged game cameras and offline audio rendering.
+Open **Verify.html** in landscape and inspect the browser console. This separate build uses an isolated save slot. Wait for **AUDIO TOTAL** and check for any FAILED messages. Run `python3 test_relay.py` for the relay tests. See [QA.md](QA.md) for results, the limits of the test setup and remaining release work. [Browser-checks.txt](Browser-checks.txt) lists the checks from the browser run.
