@@ -31,14 +31,14 @@ function ambience(){if(wind)wind.gain.value=(inside()?.007:rain()?.029:.014)+sin
  else if(r<.65)sound(inside()?1500:4100,.8,.085,60,pan,true)
  else if(r<.9)sound(inside()?270:2880,.18,.032,inside()?93:3520,pan)
 }
-function spatial(hz,len,level,u,v,noise=false){
+function spatial(hz,len,level,u,v,noise=false,steady=false){
  if(!master)return
  let pan=audio.createPanner(),dx=u-x,dy=v-y,d=dx*cos(a)+dy*sin(a)
  pan.panningModel='HRTF';pan.distanceModel='inverse';pan.refDistance=2;pan.rolloffFactor=.73
  pan.setPosition(-dx*sin(a)+dy*cos(a),.15,-d)
  let s=noise?audio.createBufferSource():audio.createOscillator(),filter=audio.createBiquadFilter(),amp=audio.createGain(),t=audio.currentTime
  if(noise)s.buffer=noiseBuffer
- else{s.frequency.value=hz;s.frequency.exponentialRampToValueAtTime(hz*.62,t+len)}
+ else{s.frequency.value=hz;s.frequency.exponentialRampToValueAtTime(hz*(steady?.997:.62),t+len)}
  filter.frequency.value=noise?hz:1800
  for(let j=.15;j<1;j+=.16)if(wall(x+dx*j,y+dy*j)){filter.frequency.value=min(480,filter.frequency.value);level*=.6;break}
  amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(level,t+.025);amp.gain.exponentialRampToValueAtTime(.0001,t+len)

@@ -10,7 +10,7 @@ function die(why){
 }
 function loss(){
  let l=P.loss
- if(P.practice)return show('loss','Pier Nine · Practice',l.why,[['Checkpoint',restart],['Retry',practiceStreet],['Menu',home]])
+ if(P.practice)return show('loss',I[0]+' · Practice',l.why,[['Checkpoint',restart],['Retry',()=>replay(P.i)],['Menu',home]])
  show('loss','Signal lost',l.why+' Your supplies and discoveries are saved.',[...(net?[['Call friend',()=>publish()]]:[]),['Pass this phone',()=>startHelp({point:l.point,local:true})],['Checkpoint',restart],['Menu',home]])
  if(l.live)msg('Private rescue code • '+l.code)
 }

@@ -6,14 +6,8 @@ function climb(t){
  if(P.stamina<6){play();note('Rest before climbing.');return}
  P.stamina-=6
  if(h!=holds[progress]){play();damage(18,'You slipped from the cliff.');save();return}
- sound(140,.22,.16);if(++progress==holds.length){collect(t);play();note('You found the survey mark.')}else next()
+ sound(140,.22,.16);if(++progress==holds.length){give('rope',-1);collect(t);pose(14.5,10.4);checkpoint();play();note('On the ridge · follow the blue vein.')}else next()
  }]).concat([['Descend',play]]))
  }
  next()
-}
-function trial(){
- if(!S.box||P.i!==9||S.finale||rescue)return
- if(!P.trial){P.trial=1;save()}
- if(P.trial===1){panic=max(panic,4);if(hypot(x-3.5,y-19.5)<1.6){P.trial=2;note('West beacon lit. Reach the east beach.');save()}}
- if(P.trial===2){panic=max(panic,4);if(hypot(x-25.5,y-18.5)<1.6){P.trial=3;S.finale=true;panic=0;note('The vault opens. Return to the skiff.');save()}}
 }

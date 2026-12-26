@@ -42,6 +42,7 @@ PASS reverse travel rejected
 PASS survivor reward
 PASS severe injury
 PASS checkpoint
+PASS injury before bandage
 PASS bandage
 PASS trap
 PASS stabilized
@@ -49,11 +50,8 @@ PASS extraction
 PASS resume after rescue
 PASS graphics preset
 PASS standing clue
-PASS task 1
 PASS key waits on reload 1
 PASS physical pickup 1
-PASS key 1
-PASS forward only 1
 PASS steered crossing 2
 PASS three locks required
 PASS wrong search safe rx
@@ -64,34 +62,13 @@ PASS wrong search safe port
 PASS saved key port
 PASS escape gate opens
 PASS steered crossing 3
-PASS task 3
-PASS key 3
-PASS forward only 3
-PASS steered crossing 4
-PASS task 4
-PASS key 4
-PASS forward only 4
-PASS steered crossing 5
-PASS task 5
-PASS key 5
-PASS forward only 5
-PASS steered crossing 6
-PASS task 6
-PASS key 6
-PASS forward only 6
-PASS steered crossing 7
-PASS task 7
-PASS key 7
-PASS forward only 7
-PASS steered crossing 8
-PASS task 8
-PASS key 8
-PASS forward only 8
-PASS steered crossing 9
-PASS task 9
-PASS key 9
-PASS chase beacons
-PASS ending
+PASS landing 3
+PASS landing 4
+PASS landing 5
+PASS landing 6
+PASS landing 7
+PASS landing 8
+PASS landing 9
 PASS Warden pursuit and injury
 PASS pulse
 PASS jump
@@ -186,6 +163,51 @@ PASS practice entry
 PASS practice checkpoint
 PASS practice preserves campaign
 PASS campaign resumed after practice
+PASS temple before diary
+PASS no early key
+PASS inspection needs lamp
+PASS village clues survived reload
+PASS wrong offerings recoverable
+PASS village changes before key
+PASS live cutscene rise
+PASS well key raised
+PASS well cannot duplicate
+PASS live cutscene flight
+PASS arch released
+PASS completed Cursed Village
+PASS one route and escape 3
+PASS steered crossing 4
+PASS rope required
+PASS cliff traversal
+PASS completed Hollow Mountains
+PASS one route and escape 4
+PASS steered crossing 5
+PASS static rejected
+PASS receiver tuned
+PASS completed Lost Expedition
+PASS one route and escape 5
+PASS steered crossing 6
+PASS eclipse exposed
+PASS completed Island of Shadows
+PASS one route and escape 6
+PASS steered crossing 7
+PASS west mirror can turn first
+PASS completed Ancient Ruins
+PASS one route and escape 7
+PASS steered crossing 8
+PASS storm circuit westRod
+PASS storm circuit eastRod
+PASS storm circuit mast
+PASS completed Forbidden Island
+PASS one route and escape 8
+PASS steered crossing 9
+PASS wrong alignment releases rings
+PASS bearings seated
+PASS live cutscene dawn
+PASS completed Treasure Island
+PASS archive reached
+PASS complete the voyage
+PASS ending persists
 PASS look 80 0
 PASS look -80 0
 PASS look 0 40

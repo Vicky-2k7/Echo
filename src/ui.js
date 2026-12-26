@@ -12,7 +12,7 @@ function home(){
  rescue=null;hydrate(fresh())
  show('home',brand.title,'The islands remember.',[
  ['New Game',()=>db.run?show('confirm','New voyage','Replace the current adventure? Your profile stays.',[['Start over',newGame],['Back',home]]):newGame()],
- ['Continue Adventure',db.run?resume:null],['Pier Nine · Practice',practiceStreet],['Field Guide',()=>fieldGuide(home)],['Island Map',()=>chart(home)],['Settings',()=>settings(home)],['Player Profile',profile],['Achievements',awards],...(net?[['Rescue a friend',join]]:[]),...(nativeShell?[['Exit Game',()=>location.href='meridian:exit']]:window.opener?[['Exit Game',()=>window.close()]]:[]),...(document.fullscreenEnabled?[['Full screen',()=>document.documentElement.requestFullscreen().catch(()=>{})]]:[])])
+ ['Continue Adventure',db.run?resume:null],['Pier Nine · Practice',practiceStreet],['Replay chapter',chapterSelect],['Field Guide',()=>fieldGuide(home)],['Island Map',()=>chart(home)],['Settings',()=>settings(home)],['Player Profile',profile],['Achievements',awards],...(net?[['Rescue a friend',join]]:[]),...(nativeShell?[['Exit Game',()=>location.href='meridian:exit']]:window.opener?[['Exit Game',()=>window.close()]]:[]),...(document.fullscreenEnabled?[['Full screen',()=>document.documentElement.requestFullscreen().catch(()=>{})]]:[])])
 }
 function resume(){hydrate(db.run);if(P.loss)loss();else play()}
 function newGame(){fieldGuide(home,true)}
@@ -25,15 +25,15 @@ function play(){unlock();release();mode='run';active=true;$('menu').hidden=$('pa
 function pauseGame(){
  if(mode==="sea")return stopSea()
  if(!active)return
- save();show('pause','Shelter',leadText()+I[0], [['Resume',play],...(P.i===0?[['Explorer',outfit]]:[]),['Settings',()=>settings(play)],['Journal',journalList],['Field Guide',()=>fieldGuide(play)],...(rescue||P.practice?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
+ save();show('pause','Shelter',leadText()+I[0], [['Resume',play],...(P.i===0?[['Explorer',outfit]]:[]),['Settings',()=>settings(play)],['Journal',journalList],...(rescue?[]:[['Restart island',restartPrompt]]),['Field Guide',()=>fieldGuide(play)],...(rescue||P.practice?[]:[['Save',()=>{save();msg(stored?'Adventure saved':'Storage blocked')}]]),['Menu',home]])
 }
-function journalList(){show('journal','Field notes',leadText()+(P.read.map(s=>s.replace(/</g,'&lt;')).join('<br><br>')||'No documents yet.'),[['Back',play]])}
+function journalList(){show('journal','Field notes',leadText()+(P.read.map(s=>s.replace(/<br>/g,' ').replace(/</g,'&lt;')).join('<br><br>')||'No documents yet.'),[['Back',play]])}
 function profile(){let p=db.run;show('profile','Explorer','Private rescues • '+db.wins+'<br>Islands charted • '+(p?p.unlocked+1:0)+'<br>Survivors helped • '+Object.values(p?.worlds||{}).filter(w=>w.stranger).length+'<br>Documents • '+(p?.read.length||0),[['Back',home]])}
 function awards(){show('awards','Achievements',db.awards.join('<br>')||'Explore the islands to uncover your first title.',[['Back',home]])}
 function bag(){
  show('bag','Field bag','Health '+Math.ceil(P.health)+' • '+['Unhurt','Limping','Severe injury'][P.injury],
  [['Return',play],['Journal',journalList]],Object.entries(P.bag).filter(([k,n])=>n>0).map(([k,n])=>'<div class=row><button id=item-'+k+'>'+items[k][0]+' × '+n+'</button>'+items[k][1]+'</div>').join(''))
- for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>P.i<=2&&!rescue&&['latch','key','rx','medic','port'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
+ for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>!rescue&&['latch','key','rx','medic','port','wellKey','rope'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
 }
 function settings(back){
  let fields=[['volume','Sound',0,100],['sensitivity','Swipe sensitivity',2,10],['mouseSpeed','Mouse sensitivity',1,12],['invertX','Invert horizontal look'],['invertY','Invert vertical look'],['fov','Field of view',68,108],['camera','Camera distance',155,275],['pad','Joystick inset',4,22],['buttons','Action inset',0,7],['quality','Graphics',['Low','Medium','High']],['fps','Frame cap',[24,30,60]],['horror','Horror',['Mild','Standard','Intense']],['sprint','Auto sprint'],['lefty','Left handed'],['follow','Follow camera'],['shake','Camera bob'],['flash','Lightning flashes'],['haptic','Vibration']]
@@ -58,6 +58,7 @@ $('gear').onpointerup=$('gear').onpointercancel=()=>orbitX=null
 
 // Derive guidance from the world so old saves and out-of-order finds stay accurate.
 function islandLead(){
+ if(P.i>=3)return chapterLead()
  if(P.i===2)return streetGoal()
  if(P.i===1){
  let next=islands[P.i+1][0]
@@ -77,7 +78,31 @@ function islandLead(){
  return ['Find Iri’s diary · Bungalow','Iri vanished while hunting the treasure. Her skiff is locked. Search the bungalow’s east study for her diary to learn what guards the boat key.']
 }
 function leadText(){
- if(P.i>2||rescue)return ''
+ if(rescue)return ''
  let [goal,detail]=islandLead()
  return '<b>'+goal+'</b><br>'+detail+'<br><br>'
+}
+function chapterSelect(){
+ let n=db.run?.unlocked||0
+ show('select','Replay chapter','Choose a visited shore. This separate run leaves your saved adventure untouched.',islands.slice(0,n+1).map((s,i)=>[levelName(i),()=>replay(i)]).concat([['Menu',home]]))
+}
+function replay(n){
+ if(n===2)return practiceStreet()
+ let p=fresh(n);p.practice=true
+ if(n===9)for(let i=0;i<9;i++)p.worlds[i]={box:true}
+ hydrate(p)
+ if(n>=3)return show('arrival',levelName(n),isle.arrival,[['Land',play]])
+ play();note(islandLead()[1],6)
+}
+function restartPrompt(){
+ show('restart','Restart this island?','Restore your arrival supplies and reset this island. Earlier crossings and profile awards stay intact.',[['Keep exploring',play],['Restart island',()=>{
+ let n=P.i,bag=S.startBag||{bandage:1},read=P.read.slice(0,S.startRead||0)
+ delete P.worlds[n];delete P.ending;delete P.trial
+ Object.assign(P,{x:14.5,y:21.5,a:-pi/2,layer:0,bag:clone(bag),health:100,stamina:100,battery:85,bleed:0,injury:0,checkpoint:[...start,0],read})
+ hydrate(P);checkpoint();play();note(islandLead()[0],4)
+ }]])
+}
+function completion(){
+ let lives=Object.values(P.worlds).filter(w=>w.stranger).length
+ show('final',P.practice?'Archive replay':'Voyage complete',P.ending+'<br><br>'+ (P.practice?'Your campaign is unchanged.':'10 shores · 9 crossings · '+lives+' rescued<br>Meridian · Undertow'),[['Explore again',play],['Menu',home]])
 }

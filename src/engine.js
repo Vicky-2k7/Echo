@@ -650,6 +650,8 @@ function drawSoftware(data){
  if(P.i===2){
   for(let [u,v,z] of fires)warm+=1.42/(1+(fx-u)**2+(fy-v)**2+(fz-z)**2)
   warm+=.42/(1+(fx-14.5)**2+(fy-18)**2)
+ }else if(P.i>=3){
+ for(let [u,v,z] of sites.lamps)warm+=.72/(.41+(fx-u)**2+(fy-v)**2+(fz-z)**2)
  }else if(!P.layer&&mode!="outfit")for(let lx of [13.6,15.4])warm+=.92/(.58+((fx-lx)**2+(fy-15.94)**2+(fz-1.09)**2)*2)
  let room=mode!='outfit'&&inside(fx,fy),lit=room?(S.fuse?.84:.47)*(panic>0?.8:1):light
  let textile=data===batch,woodTone=data[t+3]>data[t+5]*1.29&&data[t+3]>data[t+4]&&data[t+5]>8
@@ -710,14 +712,15 @@ function setupGPU(){
  uniform float ambient,haze,lamp,house;
  uniform sampler2D sunDepth,material;
  uniform vec2 actor;
- uniform float below,studioMode,town,clock;
+ uniform float below,studioMode,town,clock,chapter;
+ uniform vec3 candles[11];
  uniform vec3 eye,dir;
  varying vec3 world,color;
  void main(){
  vec3 diff=world-eye; float d=length(diff);
  vec2 door=vec2(abs(world.x-14.5)-.9,world.y-15.94);
  float warm=.92/(.58+2.*(dot(door,door)+(world.z-1.1)*(world.z-1.1)));
- bool interior=town<.5&&(below>.5||(world.x>7.&&world.x<22.&&world.y>=4.&&world.y<15.&&world.z<1.74));
+ bool interior=chapter<.5&&town<.5&&(below>.5||(world.x>7.&&world.x<22.&&world.y>=4.&&world.y<15.&&world.z<1.74));
  if(town>.5){
  vec3 q=world-vec3(17.45,9.45,.7);warm=2./(.65+dot(q,q));
  q=world-vec3(6.,11.5,.7);warm+=2./(.65+dot(q,q));
@@ -728,6 +731,13 @@ function setupGPU(){
  q=world-vec3(9.16,16.92,3.28);warm+=2.6/(.65+dot(q,q));
  warm*=.96+.08*sin(clock*5.+world.x);
  q=world-vec3(14.5,18.,.6);warm+=.42/(1.+dot(q,q));
+ }
+ if(chapter>.5){
+ warm=0.;
+ for(int i=0;i<11;i++){
+ vec3 r=world-candles[i];warm+=.85/(.43+dot(r,r));
+ }
+ warm*=.96+.055*sin(clock*7.+world.y);
  }
  float base=interior?house:ambient;
  vec2 tc=(world.xy+world.z*vec2(1.35,.84)+1.)/32.;
@@ -763,6 +773,8 @@ function drawGPU(moving,rebuild){
  let loc=n=>gl.getUniformLocation(program,n)
  for(let [k,v] of Object.entries({eye,dir,right,up}))gl.uniform3fv(loc(k),v)
  for(let [k,v] of Object.entries({ambient:light,haze,lamp:+torch,town:+(P.i===2),clock:T,house:(S.fuse?.91:.58)*(panic>0?.8:1)}))gl.uniform1f(loc(k),v)
+ gl.uniform1f(loc('chapter'),P.i>=3?1:0)
+ if(P.i>=3)gl.uniform3fv(loc('candles[0]'),sites.lamps.concat(Array(11-sites.lamps.length).fill([99,99,99])).flat())
  gl.uniform1f(loc('studioMode'),mode==='outfit'?1:0);gl.uniform1f(loc('below'),P.layer?1:0);gl.uniform2f(loc('actor'),x,y)
  if(rebuild){
  if(!shadowTex){shadowTex=gl.createTexture();grainTex=gl.createTexture()}
@@ -779,7 +791,7 @@ function drawGPU(moving,rebuild){
  if(b===stat)drawTiles(gl);else gl.drawArrays(gl.TRIANGLES,0,v.length/6)
  }
 }
-let urban
+let urban,arch
 function glowWorld(u,v,z,size,color){
  let delta=sub([u,v,z],eye),d=dot(delta,dir)
  if(d<.32||!watcher.clear(x,y,u,v))return
@@ -811,19 +823,24 @@ function streetFX(){
  }
 }
 function draw(){
- const town=P.i===2
+ const town=P.i===2,far=P.i>=3
+ if(far&&!arch)arch=chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld})
  if(town&&!urban)urban=cityMeshes({box,tube,tri,quad,ellipse,rand})
 
  let rebuild=false,studio=mode==="outfit"
  if(!canvas){canvas=document.createElement('canvas');setupGPU();if(!gpu){canvas=document.createElement('canvas');context=canvas.getContext('2d')}}
  if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=new Float32Array(w*h)}}
- if(layer!==maze){batch=[];seed=164;if(town)urban.still();else terrainMesh();scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
+ if(layer!==maze){batch=[];seed=164;if(town)urban.still();else if(far)arch.still();else terrainMesh();scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
  T=P.time;light=.28+.77*day();haze=(rain()?.039:.019)*(inside()?.65:1)
- if(town){light=.61-.085*streetDanger;haze=.018}
+ if(far){
+ light=([.87,.99,.93,.72,1.17,.84,.94][P.i-3]-.25*echo.indoors-(panic>0?.09:0))*(echo.rift>0?.78:1)
+ haze=(P.i===3&&S.solved?.046:P.i===6?.041:.024)*(1-.6*echo.indoors)
+ if(P.i===8&&charge()>8&&pref.flash)light+=.11
+ }else if(town){light=.61-.085*streetDanger;haze=.018}
  else if(!studio&&panic>0)light*=.77+.07*sin(T*2)
  let ca=cos(a),sa=sin(a),dist=0
  bob=motion.crouch*.21+(pref.shake?.048*motion.land:0)
- if(!town&&pref.follow!==false)for(let d=.06;d<(pref.camera/100);d+=.06){if(wall(x-ca*d,y-sa*d))break;dist=d}
+ if(!town&&!far&&pref.follow!==false)for(let d=.06;d<(pref.camera/100);d+=.06){if(wall(x-ca*d,y-sa*d))break;dist=d}
  if(dist<follow)follow=dist
  else follow+=min(dist-follow,.085)
  dist=follow
@@ -839,7 +856,11 @@ function draw(){
  let tilt=studio?0:(fp?-.135:-.169-min(.052,max(0,1.8-dist)*.1))-pitch*1.48
  dir=[ca*cos(tilt),sa*cos(tilt),sin(tilt)];right=[-sa,ca,0];up=cross(dir,right)
  focal=w/(2*Math.tan(pref.fov*pi/360)+pace*.018)
- if(town){
+ if(far){
+ let r=ctx.createLinearGradient(0,0,0,h*.66);r.addColorStop(0,isle.sky);r.addColorStop(1,S.solved?'#276481':isle.horizon);rect(ctx,r,0,0,w,h)
+ let az=-1.27-a
+ if(cos(az)>.2)oval(ctx,'#fee3b9',w/2+focal*Math.tan(az),h/2+focal*(Math.tan(tilt)-.19),h*.062,h*.062)
+ }else if(town){
  let grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#0a1523');grad.addColorStop(.48,'#76524a');grad.addColorStop(1,'#1c222a');rect(ctx,grad,0,0,w,h)
  }else vista(ctx,w,h,T,limit(.5+Math.tan(tilt)*focal/h,.02,.98),light*.8)
  if(studio){
@@ -847,13 +868,14 @@ function draw(){
  grad.addColorStop(0,'#526764');grad.addColorStop(.55,'#12272c');grad.addColorStop(1,'#030c12')
  rect(ctx,grad,0,0,w,h);focal=h*.93
  }
- batch=[];if(town)urban.moving(T);else if(!studio)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
+ batch=[];if(town)urban.moving(T);else if(far)arch.moving(T);else if(!studio)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
  if(gpu&&!gpu.isContextLost())drawGPU(new Float32Array(batch),rebuild)
  else if(context){image.data.fill(0);zbuf.fill(0);drawTiles();drawSoftware(batch);context.putImageData(image,0,0)}
  else {canvas=null;layer=null;gpu=null;return}
  ctx.drawImage(canvas,0,0)
  if(studio)return
- if(town)streetFX()
+ if(far)arch.atmosphere(T)
+ else if(town)streetFX()
  else{
  for(let lx of [13.6,15.4]){
  let q=sub([lx,15.94,1.08],eye),d=dot(q,dir)

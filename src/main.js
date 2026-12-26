@@ -33,7 +33,7 @@ function cinema(name){
  mode=name;active=false;elapsed=0;$('menu').hidden=$('hud').hidden=true;paper.hidden=false
  if(name=='intro'){sound(80,2,.22,145);sound(250,2,.09,48)}
 }
-paper.onclick=()=>{unlock();if(mode=='chart')backMap();else if(mode=='launch')home();else if(mode=='intro')arrive()}
+paper.onclick=()=>{unlock();if(mode=='chart')backMap();else if(mode=='launch')home();else if(mode=='intro')arrive();else if(mode==='sequence')endShot()}
 function arrive(){db.watched=true;save();huntIn=28;play();note('Iri’s skiff is locked. Search her diary for a clue to the boat key.',6)}
 function sequenceFrame(){
  let t=elapsed,w=paper.width,h=paper.height,b=brush
@@ -60,7 +60,7 @@ function frame(now){
  if(active){while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
  render();if(now>uiClock){hud();uiClock=now+95}}
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()
- else if(mode==='sea')pilot(dt);else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
+ else if(mode==='sequence')cutFrame();else if(mode==='sea')pilot(dt);else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
 }
 document.title=brand.title;onresize=()=>{release();resize();if(!active&&mode!='home')render();if(mode=='chart')drawMap()}
 hydrate(fresh());layout();cinema('launch');requestAnimationFrame(frame)

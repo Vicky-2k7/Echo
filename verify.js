@@ -11,7 +11,7 @@ function cross(){
  if(abs(delta)<.3)helm.delete(3);else helm.set(3,delta>0?'right':'left')
  pilot(.04)
  }
- drawSea=paint;if(mode==='district')click('Enter street');ok(active&&waves>300&&waves<1600,'steered crossing '+P.i)
+ drawSea=paint;if(mode==='arrival')click('Land');if(mode==='district')click('Enter street');ok(active&&waves>300&&waves<1600,'steered crossing '+P.i)
 }
 function at(id){let t=things.find(t=>t.id==id);if(!t)throw Error('Missing '+id);x=t.u;y=t.v;interact()}
 function route(id){
@@ -69,22 +69,87 @@ beginVoyage();arrive()
 at('stranger');click('Give bandage');ok(S.stranger&&things.some(t=>t.id=='cache'),'survivor reward');click('Return')
 at('camp');P.health=1;damage(10,'Test injury')
 ok(mode=='loss','severe injury');click('Checkpoint');ok(P.health>=60,'checkpoint')
-damage(20,'hurt');consume('bandage');ok(!P.injury,'bandage');grace=0;[x,y]=pits[0];update(.01);ok(mode=='loss','trap')
+at('bandage');damage(20,'hurt');ok(P.injury===1,'injury before bandage');consume('bandage');ok(!P.injury,'bandage');grace=0;[x,y]=pits[0];update(.01);ok(mode=='loss','trap')
 click('Pass this phone');at('bandage');at('fallen');ok(rescue.carry,'stabilized');at('boat');ok(mode=='found','extraction');click('Continue')
 ok(P===db.run&&S.stranger&&!P.loss,'resume after rescue')
 pauseGame();click('Settings');$('p-quality').value='0';$('p-quality').oninput();click('Done');ok(W==480,'graphics preset')
 pref.quality=1;layout();pose(...start);render();hud();console.error('COMPLETE '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
+function lapse(seconds){
+ for(let j=0;j<seconds*50;j++)if(active)update(.02)
+}
+function walkChapters(){
+ const read=id=>{route(id);click('Return')}
+ const walkOut=()=>{
+  if(P.injury&&P.bag.bandage)consume('bandage')
+  if(P.injury){route('bandage');consume('bandage')}
+  if(P.health<75)route('camp')
+  let n=P.i;ok(S.box&&P.health>0,'completed '+I[0]);route('boat')
+  if(n!==9){ok(mode==='travel'&&$('choices').children.length===2,'one route and escape '+n);click(levelName(n+1));cross();render()}
+ }
+ const finishShot=()=>{ok(mode==='sequence','live cutscene '+shot);elapsed=1.24;cutFrame();paper.click()}
+ render()
+ route('rite');ok(active&&!S.solved,'temple before diary')
+ read('well');ok(!S.risen,'no early key')
+ read('loom');read('oven');read('page')
+ route('tomb');ok(!S.tomb,'inspection needs lamp')
+ $('light').onpointerdown();interact();click('Return');read('furrow')
+ save();resume();ok(S.tomb&&S.furrow&&S.page&&!S.solved,'village clues survived reload')
+ route('rite');for(let w of ['Thread','Seed','Ash','Bread'])click(w)
+ ok(!S.solved&&!P.loss,'wrong offerings recoverable');click('Return');interact()
+ for(let w of ['Seed','Bread','Thread','Ash'])click(w)
+ ok(S.solved&&echo.rift>0&&!S.risen,'village changes before key');render()
+ route('well');finishShot()
+ ok(P.bag.wellKey===1&&S.risen,'well key raised');interact();ok(P.bag.wellKey===1,'well cannot duplicate')
+ if(cool<=0)$('use').onpointerdown()
+ route('arch');finishShot();ok(!P.bag.wellKey&&S.gateOpen&&!wall(14,21),'arch released')
+ walkOut()
+ route('face');ok(!S.face,'rope required');read('rope');route('face');if(mode==='run'){lapse(2.6);interact()}
+ for(let h of ['Left','Right','Right','Left','Right'])click(h)
+ ok(S.face&&y<11,'cliff traversal');read('seam');read('quartz')
+ walkOut()
+ read('spare');route('radio');click('Lock signal');ok(!S.radio,'static rejected')
+ for(let i=0;i<4;i++)click('+ 0.5')
+ click('Lock signal');click('Return');ok(S.radio,'receiver tuned')
+ read('source');walkOut()
+ read('plate');if(torch)$('light').onpointerdown()
+ route('lens');for(let i=0;i<55&&mode==='run';i++){lapse(.05);interact()}
+ ok(S.lens,'eclipse exposed');click('Return');$('duck').onpointerdown();read('fix');$('duck').onpointerdown();walkOut()
+ for(let [id,qty] of [['dawn',3],['sun',2]]){
+  route(id);for(let i=0;i<qty;i++)click('Turn 90°')
+  click('Step back')
+ }
+ ok(S.sunDir===3&&S.dawnDir===0,'west mirror can turn first')
+ read('seal');walkOut()
+ for(let id of ['westRod','eastRod','mast']){
+  route(id)
+  while(mode==='run'&&charge()>6)lapse(.1)
+  if(mode==='run')interact()
+  click('Return');ok(S[id],'storm circuit '+id)
+ }
+ walkOut()
+ route('vault');click('Mountains');ok(!S.openVault,'wrong alignment releases rings')
+ click('Return');interact();click('Bungalow');click('Expedition');click('Forbidden')
+ ok(S.openVault&&!S.box,'bearings seated');route('westLight')
+ if(cool<=0)$('use').onpointerdown()
+ route('eastLight');finishShot();walkOut()
+ ok(mode==='end','archive reached');click('Return the voices')
+ ok(P.ending&&mode==='final','complete the voyage');click('Menu');click('Continue Adventure')
+ route('boat');ok(mode==='final','ending persists')
+ console.error('END TO END '+count)
+}
+
 function paths(){
- let reachable=new Set(),q=[[14,21]]
+ let reachable=new Set(),q=[[14,P.i===3&&!S.gateOpen?19:21]]
  for(let [u,v] of q){if(reachable.has(u+','+v))continue;reachable.add(u+','+v)
  for(let [i,j] of [[u+1,v],[u-1,v],[u,v-1],[u,v+1]])if(!wall(i,j)&&!pits.some(([a,b])=>floor(a)==i&&floor(b)==j))q.push([i,j])}
- for(let t of things)if(!reachable.has([floor(t.u),floor(t.v)].join(',')))throw Error('BLOCKED '+P.i+' '+t.id)
+ for(let t of things)if(!(t.id==="boat"&&P.i===3&&!S.gateOpen)&&!reachable.has([floor(t.u),floor(t.v)].join(',')))throw Error('BLOCKED '+P.i+' '+t.id)
 }
 try{
  beginVoyage();arrive();P.unlocked=1
  for(let n=1;n<10;n++){
  P.i=n;buildWorld();paths();render()
+ if(n>=3){ok(!wall(x,y),"landing "+n);continue}
  if(n===2){
   at('gate');ok(!S.box&&mode==='read','three locks required');click('Return')
   at('orders');click('Return')
@@ -97,17 +162,10 @@ try{
  }
  at('journal');click('Return')
  if(n==1){low=false;at('task');ok(!S.task&&toast.includes('Low'),'standing clue');low=true}
- if(n==3)at('south')
- if(n==3||n==7)at('east')
- if(n==4)at('rope')
- if(n==6)P.time=174
- if(n==8)P.time=pi*8-P.seed
- if(n==9)P.worlds[0]={box:true}
- at('task');if(n==4)for(let h of ['Left','Right','Right','Left','Right'])click(h);ok(S.task,'task '+n)
- if(n>2){at('box');for(let s of I[4])click(s)}if(n<=2){click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n)}ok(S.box,'key '+n);click('Return')
- if(n==9){x=3.5;y=19.5;update(.01);x=25.5;y=18.5;update(.01);ok(S.finale,'chase beacons')} at('boat');if(n<9){ok($('choices').children.length===2&&!$('choices').textContent.includes(islands[n-1][0]),'forward only '+n);click(levelName(n+1));cross()}
+ at('task');click('Return');save();resume();ok(S.rang&&!S.box&&!P.bag.key,'key waits on reload '+n);at('looseKey');ok(P.bag.key===1,'physical pickup '+n);click('Return')
+ at('boat');click(levelName(n+1));cross()
  }
- click('Seal the vault');ok(P.ending,'ending');console.error('FULL '+count)
+console.error('FULL '+count)
 }catch(e){console.error(e.message+' '+e.stack)}
 beginVoyage();arrive()
 try{
@@ -282,9 +340,10 @@ try{
  at('medic');click('Under the stretcher');click('Return');die('Practice loss');click('Checkpoint')
  ok(P.bag.medic===1,'practice checkpoint')
  pauseGame();click('Menu');ok(JSON.stringify(db.run)===existing,'practice preserves campaign');click('Continue Adventure');ok(P.i===3,'campaign resumed after practice')
- console.error('CAMPAIGN TOTAL '+count)
+ console.error('CAMPAIGN TOTAL '+count);walkChapters()
 }catch(e){console.error('FAILED PLAY '+e.stack)}
 try{
+ if(!active){beginVoyage();arrive()}
  let initialYaw=a
  for(let [dx,dy] of [[80,0],[-80,0],[0,40],[0,-40],[60,-30],[-60,30],[50,50],[-50,-50]]){
   let before=a,oldPitch=pitch

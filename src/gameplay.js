@@ -1,4 +1,4 @@
-const items={rx:['Pharmacy key','Green lock · north gate'],medic:['Ambulance key','Red lock · north gate'],port:['Port key','Blue lock · north gate'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
+const items={wellKey:['Well key','Use at the south arch to break the seal'],rx:['Pharmacy key','Green lock · north gate'],medic:['Ambulance key','Red lock · north gate'],port:['Port key','Blue lock · north gate'],bandage:['Bandage','Care · treats a minor injury and adds 22 health'],kit:['Medical kit','Care · clears injuries and adds 58 health'],battery:['Battery','Equipment · restores 55 light'],rope:['Rope','Equipment · use at a ledge'],latch:['Brass latch','Repairs the west bedroom lock at the door'],key:['Brass key','Key · unlocks the next crossing']}
 function give(n,k=1){P.bag[n]=(P.bag[n]||0)+k}
 function consume(n){
  if(!P.bag[n])return
@@ -28,34 +28,24 @@ function ring(seq=''){
  S.box=true;give('key');buildWorld();if(!P.i){grace=2.5;watcher.wake(true)}checkpoint();award('Bell keeper');journal(I[1],P.i?I[3]+' The brass key fits the boat lock.':'Boat key recovered. '+islandLead()[1])}]),['Leave',play]])
 }
 function task(t){
- let ok=true,msg=''
- switch(P.i){
- case 1:
-  if(!low)return note('Tap Low to crouch, then Use at the white roots.',5)
+ if(!low)return note('Tap Low to crouch, then Use at the white roots.',5)
   S.rang=true;collect(t);buildWorld();checkpoint();sound(142,.8,.21,39)
   return journal('Under the white tree',I[3]+'<br><br>You lift a root and uncover a gold key. Tap Return, then Take at this same tree.')
- case 3:ok=S.east&&S.south;msg='Two hearths remain. Look east and south.';break
- case 4:ok=P.bag.rope&&P.stamina>=30;msg='Find rope west of the ridge and recover 30 stamina.';if(ok)P.stamina-=30;break
- case 5:ok=P.bag.battery||P.battery>=20;msg='Recharge with a cell or rest at camp.';if(ok)P.bag.battery?give('battery',-1):P.battery-=20;break
- case 6:ok=day()<.4;msg='Wait until night. Rest advances time.';break
- case 7:ok=S.east;msg='The eastern seal must turn first.';break
- case 8:ok=rain();msg='Wait for rain to carry the current.';break
- case 9:ok=Object.values(P.worlds).filter(w=>w.box).length>=9;msg='You need nine bearings.';break
- }
- if(!ok)return note(msg)
- collect(t);note('The cabinet answers in the distance.',5);sound(155,1,.15,388)
 }
 function interact(){
  if(!active)return
  let t=nearest();if(!t)return
  let id=t.id
  if(P.i===2&&streetUse(t))return
+ if(P.i>=3&&chapterUse(t))return
  if(t.kind=='hazard'){collect(t);note('Sharp debris cleared');return}
  if(id=='fallen'){if(!P.bag.bandage&&!P.bag.kit)return note('A bandage or kit is needed. Search the west beach.')
  give(P.bag.bandage?'bandage':'kit',-1);rescue.carry=true;collect(t);panic=40;return note('Carry them back to the skiff.')}
  if(id=='boat'){
-  if(P.practice)return show('escaped','Pier Nine cleared','Three keys. One way out. Your campaign is unchanged.',[['Replay',practiceStreet],['Menu',home]])
+  if(P.practice&&P.i===2)return show('escaped','Pier Nine cleared','Three keys. One way out. Your campaign is unchanged.',[['Replay',practiceStreet],['Menu',home]])
   if(rescue)return rescue.carry?finishHelp():note('Find the lost explorer first.')
+  if(P.i===9&&P.ending)return completion()
+  if(P.practice&&S.box&&P.i!==9)return show('escaped',I[0]+' cleared','Replay complete. Your campaign is unchanged.',[['Replay',()=>replay(P.i)],['Menu',home]])
   if(!S.box)return travel()
   if(P.i==islands.length-1)return S.finale?ending():note('Light both beach beacons before leaving.')
   return travel()
@@ -75,9 +65,7 @@ function interact(){
   return ring()
  }
 
- if(id=='task'&&P.i==4)return P.bag.rope?climb(t):note('Take the rope on the western ridge.')
  if(id=='task')return task(t)
- if(id=='east'||id=='south'){collect(t);note('The stone warms.');return}
  if(id=='stranger')return show('meet',P.i?'A survivor':'Nell','“I cut my hand on the wreck. Can you spare a bandage? There’s a supply tin under the northwest palms.”',[
  ['Give bandage',()=>{if(!P.bag.bandage)return msg('Look for a bandage on the west beach.');give('bandage',-1);collect(t);buildWorld();award('A stranger’s friend');journal('The crossing '+(P.i+1),'A seat on the return boat is taken. The survivor marked a cache in the northwest.')}],['Return later',play]])
  if(id=='journal'||id=='chart'||id=='diary'||id=='photo'||id=='portrait'){
@@ -99,12 +87,12 @@ function travel(){
  if(rescue)return
  const n=P.i+1
  const ready=S.box&&n<islands.length
- const lead=ready?'Hold Ahead and steer between the gold lights. Escape keeps you here.':P.i<=2?islandLead()[1]:'Find the boat key before sailing.'
+ const lead=ready?'Hold Ahead and steer between the gold lights. Escape keeps you here.':islandLead()[1]
  show('travel',P.i===2?'North pier':'South dock',lead,[...(ready?[[levelName(n),()=>sail(n)]]:[]),['Escape',play]])
 }
 function levelName(n){return 'Level '+(n+1)+' - '+islands[n][0]}
 function ending(){
  let lives=Object.values(P.worlds).filter(w=>w.stranger).length
- show('end','A chest of voices',I[3]+' You saved '+lives+' people. What will you do?',...[[['Return the voices',()=>finish(lives?'The rescued families take the cylinders home. Nell’s song fills the harbor.':'You leave the archive at the deserted pier. Only the gulls answer.')],['Seal the vault',()=>finish('You bury the cylinders beneath the tide. The Warden finally sleeps.')]]])
+ show('end','A chest of voices',I[3]+' You saved '+lives+' people. What will you do?',...[[['Return the voices',()=>finish(lives?'The rescued families take the cylinders home. Nell’s song fills the harbor.':'You leave the archive at the deserted pier. Only the gulls answer.')],['Seal the vault',()=>finish('You bury the cylinders beneath the tide. The Mourner lays down her veil. For the first time in a century, the well is silent.')]]])
 }
-function finish(s){P.ending=s;save();award('Keeper of tides');show('final','The last crossing',s,[['Explore again',play],['Menu',home]])}
+function finish(s){P.ending=s;save();award('Keeper of tides');completion()}

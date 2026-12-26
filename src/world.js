@@ -14,6 +14,8 @@ let maze,things,trees,pits,S,I
 function wall(u,v){return maze[floor(v)]?.[floor(u)]!==0}
 function inside(u=x,v=y){return P.layer||(!P.i&&u>=7&&u<22&&v>=4&&v<15)}
 function terrain(u,v){
+ if(P.i>=3&&underRoof(u,v))return 'wood'
+ if(P.i===3)return v>=20?'stone':u>18&&v>15?'mud':'grass'
  if(P.i===2)return 'stone'
  if(P.layer)return P.layer==1?'stone':'wood'
 
@@ -30,9 +32,12 @@ function buildWorld(){
  resetHaunt();watcher.reset();if(P.stones===undefined)P.stones=3
  stains=[]
  I=islands[P.i];S=P.worlds[P.i]||(P.worlds[P.i]={});things=[];trees=[];pits=[]
+ if(S.startRead===undefined)S.startRead=P.read.length
+ if(P.i<3&&!S.startBag)S.startBag=clone(P.bag)
  maze=Array.from({length:25},(_,v)=>Array.from({length:size},(_,u)=>u==0||v==0||v==24||u==28?9:0))
  function line(u,v,w,h,t=1){for(let j=v;j<v+h;j++)for(let i=u;i<u+w;i++)maze[j][i]=t}
  const hut=(u,v,w,h,t)=>{line(u,v,w,1,t);line(u,v+h-1,w,1,t);line(u,v,1,h,t);line(u+w-1,v,1,h,t);line(u+floor(w/2),v+h-1,1,1,0)}
+ if(P.i>=3){chapterWorld(line);return}
  if(P.i===2){district(line);return}
  if(P.layer){
   for(let j=1;j<24;j++)for(let i=1;i<28;i++)if(i<8||i>20||j<6||j>17)maze[j][i]=P.layer==1?1:2
@@ -56,20 +61,11 @@ function buildWorld(){
   for(let [u,v,kind,h] of [[20.4,8.4,'bed',.95],[10.9,12.8,'chair',.88],[8.5,5.7,'table',1],[13.5,5.5,'stove',1.5],[12.8,17.8,'crate',.45]])trees.push({u,v,kind,h})
   pits=[[11.5,11.5],[5.5,15.5]]
  }else{
-  let layouts=[[],[[5,4,4,10],[12,8,3,10],[18,3,4,10]],[[4,4,6,7],[12,4,5,6],[20,6,5,8]],[[4,4,6,7],[11,7,7,7],[19,4,6,7]],[[6,4,2,14],[11,2,2,12],[16,7,2,13],[21,2,2,12]],[[5,5,7,6],[16,9,6,6]],[[3,8,8,4],[12,4,4,10],[18,12,7,5]],[[6,5,3,4],[12,10,5,5],[18,4,5,6]],[[6,4,4,7],[16,3,3,8],[20,15,4,5]],[[5,4,18,14],[9,7,10,7]]]
-  for(let [u,v,w,h] of layouts[P.i]){if([1,4,8].includes(P.i))line(u,v,w,h);else hut(u,v,w,h,P.i===3?2:1)}
+  for(let [u,v,w,h] of [[5,4,4,10],[12,8,3,10],[18,3,4,10]])line(u,v,w,h)
   function clear(u,v){for(let r=0;r<25;r++)for(let k=-r;k<=r;k++)for(let j=-r;j<=r;j++)if(!wall(u+k,v+j)&&!things.some(o=>o.u==u+k+.5&&o.v==v+j+.5))return [u+k,v+j]}
-  if(P.i===1){
-   if(S.task)S.rang=true
-   if(!S.box)add(S.rang?'looseKey':'task',17,5,S.rang?'Brass key · Tap Take':'White tree · Low then Use',S.rang?'brass':'root',S.rang?.94:2.5)
-  }else{
-   add('box',...clear(14,5),'Keeper’s bells','altar',1.3)
-   add('task',...clear(19,6),['','','','West hearth','Climb ledge','Power radio','Develop plate','West seal','Ground mast','Fit bearings'][P.i],'lamp',1.15)
-  }
+  if(S.task)S.rang=true
+  if(!S.box)add(S.rang?'looseKey':'task',17,5,S.rang?'Brass key · Tap Take':'White tree · Low then Use',S.rang?'brass':'root',S.rang?.94:2.5)
   add('journal',...clear(10,16),'Keeper’s log','book')
-  if([3,7].includes(P.i))add('east',25,9,P.i==3?'East hearth':'East seal','lamp')
-  if(P.i==3)add('south',15,17,'South hearth','lamp')
-  if(P.i==4)add('rope',4,12,'Climbing rope')
   add('chart',...clear(5,5),'Hidden rubbing','book')
   for(let j=0;j<=P.i;j++){let q=clear(4+(j*7+P.i)%20,4+(j*3)%14);pits.push(q.map(z=>z+.5))}
  }

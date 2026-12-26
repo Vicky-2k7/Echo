@@ -35,12 +35,12 @@ function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
  easeLook(dt)
  P.time+=dt;stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
- if(P.i!==2&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
- if(P.i===2){panic=0;huntIn=20}
+ if(P.i<2&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
+ if(P.i>=2){panic=0;huntIn=20}
  else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
  else if(huntIn<0&&grace<=0){huntIn=32+Math.random()*28-P.i;panic=9+P.i+Math.random()*6;note('Something is moving…');sound(90,1,.18,34)}
  haunt(dt);if(!active)return
- trial()
+
  let surface=terrain(x,y),wet=surface=='water'
  let sprint=forward>.76&&pref.sprint&&P.stamina>5&&!low&&!wet
  let speed=(low?1.45:wet?1.95:sprint?5.45:3.05)*(1-P.injury*.13)*(rescue?.carry?.81:1)
@@ -58,11 +58,12 @@ function update(dt){
 
 
  if(wet&&air>0)air=max(0,air-dt);P.stamina=limit(P.stamina+dt*(sprint?-12:wet&&pace>.4?-9:13),0,100)
- if(torch){P.battery=max(0,P.battery-dt*.46);if(!P.battery)torch=false}
+ if(torch&&P.i!==3){P.battery=max(0,P.battery-dt*.46);if(!P.battery)torch=false}
  if(wet&&P.stamina<=0)P.health-=dt*6
  if(P.health<=0)return die('Exhaustion overtook you.')
  air=max(0,air-dt)
- if(!P.i||P.i===2)motion.advance(dt)
+ motion.advance(dt)
+ if(P.i>=3)return chapterTick(dt)
  if(grace<=0&&air<.045&&pits.some(([u,v])=>hypot(x-u,y-v)<.42))return die('You fell into a pit. Go around the dark circle with the rusty rim.')
  if(!P.i)watcher.tick(dt)
  else if(panic>0&&grace<=0&&stun<=0&&!(low&&hypot(g[0]-x,g[1]-y)>4))chase(dt)
