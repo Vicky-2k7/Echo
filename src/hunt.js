@@ -34,7 +34,7 @@ function damage(d,why){
 function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
  easeLook(dt)
- P.time+=dt;stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
+ P.time+=dt;directEvents(dt);stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
  if(P.i<2&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
  if(P.i>=2){if(P.i===2)panic=0;huntIn=20}
  else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()

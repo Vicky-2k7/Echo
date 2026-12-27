@@ -28,7 +28,8 @@ function terrain(u,v){
  return 'grass'
 }
 function add(id,u,v,label,kind='loot',h=.64){if(!S[id])things.push({id,u:u+.5,v:v+.5,label,kind,h})}
-function buildWorld(){
+function buildWorld(){terrainWorld();seedMystery()}
+function terrainWorld(){
  resetHaunt();watcher.reset();if(P.stones===undefined)P.stones=3
  stains=[]
  I=islands[P.i];S=P.worlds[P.i]||(P.worlds[P.i]={});things=[];trees=[];pits=[]
@@ -41,8 +42,9 @@ function buildWorld(){
  if(P.i===2){district(line);return}
  if(P.layer){
   for(let j=1;j<24;j++)for(let i=1;i<28;i++)if(i<8||i>20||j<6||j>17)maze[j][i]=P.layer==1?1:2
+  if(P.layer===1&&(S.trace||rescue?.point[1]===1&&rescue.point[3]<6)){line(10,3,3,4,0);add('negative',11,4,'Salt negative','frame')}
   line(13,7,1,8);line(16,10,4,1)
-  add('return',14,16,'Return downstairs','stairs')
+  add('return',14,16,P.layer===1?'Return upstairs':'Return downstairs','stairs')
   if(P.layer==1){add('diary',9,7,'Read cellar diary','book');add('kit',18,8,'Medical kit');add('tunnel',9,15,'Open storm drain','stairs')}
   else{add('chart',18,7,'Torn chart','book');add('photo',10,11,'Inspect portrait','frame',.95);add('battery',15,8,'Battery')}
   g=[9.5,8.5];spawnFallen();return

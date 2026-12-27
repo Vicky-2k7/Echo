@@ -69,7 +69,7 @@ function soundscape(dt){
  let surf=room?.04:shore,drift=sin(P.time*1.22)+.5*sin(P.time*.687)
  let volumes=[(.19+.068*drift)*surf,(.09+.044*sin(P.time*1.8))*surf,room?.009:wet?.085:.026,room?.117:.009]
  for(let j=0;j<4;j++){
- let {amp,p}=coastLayers[j];amp.gain.setTargetAtTime(active&&P.i===0?volumes[j]*(panic>0?.18:.36):0,t,.29)
+ let {amp,p}=coastLayers[j];amp.gain.setTargetAtTime(active&&!(S.mood?.kind==='hush'&&S.mood.left>0)&&P.i===0?volumes[j]*(panic>0?.18:.36):0,t,.29)
  if(p.pan)p.pan.setTargetAtTime(sin([2.25,1,.12,-1.85][j]-a)*.8,t,.1)
  }
 }

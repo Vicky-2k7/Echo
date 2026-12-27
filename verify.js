@@ -1,6 +1,10 @@
 let count=0
 function ok(v,n){if(!v)throw Error('FAILED '+n);count++;console.error('PASS '+n)}
-function click(t){let e=[...document.querySelectorAll('#choices button')].find(e=>e.textContent==t);if(!e)throw Error(mode+' missing '+t);e.click()}
+function click(t){let e=[...document.querySelectorAll('#choices button')].find(e=>e.textContent==t);if(!e)throw Error(mode+' missing '+t)
+ let sheet=mode==='read'&&$('panel').classList.contains('sheet'),name=sheet&&$('panel').querySelector('h2').textContent
+ if(sheet&&active)throw Error('unpaused '+name)
+ e.click()
+ if(sheet)ok(active&&mode==='run','paper return '+name)}
 function cross(){
  if(mode!=='sea')throw Error('No skiff')
  let waves=0,paint=drawSea;drawSea=()=>{if(waves%90===0)paint()}
@@ -15,10 +19,13 @@ function cross(){
 }
 function at(id){let t=things.find(t=>t.id==id);if(!t)throw Error('Missing '+id);x=t.u;y=t.v;interact()}
 function route(id){
+ if(destination()===id){let guide=guidance();ok(guide.t&&guide.path.length&&guide.path.slice(1).every(([u,v])=>safeCell(floor(u),floor(v))), 'safe route to '+P.i+' '+id)}
+ let useGuide=destination()===id
  let target=things.find(t=>t.id==id),q=[[floor(x),floor(y),[]]],visited=new Set()
  for(let [u,v,path] of q){
  if(visited.has(u+','+v))continue;visited.add(u+','+v)
  if(u==floor(target.u)&&v==floor(target.v)||(target.kind=='door'||furnished(target.u,target.v))&&hypot(target.u-u-.5,target.v-v-.5)<=1.16){
+ if(useGuide)path=guidance().path.slice(1).map(([u,v])=>[floor(u),floor(v)])
  for(let [i,j] of path){let dx=i+.5-x,dy=j+.5-y;a=Math.atan2(dy,dx);forward=.94;let d=hypot(dx,dy),l=0
  while(d>.065&&l++<100){update(.012);if(!active)throw Error('unexpected loss '+id);d=hypot(i+.5-x,j+.5-y)}
  if(l>=100)throw Error('stuck '+id+' at '+x+','+y+' targeting '+i+','+j);forward=0}
@@ -456,3 +463,45 @@ async function verifyAudio(){
  console.error('AUDIO TOTAL '+count)
 }
 verifyAudio().catch(e=>console.error('FAILED SOUND '+e.stack))
+
+// Optional field records must be persistent and independent of objectives.
+try{
+ pref.assist=0
+ for(let i=0;i<10;i++){
+  replay(i);play()
+  let first=destination(),pos=S.traceAt.join(),start=JSON.stringify(maze)
+  ok(tracePath(locate('trace')).length>0,'reachable seal '+i)
+  buildWorld();ok(pos===S.traceAt.join(),'stable discovery position '+i)
+  for(let j=0;j<360;j++){directEvents(1);if(S.mood.left>0&&j%24===0)storyFX()}
+  ok(start===JSON.stringify(maze)&&first===destination()&&locate(first)&&S.mood.recent.length,'event isolation '+i)
+  chart(play);drawMap();$('flip').click();$('flip').click();paper.click()
+  ok(active&&$('flip').hidden,'two chart views '+i)
+  at('trace');let before=[x,y,a,P.time,P.health].join()
+  ok(mode==='read'&&!active&&$('panel').classList.contains('sheet')&&$('panel').textContent.includes(lore[i][1]),'paper paused '+i)
+  document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}));interact()
+  $('panel').scrollTop=300
+  let illustration=$('panel').querySelector('canvas')
+  if(illustration)ok(getComputedStyle(illustration).position==='static'&&illustration.clientWidth<$('panel').clientWidth*.45,'illustration fits paper '+i)
+  let btn=$('choices').firstChild
+  ok(btn.getBoundingClientRect().top>=0&&btn.offsetHeight>=44,'reachable paper return '+i)
+  btn.click()
+  ok(active&&before===[x,y,a,P.time,P.health].join()&&!forward&&S.trace&&first===destination(),'resume without drift '+i)
+  hydrate(JSON.parse(JSON.stringify(P)));restart()
+  ok(S.trace&&!locate('trace')&&P.read.length===1,'reload and checkpoint '+i)
+  journalList();click('▤ '+lore[i][1]);document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}))
+  ok(active&&mode==='run'&&P.read.length===1,'journal escape '+i)
+  torch=false;at('imprint');ok(active&&!S.imprint,'carving needs light '+i)
+  torch=true;at('imprint');click('Return');ok(S.imprint&&P.read.length===2&&destination()===first,'copy carving '+i)
+  if(!i){at('cellar');ok(tracePath(locate('negative')).length>0,'north cellar opened');at('negative');click('Return');ok(S.negative&&P.bag.kit,'hidden negative reward')}
+ }
+ replay(0);at('portrait');click('Return');at('attic');at('photo');click('Return')
+ replay(1);at('chart');click('Return')
+ replay(4);play();at('log');click('Return')
+ replay(2);play();at('port');click('Night locker');click('Return')
+ ok(destination()==='rx'&&guidance().path.length&&streetCount()===1,'out of order street search')
+ for(let value of [1,2,0]){
+  settings(play);let opt=$('p-assist');opt.value=value;opt.oninput();click('Done');hud();chart(play);drawMap();paper.click()
+  ok(pref.assist===value&&active&&destination()==='rx','assist switch '+value)
+ }
+ console.error('FIELD TOTAL '+count)
+}catch(e){console.error('FAILED FIELD '+e.stack)}

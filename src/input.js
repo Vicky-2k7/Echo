@@ -121,12 +121,13 @@ function hud(){
  let t=nearest(),vals=[['♥',P.health,'#ec8872'],['ϟ',P.stamina,'#8ee0cc']]
  $('stats').innerHTML=vals.map(([n,v,c])=>n+'<b><i style="background:'+c+';width:'+Math.ceil(v)+'%"></i></b>').join('')
  $('goal').textContent=rescue?(rescue.carry?'Return to the skiff':'Find the fallen • '+rescue.where):islandLead()[0]
- $('goal').textContent+=trailBearing()
+ if(pref.assist===1&&!rescue)$('goal').textContent+=trailBearing()
 
  let heading=((a*180/pi+90)%360+360)%360
  $('compass').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8]+'  '+floor(heading)+'°'
  $('tip').textContent=P.i>=3?(ttl>0?toast:specialHint(t)):(t?.id==='looseKey'||(P.i===2&&t))?t.label:t?.id==='task'&&P.i===1?(low?'Reach under roots · Use':'Tap Low to crouch'):pits.some(([u,v])=>hypot(x-u,y-v)<1.33)?'Pit nearby · Go around':ttl>0?toast:t?t.label:''
  $('act').hidden=!t;$('act').textContent=t?.kind==='search'?'Search':t?.kind=='loot'||t?.kind=='brass'?'Take':t?.kind=='book'?'Read':'Use'
+ $('tip').style.color='';trailHUD(t)
  $('use').textContent=cool>0?Math.ceil(cool)+'s':'Pulse'
  $('danger').textContent=P.i>=3&&panic>0?(stun>0?'STUNNED':isle.enemy):panic>0&&!P.i?watcher.status():panic>0?(stun>0?'STUNNED':'THE HUNT'):P.bleed>0?'BLEEDING':P.health<40?'INJURED':''
  if(spotted)$('danger').textContent='⚠'

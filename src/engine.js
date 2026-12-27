@@ -480,7 +480,7 @@ function props(){
  box(X+.086*cos(angle)-.347*sin(angle),Y+.086*sin(angle)+.347*cos(angle),.674,.094,.056,.065,0xe0a658,angle)
  }
  for(let o of things.concat(trees)){
- let {u,v,kind,id}=o;if(kind=='tree'||hypot(u-x,v-y)>17)continue
+ let {u,v,kind,id}=o;if(kind==='trace'||kind==='imprint'||kind=='tree'||hypot(u-x,v-y)>17)continue
  let mat=0x784729
  if(kind=="hazard"){for(let j=0;j<9;j++){let r=j*2.4;tri([u+cos(r)*.18,v+sin(r)*.19,.017],[u+cos(r+.7)*.21,v+sin(r+.7)*.2,.017],[u+cos(r)*.067,v+sin(r)*.11,.04+.08*sin(r)**2],j%2?0xb1f1ff:0xac552f,1.6)}continue}
  if(kind=='door')continue
@@ -902,7 +902,7 @@ function draw(){
  grad.addColorStop(0,'#526764');grad.addColorStop(.55,'#12272c');grad.addColorStop(1,'#030c12')
  rect(ctx,grad,0,0,w,h);focal=h*.93
  }
- batch=[];if(town)urban.moving(T);else if(forest){arch.forestMotion(T);if(panic>0)keeper()}else if(far)arch.moving(T);else if(!studio)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
+ batch=[];if(!studio)storyMeshes(box,T);if(town)urban.moving(T);else if(forest){arch.forestMotion(T);if(panic>0)keeper()}else if(far)arch.moving(T);else if(!studio)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
  if(gpu&&!gpu.isContextLost())drawGPU(new Float32Array(batch),rebuild)
  else if(context){image.data.fill(0);zbuf.fill(0);drawTiles();drawSoftware(batch);context.putImageData(image,0,0)}
  else {canvas=null;layer=null;gpu=null;return}
@@ -946,6 +946,7 @@ function draw(){
  let grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#ffc06b2a');grad.addColorStop(.53,'#ffe89406');grad.addColorStop(1,'#0e2c4044');rect(ctx,grad,0,0,w,h)}
  
  }
+ if(!studio){storyFX();worldTrail((u,v,z)=>{let q=sub([u,v,z],eye),d=dot(q,dir);return [w*.5+focal*dot(q,right)/d,h*.5-focal*dot(q,up)/d,d]})}
  let vignette=ctx.createRadialGradient(w*.5,h*.49,h*.22,w*.5,h*.49,w*.58)
  vignette.addColorStop(0,'#0a142100');vignette.addColorStop(1,'#03152857');rect(ctx,vignette,0,0,w,h)
  if(hurt>0)rect(ctx,'rgba(147,21,9,'+max(0,hurt-1.37)*.56+')',0,0,w,h)

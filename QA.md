@@ -1,4 +1,22 @@
-# Undertow 0.12 playtest record
+# Undertow 0.13 • 27 December 2026
+
+## Campaign and navigation
+
+Both browser runs (844 × 390 and 960 × 540) reached AUDIO TOTAL 492 with no failed assertions. Browser-checks.txt records the first run. These are repeated software checks, not independent human playtests. Verify.html uses its own save slot. The continuous run uses movement updates, boat controls and scripted puzzle answers. When the requested target matches the current objective the driver walks the actual guidance path, tests each step against the grid and checks interaction focus. Other scenarios use practice entries, simulated events or direct positioning. The suite includes 53 guided route checks with repeats.
+
+The field tests cover ten paper pickups, the journal, scrolling to Return, Escape, save-state serialization, checkpoint recovery, torch-gated rubbings, the hidden cellar, out-of-order street keys, changing navigation mode and flipping the chart. Each island also runs 360 accelerated director ticks while checking that the objective and maze survive. This samples random events without exhausting their combinations. Existing tests exercise unassisted camera signs, puzzle retries, loss, restarting, practice isolation, crossings and both ending choices.
+
+## Interactive inspection
+
+I looked at the running game on all ten islands using practice entry and Qt WebEngine. On Pier Nine I inspected the opening arrows, read and closed the evacuation order with the pointer, checked the local chart, chose the cold box, verified the new direction and used the 180° button to see the pharmacy exit. Scripted walking and search inputs helped finish the run. The map legend originally had a missing direction glyph, now drawn as a path. A separate check of the torn print found the global game canvas style covering its text. The final build showed both the photo and the lamp rubbing beside readable text. I have not done an unaided human completion of every island or a study with new players.
+
+## Performance and release limits
+
+The software fallback took a median 45.5 ms to render the 720 × 333 sample and 109.1 ms at 960 × 540 in the wider run. These are short headless measurements under shared load. Full resolution is slow without GPU acceleration. Use Low on weaker devices. The shader pair compiled and linked in a separate ES context. The HTTP relay test passed. Audio checks measure generated signals and stereo attenuation. Device speakers, physical multitouch, GPU frame pacing, native pointer capture, Android builds and battery use still need device QA. Lighting events are temporary visual effects. Optional scene fragments use procedural illustrations and reuse motifs. Hints route around fixed obstacles and known traps, never predict enemy movements.
+
+---
+
+# Archived 0.12 playtest record
 
 Tested on 26 December 2026. This is a playable campaign build for evaluation. It has no device certification or store approval.
 

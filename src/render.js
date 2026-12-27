@@ -77,7 +77,7 @@ function render(){
  for(let t of objs){let [pos,base,d]=project(t.u,t.v,tail);if(d<.15||d>[11,17,24][pref.quality]||abs(pos-W/2)>W*.55+f*t.h/d)continue;visible.push([d,pos,base,t])}
  visible.sort((a,b)=>b[0]-a[0])
  for(let [d,pos,base,t] of visible){
- let tree=t.kind=='tree',img=t.kind=='ghost'?ghost:sprites[t.kind];if(!img)continue
+ let tree=t.kind=='tree',img=t.kind=='ghost'?ghost:sprites[['imprint','trace'].includes(t.kind)?'book':t.kind];if(!img)continue
  let h=f*t.h/d,w=h*img.width/img.height;pos+=tree?sin(P.time+t.u)*h*.014:t.kind==='ghost'&&pref.horror&&stun<=0?sin(P.time*2.4)*h*.035:0
  let l=max(0,floor(pos-w/2)),r=min(W,Math.ceil(pos+w/2))
  if(d>0&&depth[limit(floor(pos),0,W-1)]>=d-.1&&pref.quality)oval(ctx,'#09101355',pos,base,w*.43,h*.058)
@@ -91,5 +91,6 @@ function render(){
  if(indoor){for(let q=0;q<18+pref.quality*15;q++)oval(ctx,'#ffe1a844',W*(.5+.48*sin(q*316+P.time*.043)),H*(.5+.46*cos(q*172+P.time*.12)),.8,.8);if(!S.fuse&&pref.flash&&sin(P.time*4)>.96)rect(ctx,'#08060967',0,0,W,H)}
  if(gesture>0||torch){let u=W*.69,v=H*(.91+.16*(gesture>0?cos(gesture*7):0));hand(ctx,u,v,H*.11,1);if(torch)rect(ctx,'#252e2c',u-H*.034,v-H*.15,H*.076,H*.2);if(gesture>0){let img='#e8d6af';rect(ctx,img,u-H*.044,v-H*.135,H*.084,H*.14);if(actionName=='bandage'||actionName=='kit'){rect(ctx,'#953221',u-H*.028,v-H*.076,H*.054,H*.014);rect(ctx,'#953221',u-H*.008,v-H*.097,H*.014,H*.054)}}if(gesture>0)label(ctx,actionName,u,v-H*.18,H*.038)}
 
+ storyFX();worldTrail((u,v,z)=>project(u,v,tail-z))
  if(blink>0)rect(ctx,'rgba(146,230,255,'+blink+')',0,0,W,H)
 }

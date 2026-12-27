@@ -12,7 +12,7 @@ function drawMap(k=1,zoom=0){
  let scale=min(w/1040,h/594)*(.88+.12*k)
  b.save();b.translate(w/2,h*(.5+.65*(1-k)));b.scale(scale,scale)
  b.save();b.scale(max(.02,k),1);b.translate(-470,-260)
- b.drawImage(parchment,0,0)
+ b.drawImage(parchment,0,0);if(localSheet)localMap(b);else{
  label(b,'T H E   S H O A L S',470,54,22,'#67371f')
  let pts=[[100,345],[222,205],[299,365],[390,230],[462,110],[540,280],[610,409],[725,295],[670,124],[831,166]]
  b.strokeStyle='#733a26';b.lineWidth=4;b.setLineDash([7,6]);b.beginPath();for(let [u,v] of pts)b.lineTo(u,v);b.stroke();b.setLineDash([])
@@ -25,15 +25,16 @@ function drawMap(k=1,zoom=0){
  })
  label(b,'N',116,78,18,'#55351b');label(b,'✥',116,149,84,'#61361d');label(b,'×',820,392,41,'#963621')
  label(b,'@  current shore    ·    *  cache to the northwest    ·    ×  vault',469,486,17,'#51301b')
- b.restore();hand(b,-463*k,179,62,-1);hand(b,463*k,179,62,1);b.restore()
+ }b.restore();hand(b,-463*k,179,62,-1);hand(b,463*k,179,62,1);b.restore()
 }
 let backMap,last=performance.now(),nextFrame=0,uiClock=0,elapsed=0
-function chart(back){backMap=back;active=false;release();$('menu').hidden=$('hud').hidden=true;paper.hidden=false;mode='chart';elapsed=0;sound(890,.4,.1,40,0,true)}
+$('flip').onclick=flipChart
+function chart(back){localSheet=back===play;$('flip').hidden=!localSheet;$('flip').textContent='All islands';backMap=back;active=false;release();$('menu').hidden=$('hud').hidden=true;paper.hidden=false;mode='chart';elapsed=0;sound(890,.4,.1,40,0,true)}
 function cinema(name){
  mode=name;active=false;elapsed=0;$('menu').hidden=$('hud').hidden=true;paper.hidden=false
  if(name=='intro'){sound(80,2,.22,145);sound(250,2,.09,48)}
 }
-paper.onclick=()=>{unlock();if(mode=='chart')backMap();else if(mode=='launch')home();else if(mode=='intro')arrive();else if(mode==='sequence')endShot()}
+paper.onclick=()=>{unlock();if(mode=='chart'){$('flip').hidden=true;backMap()}else if(mode=='launch')home();else if(mode=='intro')arrive();else if(mode==='sequence')endShot()}
 function arrive(){db.watched=true;save();huntIn=28;play();note('Iri’s skiff is locked. Search her diary for a clue to the boat key.',6)}
 function sequenceFrame(){
  let t=elapsed,w=paper.width,h=paper.height,b=brush

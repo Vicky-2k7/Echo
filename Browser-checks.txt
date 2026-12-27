@@ -14,10 +14,15 @@ PASS reverse drag directions
 PASS independent alternate axes
 PASS retire legacy supplies
 PASS clean bag
+PASS safe route to 0 journal
 PASS read diary
+PASS paper return Iri’s diary · 1
 PASS diary leads to latch
+PASS safe route to 0 drawer
 PASS east study
 PASS cellar
+PASS paper return Read cellar diary · 1
+PASS safe route to 0 return
 PASS return upstairs
 PASS reload prevents duplicate items
 PASS resumed objective
@@ -25,10 +30,15 @@ PASS unlocked door
 PASS latch installed
 PASS old save clears installed latch
 PASS attic
+PASS paper return Torn chart · 1
+PASS safe route to 0 return
+PASS safe route to 0 box
 PASS wrong puzzle safe
 PASS cabinet solved
+PASS paper return The bell keeper
 PASS escape goal
 PASS key explanation
+PASS safe route to 0 boat
 PASS two options
 PASS escape stays with key
 PASS optional survivor skipped
@@ -42,6 +52,7 @@ PASS sailing
 PASS locked skiff
 PASS reverse travel rejected
 PASS survivor reward
+PASS paper return The crossing 1
 PASS severe injury
 PASS checkpoint
 PASS injury before bandage
@@ -51,16 +62,23 @@ PASS stabilized
 PASS extraction
 PASS resume after rescue
 PASS graphics preset
+PASS paper return Keeper’s log · 2
 PASS standing clue
+PASS paper return Under the white tree
 PASS key waits on reload 1
 PASS physical pickup 1
+PASS paper return Brass key collected · Whispering Forest
 PASS steered crossing 2
 PASS three locks required
+PASS paper return Evacuation order • Pier Nine
 PASS wrong search safe rx
+PASS paper return Pharmacy · 1/3
 PASS saved key rx
 PASS wrong search safe medic
+PASS paper return Ambulance · 2/3
 PASS saved key medic
 PASS wrong search safe port
+PASS paper return Port office · 3/3
 PASS saved key port
 PASS escape gate opens
 PASS steered crossing 3
@@ -119,6 +137,7 @@ PASS running heard across wall
 PASS wall blocks stone without spending
 PASS camp replenishes stones
 PASS key triggers escape with a head start
+PASS paper return The bell keeper
 PASS bell alone cannot cause loss
 PASS inspect while paused
 PASS portrait zoom
@@ -134,6 +153,7 @@ PASS reset motion
 PASS desk stops movement
 PASS diary in reach from desk edge
 PASS read from desk
+PASS paper return Iri’s diary · 1
 PASS old save can leave furniture
 PASS mild suppresses Warden breath
 PASS close Warden breath
@@ -146,69 +166,147 @@ PASS pulse stops drowned
 PASS bite has windup
 PASS street ambush
 PASS cry has finite audible samples
+PASS safe route to 1 journal
+PASS paper return Keeper’s log · 2
+PASS safe route to 1 task
+PASS paper return Under the white tree
 PASS walk from forest dock to roots and take key
+PASS paper return Brass key collected · Whispering Forest
+PASS safe route to 1 boat
 PASS forest escape retains key
 PASS legacy chapel save
 PASS zombie and Warden sounds differ
 PASS new campaign from menu
+PASS safe route to 0 journal
+PASS paper return Iri’s diary · 1
+PASS safe route to 0 drawer
+PASS safe route to 0 door
+PASS safe route to 0 box
+PASS paper return The bell keeper
+PASS safe route to 0 boat
 PASS steered crossing 1
+PASS safe route to 1 journal
+PASS paper return Keeper’s log · 2
+PASS safe route to 1 task
+PASS paper return Under the white tree
+PASS paper return Brass key collected · Whispering Forest
+PASS safe route to 1 boat
 PASS steered crossing 2
+PASS paper return Evacuation order • Pier Nine
 PASS walked and sailed to Pier Nine
+PASS safe route to 2 rx
+PASS paper return Pharmacy · 1/3
 PASS live street search rx
+PASS safe route to 2 medic
+PASS paper return Ambulance · 2/3
 PASS live street search medic
+PASS safe route to 2 port
+PASS paper return Port office · 3/3
 PASS live street search port
+PASS safe route to 2 gate
 PASS alarm in live run
+PASS safe route to 2 boat
 PASS survived from first landing to north pier
 PASS steered crossing 3
 PASS arrived at Cursed Village
 PASS practice entry
+PASS paper return Ambulance · 1/3
 PASS practice checkpoint
 PASS practice preserves campaign
 PASS campaign resumed after practice
 PASS temple before diary
 PASS no early key
+PASS paper return The weaver
+PASS paper return The baker
+PASS safe route to 3 page
+PASS paper return The lamplighter
 PASS inspection needs lamp
+PASS paper return Crescent on the grave
+PASS safe route to 3 furrow
+PASS paper return Sun on the plough
 PASS village clues survived reload
+PASS safe route to 3 rite
 PASS wrong offerings recoverable
 PASS village changes before key
+PASS safe route to 3 well
 PASS live cutscene rise
 PASS well key raised
 PASS well cannot duplicate
+PASS safe route to 3 arch
 PASS live cutscene flight
 PASS arch released
 PASS completed Cursed Village
+PASS safe route to 3 boat
 PASS one route and escape 3
 PASS steered crossing 4
 PASS rope required
+PASS safe route to 4 rope
+PASS paper return Climbing rope
+PASS safe route to 4 face
 PASS cliff traversal
+PASS safe route to 4 seam
+PASS paper return Resonance
+PASS safe route to 4 quartz
+PASS paper return The singing seam
 PASS completed Hollow Mountains
+PASS safe route to 4 boat
 PASS one route and escape 4
 PASS steered crossing 5
+PASS safe route to 5 spare
+PASS paper return Ceramic fuse
+PASS safe route to 5 radio
 PASS static rejected
+PASS paper return A second Iri
 PASS receiver tuned
+PASS safe route to 5 source
+PASS paper return Station Six
 PASS completed Lost Expedition
+PASS safe route to 5 boat
 PASS one route and escape 5
 PASS steered crossing 6
+PASS safe route to 6 plate
+PASS paper return Silver plate
+PASS safe route to 6 lens
 PASS eclipse exposed
+PASS paper return Captured in silver
+PASS safe route to 6 fix
+PASS paper return A borrowed face
 PASS completed Island of Shadows
+PASS safe route to 6 boat
 PASS one route and escape 6
 PASS steered crossing 7
+PASS safe route to 7 sun
 PASS west mirror can turn first
+PASS safe route to 7 seal
+PASS paper return The sun engine
 PASS completed Ancient Ruins
+PASS safe route to 7 boat
 PASS one route and escape 7
 PASS steered crossing 8
+PASS safe route to 8 westRod
+PASS paper return Copper line · west
 PASS storm circuit westRod
+PASS safe route to 8 eastRod
+PASS paper return Copper line · east
 PASS storm circuit eastRod
+PASS safe route to 8 mast
+PASS paper return A line to ground
 PASS storm circuit mast
 PASS completed Forbidden Island
+PASS safe route to 8 boat
 PASS one route and escape 8
 PASS steered crossing 9
+PASS safe route to 9 vault
 PASS wrong alignment releases rings
 PASS bearings seated
+PASS safe route to 9 westLight
+PASS safe route to 9 eastLight
 PASS live cutscene dawn
 PASS completed Treasure Island
+PASS safe route to 9 boat
 PASS archive reached
 PASS complete the voyage
+PASS safe route to 9 boat
 PASS ending persists
 PASS look 80 0
 PASS look -80 0
@@ -225,11 +323,14 @@ PASS relative delta
 PASS unlock clears pending motion
 PASS checkpoint resets look
 PASS village replay preserves completed save
+PASS paper return The lamplighter
 PASS cancel restart
 PASS island restart clears just local progress
 PASS well and desk are solid
 PASS cannot enter well
 PASS village lamp works without a cell
+PASS paper return The lamplighter
+PASS paper return Sun on the plough
 PASS inscription at zero battery
 PASS village audio graph
 PASS well cry decoded
@@ -250,6 +351,142 @@ PASS live enemy navigation 6
 PASS live enemy navigation 7
 PASS live enemy navigation 8
 PASS live enemy navigation 9
+PASS reachable seal 0
+PASS stable discovery position 0
+PASS event isolation 0
+PASS two chart views 0
+PASS paper paused 0
+PASS illustration fits paper 0
+PASS reachable paper return 0
+PASS resume without drift 0
+PASS reload and checkpoint 0
+PASS journal escape 0
+PASS carving needs light 0
+PASS paper return Rubbing · Keel
+PASS copy carving 0
+PASS north cellar opened
+PASS paper return The missing passenger
+PASS hidden negative reward
+PASS reachable seal 1
+PASS stable discovery position 1
+PASS event isolation 1
+PASS two chart views 1
+PASS paper paused 1
+PASS illustration fits paper 1
+PASS reachable paper return 1
+PASS resume without drift 1
+PASS reload and checkpoint 1
+PASS journal escape 1
+PASS carving needs light 1
+PASS paper return Rubbing · Root
+PASS copy carving 1
+PASS reachable seal 2
+PASS stable discovery position 2
+PASS event isolation 2
+PASS two chart views 2
+PASS paper paused 2
+PASS reachable paper return 2
+PASS resume without drift 2
+PASS reload and checkpoint 2
+PASS journal escape 2
+PASS carving needs light 2
+PASS paper return Rubbing · Snow
+PASS copy carving 2
+PASS reachable seal 3
+PASS stable discovery position 3
+PASS event isolation 3
+PASS two chart views 3
+PASS paper paused 3
+PASS reachable paper return 3
+PASS resume without drift 3
+PASS reload and checkpoint 3
+PASS journal escape 3
+PASS carving needs light 3
+PASS paper return Rubbing · Thread
+PASS copy carving 3
+PASS reachable seal 4
+PASS stable discovery position 4
+PASS event isolation 4
+PASS two chart views 4
+PASS paper paused 4
+PASS reachable paper return 4
+PASS resume without drift 4
+PASS reload and checkpoint 4
+PASS journal escape 4
+PASS carving needs light 4
+PASS paper return Rubbing · Vein
+PASS copy carving 4
+PASS reachable seal 5
+PASS stable discovery position 5
+PASS event isolation 5
+PASS two chart views 5
+PASS paper paused 5
+PASS reachable paper return 5
+PASS resume without drift 5
+PASS reload and checkpoint 5
+PASS journal escape 5
+PASS carving needs light 5
+PASS paper return Rubbing · Coil
+PASS copy carving 5
+PASS reachable seal 6
+PASS stable discovery position 6
+PASS event isolation 6
+PASS two chart views 6
+PASS paper paused 6
+PASS illustration fits paper 6
+PASS reachable paper return 6
+PASS resume without drift 6
+PASS reload and checkpoint 6
+PASS journal escape 6
+PASS carving needs light 6
+PASS paper return Rubbing · Iris
+PASS copy carving 6
+PASS reachable seal 7
+PASS stable discovery position 7
+PASS event isolation 7
+PASS two chart views 7
+PASS paper paused 7
+PASS reachable paper return 7
+PASS resume without drift 7
+PASS reload and checkpoint 7
+PASS journal escape 7
+PASS carving needs light 7
+PASS paper return Rubbing · Disc
+PASS copy carving 7
+PASS reachable seal 8
+PASS stable discovery position 8
+PASS event isolation 8
+PASS two chart views 8
+PASS paper paused 8
+PASS illustration fits paper 8
+PASS reachable paper return 8
+PASS resume without drift 8
+PASS reload and checkpoint 8
+PASS journal escape 8
+PASS carving needs light 8
+PASS paper return Rubbing · Fork
+PASS copy carving 8
+PASS reachable seal 9
+PASS stable discovery position 9
+PASS event isolation 9
+PASS two chart views 9
+PASS paper paused 9
+PASS reachable paper return 9
+PASS resume without drift 9
+PASS reload and checkpoint 9
+PASS journal escape 9
+PASS carving needs light 9
+PASS paper return Rubbing · Wake
+PASS copy carving 9
+PASS paper return Family portrait · 1
+PASS paper return Inspect portrait · 1
+PASS paper return Hidden rubbing · 2
+PASS paper return Survey notes
+PASS paper return Port office · 1/3
+PASS out of order street search
+PASS assist switch 1
+PASS assist switch 2
+PASS assist switch 0
 PASS offline stereo positions
 PASS distance attenuation
 PASS audible well cry and bell below full scale

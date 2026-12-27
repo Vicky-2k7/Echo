@@ -64,7 +64,7 @@ function streetUse(t){
  const [id,u,v,title,hint,options,correct,story]=row
  show('search',title,hint,options.map((name,i)=>[name,()=>{
   if(i!==correct){sound(126,.32,.08,53);msg('Empty. Check the clue again.');return}
-  give(id);collect(t);ambush(u,v);grace=max(grace,2.3);award('Key keeper')
+  give(id);collect(t);note('Key secured · '+title+' · '+streetCount()+'/3');ambush(u,v);grace=max(grace,2.3);award('Key keeper')
   journal(title+' · '+streetCount()+'/3',story+'<br><br>'+streetGoal()[1])
  }]).concat([['Leave',play]]))
  return true

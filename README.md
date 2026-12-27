@@ -1,6 +1,14 @@
-# Echo · Undertow 0.12
+# Echo · Undertow 0.13
 
 A mobile-first, single-player survival adventure across ten islands. Start with Iri’s map, trace a vanished village and decide what to do with the treasure. Optional rescue missions use a second player on the same device or a private network.
+
+## Reading the trail
+
+Guided navigation is the default. Green arrows follow the accessible grid to the next interaction. Gold diamonds mark objectives, blue questions and plus signs mark side leads and supplies, and red triangles warn of pits, debris and locked barriers. The route recalculates after a detour or out-of-order pickup. Moving enemies can still cross it. Tap the parchment to close it. Pause → Settings → Navigation switches to Immersive (fewer markers) or Explorer (objectives without a trail).
+
+At Pier Nine, search all three sites in any order. Each successful search updates the count and redirects the trail. With three keys head for the striped north gate. Once the alarm sounds, follow the new trail to the skiff.
+
+Each island hides a different document. The location varies between voyages and stays in the save. Taking it exposes a carving. Turn on Lamp and inspect the wood to make a rubbing. Reading suspends play. Scroll inside the page, then use its top-left arrow or Escape to resume. Bag → Journal reopens discoveries. A particular photograph opens a way through the north cellar wall. These finds and the ten-seal ending detail are optional.
 
 ## Start a voyage
 
@@ -9,7 +17,7 @@ Open **Undertow.html** in a JavaScript-enabled browser, turn the screen sideways
 - **New Game** opens the field guide. Scroll down to **Begin adventure**. Replacing an existing campaign requires confirmation.
 - **Village · Practice** starts Level 4 directly. **Pier Nine · Practice** starts Level 3. **Replay chapter** revisits a shore unlocked by the current campaign. These runs keep progression, inventory and awards separate. Leaving practice discards that run.
 - **Continue Adventure** uses browser storage. Stay on the same device, browser and origin. File storage may be isolated by filename or blocked by private browsing. The private relay below offers a consistent browser address.
-- **Pause → Journal** shows the next lead and the clues you have already read. Use **Map** for the order of the islands. **Bag** contains consumable supplies.
+- **Pause → Journal** shows the next lead and the clues you have already read. Open **Map** for the local route, then **All islands** for voyage order. **Bag** contains consumable supplies.
 - **Pause → Save** records the current position. The game also saves periodically, at checkpoints and on important discoveries. **Restart island** resets local objectives and restores the bag from arrival. It keeps earlier chapters. A loss offers checkpoint recovery with discoveries intact.
 
 ## Controls
@@ -64,6 +72,7 @@ Edit **src** and run `python3 build.py --test` from the project folder. It regen
 | Brand, saved state, campaign and islands | state.js, world.js, islands.js, chapters.js, trials.js |
 | Input, survival, rescue and enemies | input.js, gameplay.js, hunt.js, injury.js, relay.js, street.js, depths.js, warden.js, night.js |
 | Rendering, menus, boat and sound | engine.js, render.js, art.js, urban.js, archipelago.js, main.js, ui.js, sea.js, sound.js |
+| Local routes, field records, effects and event timing | trail.js, mystery.js |
 | Testing and hosting | verify.js, test_relay.py, relay.py |
 
 ## Asset credits

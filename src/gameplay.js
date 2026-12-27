@@ -16,9 +16,9 @@ function nearest(){
  target=t;best=score}
  return target
 }
-function collect(t){lastPickup=t;if(P.i===0)spatial(420,.26,.13,t.u,t.v,true);S[t.id]=true;things=things.filter(o=>o!==t);animate(t.label);save()}
+function collect(t){lastPickup=t;note('Collected · '+t.label);spatial(420,.26,.13,t.u,t.v,true);S[t.id]=true;things=things.filter(o=>o!==t);animate(t.label);save()}
 function textPage(title,s){show('read',title,s,[['Return',play]])}
-function journal(title,body){if(!P.read.includes(title+' • '+body))P.read.push(title+' • '+body);save();textPage(title,body)}
+function journal(title,body){if(!P.read.includes(title+' • '+body))P.read.push(title+' • '+body);save();documentPage(title,body)}
 function ring(seq=''){
  const code=I[4]
  show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?((S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.')):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
@@ -36,6 +36,9 @@ function interact(){
  if(!active)return
  let t=nearest();if(!t)return
  let id=t.id
+ if(id==='imprint')return inspectSeal(t)
+ if(id==='trace')return readTrace(t)
+ if(id==='negative'){give('kit');collect(t);return journal('The missing passenger','In the negative, the girl on the dock has two shadows. One boards the skiff without her. A sealed medical kit lies under the frame.')}
  if(P.i===2&&streetUse(t))return
  if(P.i>=3&&chapterUse(t))return
  if(t.kind=='hazard'){collect(t);note('Sharp debris cleared');return}
