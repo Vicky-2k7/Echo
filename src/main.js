@@ -21,11 +21,11 @@ function drawMap(k=1,zoom=0){
  for(let j=0;j<44;j++){let t=j*pi/22,d=32+sin(t*5+i)*7+sin(t*11)*4;b.lineTo(u+cos(t)*d*1.28,v+sin(t)*d)}b.closePath();b.fill();b.stroke()
  label(b,i==9?'×':i==p.i?'@':i<=p.unlocked?String(i+1):'?',u,v+9,i==9?50:25,i==9?'#9f301e':'#412a19')
  if(i<9){let [ex,ey]=pts[i+1];b.save();b.translate((u+ex)/2,(v+ey)/2);b.rotate(Math.atan2(ey-v,ex-u));path(b,'#843b1f',9,0,-6,6,-6,-6);b.restore()}if(p.worlds[i]?.chart||p.worlds[i]?.stranger)label(b,'*',u-40,v-20,29,'#8e2417')
- if(p.worlds[i]?.trace)badge(b,u+34,v-24,12,inks[2],p.worlds[i].imprint?'✓':'?')
+ if(p.worlds[i]?.trace)badge(b,u+34,v-24,12,inks[2],p.worlds[i].relicPage||p.worlds[i].negative?'★':p.worlds[i].imprint?'✓':'?')
  if(i<=p.unlocked||i==9)label(b,islands[i][0],u,v+58,15,'#442715')
  })
  label(b,'N',116,78,18,'#55351b');label(b,'✥',116,149,84,'#61361d');label(b,'×',820,392,41,'#963621')
- label(b,'@  current shore    ·    *  cache to the northwest    ·    ×  vault    ·    ✓  rubbing',469,486,17,'#51301b')
+ label(b,'@  current shore    ·    *  cache to the northwest    ·    ×  vault    ·    ✓  rubbing    ·    ★  record',469,486,17,'#51301b')
  }b.restore();hand(b,-463*k,179,62,-1);hand(b,463*k,179,62,1);b.restore()
 }
 let backMap,last=performance.now(),nextFrame=0,uiClock=0,elapsed=0

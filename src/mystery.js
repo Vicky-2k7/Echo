@@ -53,7 +53,7 @@ function journalEntry(s,index){
 function paperStyle(title,body,island){
  let p=$('panel'),nav=$('choices'),tag=p.querySelector('small')
  let print=/portrait|negative|print|contact sheet|silver/i.test(title)
- let type=print?'Photograph':/notice|dispatch|order|office|station|copy|catalogue|manifest/i.test(title)?'Record':/rubbing|chart|sketch/i.test(title)?'Chart':'Manuscript'
+ let type=print?'Photograph':/record|notice|dispatch|order|office|station|copy|catalogue|manifest/i.test(title)?'Record':/rubbing|chart|sketch/i.test(title)?'Chart':'Manuscript'
  p.classList.add('sheet');p.dataset.medium=type
  p.prepend(nav)
  tag.textContent=(islands[island]?.[0]||'Voyage log')+'   /   '+type
@@ -111,14 +111,19 @@ function directEvents(dt){
  spatial(m.kind==='squall'?64:hz,m.kind==='footfall'?.44:2.5,.14,m.u,m.v,m.kind!=='answer')
  if(m.kind==='answer'||m.kind==='echo')spatial(hz*.503,2,.064,x*2-m.u,y*2-m.v)
 }
-function storyMeshes(box,T){
+function storyMeshes(box,T,quad){
+ let threshold=locate('descent')
+ if(threshold)scarMesh(box,quad,threshold)
  let t=locate('trace')||locate('imprint'),m=S.mood
  if(t){
   let {u,v}=t,k=P.i%3
   box(u,v,0,.53,.34,.54,0x49362b,.13)
   for(let n of [-1,1])box(u+n*.19,v,0,.042,.38,.56,0x201d19,.13)
   if(!S.trace)box(u,v,.56,.33,.23,.02,0xf3dfad,-.17)
-  for(let i=0;i<=k;i++)box(u-.09+.062*i,v,S.trace?.542:.582,.017,.134,.006,torch?0xffe599:0x742417,.4)
+  if(S.trace)sealLines(P.i,(l,j,r,h)=>{
+   let dx=r-l,dy=h-j
+   box(u+.065*(l+r),v+.065*(j+h),.55,.13*hypot(dx,dy),.021,.01,torch?0xffe599:0x1e1511,Math.atan2(dy,dx))
+  })
   for(let j of [-1,1])for(let i=0;i<=k;i++)box(u+.055*(i-1),v+j*.18,.16,.017,.033,.18,torch?0xe4be62:0x2e2119,.13)
   for(let i=0;i<5;i++)if(!wall(u+.44+.225*i,v))box(u+.44+.225*i,v+.085*(i%2),.021,.16,.084,.014,0x271d19,.15)
   // Different keepsakes beside the paper. Leave the route clear.
@@ -179,9 +184,9 @@ function addCarving(){
 }
 function inspectSeal(t){
  if(!torch)return note('Shallow cuts in the wood. Turn on Lamp and inspect again.',4)
- collect(t);let total=Object.values(P.worlds).filter(w=>w.imprint).length
+ collect(t);threshold();save();let total=Object.values(P.worlds).filter(w=>w.imprint).length
  if(total===10)award('Beneath the ink')
- journal('Rubbing · '+lore[P.i][0],impressions[P.i]+'\n\n'+total+' of 10 impressions copied.')
+ journal('Rubbing · '+lore[P.i][0],impressions[P.i]+'\n\n'+total+' of 10 impressions copied.'+(P.i?'\n\n'+reverses[P.i][2]:''))
 }
 function insertPrint(p,title){
  let photo=/portrait|negative|print|contact sheet|silver/i.test(title),map=/chart|rubbing|cable/i.test(title)

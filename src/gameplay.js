@@ -36,9 +36,12 @@ function interact(){
  if(!active)return
  let t=nearest();if(!t)return
  let id=t.id
+ if(id==='descent')return revealReverse()
+ if(P.layer===3&&id==='return')return leaveRoom()
+ if(id==='relicPage')return readReverse(t)
  if(id==='imprint')return inspectSeal(t)
  if(id==='trace')return readTrace(t)
- if(id==='negative'){give('kit');collect(t);return journal('The missing passenger','In the negative, the girl on the dock has two shadows. One boards the skiff without her. A sealed medical kit lies under the frame.')}
+ if(id==='negative'){give('kit');collect(t);if(reverseCount()===10)award('The missing passenger');return journal('The missing passenger','In the negative, the girl on the dock has two shadows. One boards the skiff without her. A sealed medical kit lies under the frame.')}
  if(P.i===2&&streetUse(t))return
  if(P.i>=3&&chapterUse(t))return
  if(t.kind=='hazard'){collect(t);note('Sharp debris cleared');return}

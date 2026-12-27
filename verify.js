@@ -531,3 +531,41 @@ try{
  }
  console.error('CHART TOTAL '+count)
 }catch(e){console.error('FAILED CHART '+e.stack)}
+
+// Each field seal leads to another source. Verify a mid-room launch as well
+// as the return, optional out-of-order exploration, and chapter checkpoint.
+try{
+ for(let i=1;i<10;i++){
+  db.run=fresh(i);hydrate(db.run);play()
+  let mission=destination()
+  at('trace');click('Return');torch=true;at('imprint');click('Return')
+  let t=locate('descent'),spot=S.threshold.join(',')
+  ok(t&&tracePath(t).length&&mission===destination(),'second lead at '+i+' • '+spot)
+  save();resume()
+  ok(spot===S.threshold.join(','),'stable threshold '+i)
+  if(rooms[i]){
+   at('descent');let back=S.exitPose.join(',')
+   ok(P.layer===3&&guidance().path.length&&destination()==='relicPage','walkable room '+i)
+   save();db.run=JSON.parse(localStorage.getItem(slot)).run;resume()
+   ok(P.layer===3&&S.exitPose.join(',')===back,'cold room resume '+i)
+   chart(play);drawMap();paper.click();render()
+   route('relicPage');click('Return');save();resume()
+   ok(!locate('relicPage')&&destination()==='return'&&guidance().path.length,'clear record '+i)
+   route('return');ok(!P.layer&&back===[x,y,a].join(','),'surface pose '+i)
+  }else{
+   let need=reverses[i][5]
+   low=false;torch=need==='dark'
+   if(need==='charge')echo.clock=8
+   at('descent');ok(active&&!S.relicPage,'clue condition '+i)
+   low=true;torch=need==='light'
+   if(need==='charge')echo.clock=0
+   interact();click('Return')
+  }
+  restart()
+  ok(S.relicPage&&!locate('descent')&&P.read.length===3&&destination()===mission&&guidance().path.length,'mystery saved independent of mission '+i)
+  journalList();click('▤ '+reverses[i][3])
+  ok(!active&&$('panel').textContent.includes(reverses[i][4]),'reopened passenger page '+i)
+  click('Return')
+ }
+ console.error('PASSENGER TOTAL '+count)
+}catch(e){console.error('FAILED PASSENGER '+e.stack)}

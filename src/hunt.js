@@ -34,12 +34,12 @@ function damage(d,why){
 function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
  easeLook(dt)
- P.time+=dt;directEvents(dt);stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
- if(P.i<2&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
+ P.time+=dt;let below=P.layer===3;if(!below)directEvents(dt);stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
+ if(!below&&P.i<2&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
  if(P.i>=2){if(P.i===2)panic=0;huntIn=20}
  else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
  else if(huntIn<0&&grace<=0){huntIn=32+Math.random()*28-P.i;panic=9+P.i+Math.random()*6;note('Something is moving…');sound(90,1,.18,34)}
- haunt(dt);if(!active)return
+ if(!below)haunt(dt);if(!active)return
 
  let surface=terrain(x,y),wet=surface=='water'
  let sprint=forward>.76&&pref.sprint&&P.stamina>5&&!low&&!wet
@@ -63,6 +63,7 @@ function update(dt){
  if(P.health<=0)return die('Exhaustion overtook you.')
  air=max(0,air-dt)
  motion.advance(dt)
+ if(below)return quietRoom(dt)
  if(P.i>=3)return chapterTick(dt)
  if(grace<=0&&air<.045&&pits.some(([u,v])=>hypot(x-u,y-v)<.42))return die('You fell into a pit. Go around the dark circle with the rusty rim.')
  if(!P.i)watcher.tick(dt)

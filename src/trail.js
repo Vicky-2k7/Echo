@@ -13,6 +13,7 @@ function missionGoal(){
   if(!P.i&&!S.open&&!z&&rescue.point[2]<12&&rescue.point[3]<15&&rescue.point[3]>4&&rescue.point[2]>7)return 'door'
   return z===1?'cellar':z===2?'attic':'fallen'
  }
+ if(P.layer===3)return S.relicPage?'return':'relicPage'
  if(P.layer)return 'return'
  if(S.box)return 'boat'
  if(!n)return S.open&&!S.journal?'journal':S.open?'box':P.bag.latch?'door':!S.journal?'journal':'drawer'
@@ -55,6 +56,7 @@ function resolved(t){
 }
 function required(t){
  if(!t)return false
+ if(P.layer===3)return false
  if(t.id===missionGoal())return true
  if(rescue||S.box||resolved(t))return false
  return [ ['door','drawer','box','journal'],['task'],['rx','medic','port','gate'],['page','loom','oven','tomb','furrow','rite','well','arch'],['rope','face','seam','quartz'],['spare','radio','source'],['plate','lens','fix'],['dawn','sun','seal'],['westRod','eastRod','mast'],['vault','eastLight','westLight'] ][P.i].includes(t.id)
@@ -76,11 +78,41 @@ function tracePath(t,sx=x,sy=y){
  }
  return []
 }
+// Collapse stair-steps into a single elbow, without skipping any collision
+// checks or shortening the route through a wall. Only run on a route rebuild.
+function straighter(path){
+ let bends=0
+ for(let j=2;j<path.length;j++)if(path[j][0]!==path[j-2][0]&&path[j][1]!==path[j-2][1])bends++
+ if(bends<2)return path
+ for(let i=0;i<path.length-2;i++){
+  let [u,v]=path[i]
+  for(let j=path.length-1;j>=i+3;j--){
+   let [m,n]=path[j],dx=m-u,dy=n-v
+   if(!dx||!dy||abs(dx)+abs(dy)!==j-i)continue
+   // Prefer not to introduce a new turn at the start of the subpath.
+   let horizontal=i?path[i-1][1]===v:path[i+1][1]===v,accepted=false
+   for(let first of [horizontal,!horizontal]){
+    let k=u,l=v,legs=[]
+    while(k!==m||l!==n){
+     if(first?k!==m:l===n)k+=Math.sign(dx)
+     else l+=Math.sign(dy)
+     if(!safeCell(floor(k),floor(l)))break
+     legs.push([k,l])
+    }
+    if(legs.length!==j-i)continue
+    path.splice(i+1,j-i,...legs)
+    i=j-1;accepted=true;break
+   }
+   if(accepted)break
+  }
+ }
+ return path
+}
 let walkGuide={}
 function guidance(){
  const t=locate(destination()),k=floor(x)+29*floor(y)
  if(maze!==walkGuide.world||walkGuide.t!==t||walkGuide.k!==k||walkGuide.list!==things){
-  let path=tracePath(t)
+  let path=straighter(tracePath(t))
   walkGuide={t,world:maze,k,path,list:things}
  }
  // A partial step can cross a tile boundary before the player clears a corner.
@@ -116,9 +148,10 @@ function itemName(t){
   arch:'South arch',gate:'North gate',boat:P.i===9?'Archive':P.i===2?'North skiff':'South skiff',fix:'Silver bath',lens:'Eclipse camera',mast:'Storm mast',westRod:'West cable',eastRod:'East cable',
   cover6:'West shelter',cover14:'Stone shelter',cover22:'East shelter',face:'North face',vault:'Nine bearings',source:'Last signal',
   plate:'Glass plate',quartz:'Singing crystal',seam:'Glass seam',well:'Village well',rite:'Offering bowls',tomb:'Nameless grave',furrow:'Plough stone',
-  page:'Lamplighter’s diary',camp:'Camp · checkpoint',orders:'Evacuation order',box:'Bell cabinet',descent:'Hidden passage'})[t.id]||t.label.replace(/^(Read |Search · |Inspect |Take |Open )/,'')
+  page:'Lamplighter’s diary',camp:'Camp · checkpoint',orders:'Evacuation order',box:'Bell cabinet',})[t.id]||t.label.replace(/^(Read |Search · |Inspect |Take |Open )/,'')
 }
 function itemVerb(t){
+ if(t.kind==='scar')return 'Inspect'
  if(lockedSite(t)&&t.kind!=='hazard')return 'Check'
  return ({boat:P.i===9?'Open':'Board',vault:'Align',box:'Ring',cache:'Open',rite:'Offer',seal:'Release',negative:'Inspect',fallen:'Rescue',quartz:'Extract',seam:'Listen',return:'Return',relicPage:'Read',descent:'Enter'})[t.id]||itemActions[t.kind]||'Use'
 }
@@ -137,12 +170,13 @@ function itemSymbol(t){
 function trailHUD(t){
  let {t:goal,next,path}=guidance(),label=$('goal'),order=label.textContent,detail=''
  let sideTrip=goal&&!required(goal),guided=!pref.assist
- if(!rescue&&P.i===2){
+ if(!P.layer&&!rescue&&P.i===2){
   order=S.box?'Run north · Board skiff':streetCount()===3?'3/3 keys · Unlock north gate':streetCount()+'/3 keys · Search '+(goal?.kind==='search'?itemName(goal):caches.find(([id])=>!S[id])[3])
  }
- if(P.layer&&!rescue)order=P.layer===1?'Return upstairs to continue':'Return downstairs to continue'
+ if(P.layer===3)order=islandLead()[0]
+ else if(P.layer&&!rescue)order=P.layer===1?'Return upstairs to continue':'Return downstairs to continue'
  if(guided&&goal&&next&&path.length){
-  if(sideTrip){order=itemVerb(goal)+' · '+itemName(goal)}
+  if(sideTrip&&P.layer!==3){order=itemVerb(goal)+' · '+itemName(goal)}
   let distance=path.length-1
   detail=t===goal?'◆  '+itemVerb(t)+' now':headingTo(next)+(distance>0?'   ·   '+distance+' m':'   ·   Here')
   if(distance>1&&direction(next)===0){
@@ -274,7 +308,7 @@ function localMap(b){
  }
  function entry(i,j){badge(b,X(i+.5),Y(j+.5),10,inks[0],'E')}
  if(pref.assist!==2){
-  if(P.i===2)for(let shop of shops)entry(shop.x===1?8:20,shop.door)
+  if(!P.layer&&P.i===2)for(let shop of shops)entry(shop.x===1?8:20,shop.door)
   if(P.i>=3)for(let home of sites.homes)entry(home.c,home.d)
   if(!P.i&&!P.layer){entry(14,14);entry(7,10);if(S.open)entry(12,9)}
   for(let [u,v] of pits)badge(b,X(u),Y(v),11,inks[3],'!')
@@ -292,24 +326,25 @@ function localMap(b){
    }
    let mark=risk?'!':o.kind==='camp'?'☾':main?'◆':exit?'E':o.kind==='loot'?'+':'?'
    badge(b,u,v,o===t?15:11,inks[risk?3:main?1:exit?0:2],mark)
-   if(canPin&&o!==t)chartHits.push({u,v,t:o,r:26})
+   if(canPin)chartHits.push({u,v,t:o,r:26})
   }
  }
  b.save();b.translate(X(x),Y(y));b.rotate(a);b.strokeStyle='#fff5cd';b.lineWidth=3;pathArrow(b,'#122039',17);b.restore()
- label(b,'N    ↑',283,38,21,ink,'sans-serif')
- label(b,I[0],733,67,29,ink)
+ label(b,'N',273,38,21,ink,'sans-serif')
+ b.save();b.translate(295,30);b.rotate(-pi/2);b.strokeStyle=ink;b.lineWidth=1;pathArrow(b,ink,10);b.restore()
+ label(b,P.layer===3?rooms[P.i][0]:I[0],733,67,29,ink)
  let goal=pref.assist===2?'Free exploration':t?itemName(t):'Field notes'
  label(b,goal,733,106,min(25,610/goal.length),dye)
  if(!pref.assist&&t&&path.length)label(b,(detour?'Side trail':P.i===2&&!S.box?streetCount()+'/3 keys':'Main route')+'  ·  '+(path.length-1)+' m',732,135,21,dye)
  const rows=[['➤','You · facing',0],['→','Route',0],['◆','Required',1],['?','Optional lead',2],['!','Danger / locked',3],['E','Entry or exit',0],['C','Checkpoint',-1],['☾','Rest   /   +  Supplies',2]]
  rows.forEach(([s,l,c],i)=>{badge(b,596,166+i*32,13,inks[c]||'#fff',s);label(b,l,755,173+i*32,21,ink)})
- if(!pref.assist&&chartHits.length){
+ if(!pref.assist&&chartHits.some(h=>h.t!==t)){
   label(b,'Tap a lead to track it',731,431,20,ink)
-  let choices=P.i===2?caches.map(([id])=>locate(id)).filter(Boolean):[]
+  let choices=!P.layer&&P.i===2?caches.map(([id])=>locate(id)).filter(Boolean):[]
   let target=t?.id!==missionGoal()?locate(missionGoal()):choices.find(o=>o!==t)
   if(target){
    rect(b,'#3e3125',580,444,300,49)
-   label(b,(detour?'Main':t?.id!==missionGoal()?'Reset':'Track')+'  →  '+itemName(target),730,475,20,'#ffeab9','sans-serif')
+   label(b,(detour?'Main':t?.id!==missionGoal()?'Reset':'Track')+'  /  '+itemName(target),730,475,20,'#ffeab9','sans-serif')
    for(let u=604;u<=868;u+=24)chartHits.push({u,v:468,t:target,r:30})
   }else label(b,S.imprint?'✓  '+lore[P.i][0]+' copied':'Tap blank paper to close',730,471,20,ink)
  }else label(b,'Tap paper to close',730,461,21,ink)

@@ -66,7 +66,7 @@ function streetUse(t){
  archivePage(docket,hint);save()
  show('search','','',options.map((name,i)=>[name,()=>{
   if(i!==correct){sound(126,.32,.08,53);msg('Empty. Check the clue again.');return}
-  give(id);collect(t);note('Key secured · '+title+' · '+streetCount()+'/3');ambush(u,v);grace=max(grace,2.3);award('Key keeper')
+  give(id);collect(t);note('Collected · '+items[id][0]+' · '+streetCount()+'/3');ambush(u,v);grace=max(grace,2.3);award('Key keeper')
   journal(title+' · '+streetCount()+'/3',story+'<br><br>'+streetGoal()[1])
  }]).concat([['Return',play]]))
  let answers=paperStyle(docket,hint,P.i)

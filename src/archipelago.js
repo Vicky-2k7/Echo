@@ -282,7 +282,7 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
  }
  function relic(o,T){
   let {u,v,id,kind}=o,dist=hypot(x-u,y-v)
-  if(kind==='trace'||kind==='imprint'||dist>21)return
+  if(id==='descent'||kind==='trace'||kind==='imprint'||dist>21)return
   if(kind==='arch'||kind==='well')return
   if(kind==='person'){explorer(u,v,pi*.68,false);return}
   if(kind==='boat'){

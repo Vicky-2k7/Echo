@@ -29,7 +29,7 @@ function pauseGame(){
 }
 function journalList(){
  let notes=P.read.map((s,i)=>{let {title,body,island}=journalEntry(s,i);return ['▤ '+title,()=>documentPage(title,body,island??-1)]})
- show('journal','Field notes',leadText()+(notes.length?'Choose a page to unfold it.':'No documents yet.'),[['Back',play],...notes.reverse()])
+ show('journal','Field notes',leadText()+'Passenger records · '+reverseCount()+' / 10<br>'+((P.layer===0&&S.imprint&&P.i&&!S.relicPage)?reverses[P.i][2]+'<br>':'')+(notes.length?'Choose a page to unfold it.':'No documents yet.'),[['Back',play],...notes.reverse()])
 }
 function profile(){let p=db.run;show('profile','Explorer','Private rescues • '+db.wins+'<br>Islands charted • '+(p?p.unlocked+1:0)+'<br>Survivors helped • '+Object.values(p?.worlds||{}).filter(w=>w.stranger).length+'<br>Documents • '+(p?.read.length||0),[['Back',home]])}
 function awards(){show('awards','Achievements',db.awards.join('<br>')||'Explore the islands to uncover your first title.',[['Back',home]])}
@@ -61,6 +61,7 @@ $('gear').onpointerup=$('gear').onpointercancel=()=>orbitX=null
 
 // Derive guidance from the world so old saves and out-of-order finds stay accurate.
 function islandLead(){
+ if(P.layer===3)return S.relicPage?['Return by ladder','The record is in the journal. Use the ladder to return to '+I[0]+'.']:['Search · '+rooms[P.i][0],'Look for a sealed record. The ladder leads back to '+I[0]+'.']
  if(P.i>=3)return chapterLead()
  if(P.i===2)return streetGoal()
  if(P.i===1){
@@ -108,5 +109,5 @@ function restartPrompt(){
 }
 function completion(){
  let lives=Object.values(P.worlds).filter(w=>w.stranger).length
- show('final',P.practice?'Archive replay':'Voyage complete',P.ending+(Object.values(P.worlds).filter(w=>w.trace).length===10?'<br><br>The ten seals fit the blank line. You hear Iri say your name from the other side of the paper.':'')+'<br><br>'+ (P.practice?'Your campaign is unchanged.':'10 shores · 9 crossings · '+lives+' rescued<br>Meridian · Undertow'),[['Explore again',play],['Menu',home]])
+ show('final',P.practice?'Archive replay':'Voyage complete',P.ending+(reverseCount()===10?'<br><br>The back of each cylinder carries a few seconds of the same morning. Put together, they play Nell and Iri buying a ticket for their mother. Three voices laugh. This time the needle goes quiet on its own.':'')+(Object.values(P.worlds).filter(w=>w.trace).length===10?'<br><br>The ten seals fit the blank line. You hear Iri say your name from the other side of the paper.':'')+'<br><br>'+ (P.practice?'Your campaign is unchanged.':'10 shores · 9 crossings · '+lives+' rescued<br>Meridian · Undertow'),[['Explore again',play],['Menu',home]])
 }

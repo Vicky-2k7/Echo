@@ -14,6 +14,7 @@ let maze,things,trees,pits,S,I
 function wall(u,v){return maze[floor(v)]?.[floor(u)]!==0}
 function inside(u=x,v=y){return P.layer||(!P.i&&u>=7&&u<22&&v>=4&&v<15)}
 function terrain(u,v){
+ if(P.layer===3)return 'stone'
  if(P.i>=3&&underRoof(u,v))return 'wood'
  if(P.i===3)return v>=20?'stone':u>18&&v>15?'mud':'grass'
  if(P.i===2)return 'stone'
@@ -28,7 +29,10 @@ function terrain(u,v){
  return 'grass'
 }
 function add(id,u,v,label,kind='loot',h=.64){if(!S[id])things.push({id,u:u+.5,v:v+.5,label,kind,h})}
-function buildWorld(){terrainWorld();seedMystery()}
+function buildWorld(){
+ if(P.layer===3&&rooms[P.i]&&!rescue)return makeRoom()
+ terrainWorld();seedMystery();threshold()
+}
 function terrainWorld(){
  resetHaunt();watcher.reset();if(P.stones===undefined)P.stones=3
  stains=[]
@@ -88,6 +92,7 @@ const furniture=[
  [[18.56,7.53,.625,.38],[10,6.35,.5,.34],[11,6.35,.5,.34],[18,6.35,.5,.34],[19,6.35,.5,.34]]
 ]
 function furnished(u,v){
+ if(P.layer===3)return false
  if(P.i>=3){
   if(P.i===3&&hypot(u-14.5,v-12.5)<.84)return true
   for(let b of sites.homes){
