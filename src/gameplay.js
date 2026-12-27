@@ -16,9 +16,9 @@ function nearest(){
  target=t;best=score}
  return target
 }
-function collect(t){lastPickup=t;note('Collected · '+t.label);spatial(420,.26,.13,t.u,t.v,true);S[t.id]=true;things=things.filter(o=>o!==t);animate(t.label);save()}
+function collect(t){if(S.pin===t.id)delete S.pin;lastPickup=t;note('Collected · '+itemName(t));spatial(420,.26,.13,t.u,t.v,true);S[t.id]=true;things=things.filter(o=>o!==t);animate(t.label);save()}
 function textPage(title,s){show('read',title,s,[['Return',play]])}
-function journal(title,body){if(!P.read.includes(title+' • '+body))P.read.push(title+' • '+body);save();documentPage(title,body)}
+function journal(title,body){archivePage(title,body);save();documentPage(title,body)}
 function ring(seq=''){
  const code=I[4]
  show('bells','The bell cabinet','Sun ☀   /   Gull ◆   /   Moon ☾<br>'+(P.i?((S.journal?'Your log shows '+I[4]:'Read the keeper’s log near camp for the order.')):S.journal?'Boat key inside · Iri drew '+I[4]:'Boat key inside · Find Iri’s diary in the east study.')+'<br>'+seq.padEnd(code.length,'·'),
@@ -53,7 +53,7 @@ function interact(){
   if(P.i==islands.length-1)return S.finale?ending():note('Light both beach beacons before leaving.')
   return travel()
  }
- if(id=='camp'){P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note(P.practice?'Rested · Practice checkpoint':'Rested • checkpoint saved')}
+ if(id=='camp'){if(S.pin==='camp')delete S.pin;P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note(P.practice?'Rested · Practice checkpoint':'Rested • checkpoint saved')}
  if(id=='door'){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
   give('latch',-1);S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return note('West bedroom open. The bells guard the boat key.',5)
@@ -75,7 +75,7 @@ function interact(){
  let s=id=='journal'?I[2]+([1,2].includes(P.i)?'':'  '+I[4]):id=='chart'?'A cross beneath the northwest palms. Search there for a tin.':id=='diary'?'The bedroom latch fell into the study upstairs. The old storm drain still leads to the shore.':'A family on the pier. Every face has been scratched away except Nell’s.'
  collect(t);if(id=='chart'){buildWorld();award('Cartographer')}journal(t.label+' · '+(P.i+1),s);return
  }
- if(t.kind=='stairs'){
+ if(t.kind=='stairs'){delete S.pin;
  let dest={cellar:[1,14.5,15.5],attic:[2,14.5,15.5],return:P.layer==1?[0,19.5,7.5]:[0,9.5,7.5],tunnel:[0,5.5,9.5]}[id]
  P.layer=dest[0];pose(dest[1],dest[2]);buildWorld();grace=4;animate(t.label);save();return
  }

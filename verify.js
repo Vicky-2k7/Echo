@@ -505,3 +505,29 @@ try{
  }
  console.error('FIELD TOTAL '+count)
 }catch(e){console.error('FAILED FIELD '+e.stack)}
+
+// Exercise the sheet with actual scaled canvas coordinates, then use the route.
+try{
+ pref.assist=0
+ for(let ids of ['012','021','102','120','201','210']){
+  db.run=fresh(2);hydrate(db.run);play()
+  for(let j of ids){
+   let [id,,,title,,opts,index]=caches[j]
+   chart(play);elapsed=1;drawMap()
+   let t=locate(id),r=paper.getBoundingClientRect(),q=new DOMPoint(38+17.1*t.u,51+16.5*t.v).matrixTransform(chartInverse.inverse())
+   if(destination()!==id)paper.dispatchEvent(new MouseEvent('click',{detail:1,clientX:r.left+q.x*r.width/paper.width,clientY:r.top+q.y*r.height/paper.height}))
+   ok(mode==='chart'&&destination()===id&&guidance().path.length,'chart tap '+ids+' '+id)
+   paper.click();save();resume()
+   ok(destination()===id&&$('goal').textContent.includes(title),'tracked after resume '+id)
+   at(id);ok(mode==='search'&&!active&&!!document.querySelector('.paperBack button'),'search record '+id)
+   document.querySelector('.paperBack button').click()
+   ok(active&&!S[id],'inspect without taking '+id)
+   interact();click(opts[index]);click('Return')
+   ok(destination()!==id&&!locate(id)&&P.bag[id]===1&&P.read.some(s=>s.startsWith(title+' · search record')),'search retired '+id)
+  }
+  ok(destination()==='gate'&&!lockedSite(locate('gate')),'gate ready '+ids)
+  at('gate');hud()
+  ok(destination()==='boat'&&guidance().path.every(([u,v])=>!wall(u,v))&&alarm>0,'alarm route '+ids)
+ }
+ console.error('CHART TOTAL '+count)
+}catch(e){console.error('FAILED CHART '+e.stack)}

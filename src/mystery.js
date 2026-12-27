@@ -36,16 +36,44 @@ function readTrace(t){
  if(Object.values(P.worlds).filter(w=>w.trace).length===10)award('Keeper of ten voices')
  journal(title,body+'\n\nSeal recorded — '+seal+'. Rake your lamp across the wood beneath this page.')
 }
-function documentPage(title,body){
- show('read','','',[['Return',play]])
- let p=$('panel'),nav=$('choices'),btn=nav.firstChild
- p.classList.add('sheet');p.prepend(nav);btn.setAttribute('aria-label','Return to adventure')
- let tag=p.querySelector('small')
- tag.textContent='E C H O   /   '+(lore.find(row=>row[1]===title)?.[0]||'Voyage log')
+// Provenance is stored alongside the original journal string format for old saves.
+function archivePage(title,body){
+ let index=P.read.indexOf(title+' • '+body)
+ if(index<0){
+  index=P.read.push(title+' • '+body)-1
+  if(!P.folio)P.folio={}
+  P.folio[index]=[P.i,title.length]
+ }
+ return index
+}
+function journalEntry(s,index){
+ let meta=P.folio?.[index],i=meta?.[1]??s.lastIndexOf(' • ')
+ return {title:s.slice(0,i),body:s.slice(i+3),island:meta?.[0]}
+}
+function paperStyle(title,body,island){
+ let p=$('panel'),nav=$('choices'),tag=p.querySelector('small')
+ let print=/portrait|negative|print|contact sheet|silver/i.test(title)
+ let type=print?'Photograph':/notice|dispatch|order|office|station|copy|catalogue|manifest/i.test(title)?'Record':/rubbing|chart|sketch/i.test(title)?'Chart':'Manuscript'
+ p.classList.add('sheet');p.dataset.medium=type
+ p.prepend(nav)
+ tag.textContent=(islands[island]?.[0]||'Voyage log')+'   /   '+type
  p.querySelector('h2').textContent=title
- p.querySelector('p').textContent=body.replace(/<br\s*\/?>/gi,'\n')
- insertPrint(p,title);p.scrollTop=0;btn.focus({preventScroll:true})
+ let text=p.querySelector('p')
+ text.textContent=body.replace(/<br\s*\/?>/gi,'\n')
+ insertPrint(p,title)
+ p.scrollTop=0
  sound(760,.23,.065,105,0,true)
+ return nav
+}
+function documentPage(title,body,island=P.i){
+ show('read','','',[['Return',play]])
+ let nav=paperStyle(title,body,island),btn=nav.firstChild
+ btn.setAttribute('aria-label','Return to adventure')
+ btn.focus({preventScroll:true})
+ let mark=document.createElement('span')
+ mark.className='pageStamp'
+ mark.textContent='FIELD JOURNAL   /   '+String(P.read.indexOf(title+' • '+body)+1).padStart(2,'0')
+ nav.append(mark)
 }
 // Event director never writes collision, quest or inventory state.
 function directEvents(dt){
@@ -157,11 +185,19 @@ function inspectSeal(t){
 }
 function insertPrint(p,title){
  let photo=/portrait|negative|print|contact sheet|silver/i.test(title),map=/chart|rubbing|cable/i.test(title)
- if(!photo&&!map)return
+ let seal=lore.findIndex(r=>title==='Rubbing · '+r[0])
+ if(!photo&&!map&&seal<0)return
  let c=art(320,186,b=>{
   let ink='#493225'
   rect(b,'#fff0c8',0,0,320,186)
-  if(photo){
+  if(seal>=0){
+   // A graphite transfer of the same carved mark seen on location.
+   rect(b,'#c5b18e',8,8,304,170)
+   for(let j=0;j<700;j++)rect(b,'#2c242315',9+j*139%280,11+j*j%161,12+j%8,1)
+   sealLines(seal,(u,v,q,r)=>{
+    b.strokeStyle='#36291f';b.lineWidth=5.5;b.lineCap='round';b.beginPath();b.moveTo(160+u*68,92+v*68);b.lineTo(160+q*68,92+r*68);b.stroke()
+   })
+  }else if(photo){
    let negative=/negative|silver|contact/i.test(title)
    let g=b.createLinearGradient(0,0,0,176)
    g.addColorStop(0,negative?'#151922':'#f9dba3');g.addColorStop(1,negative?'#bac1ad':'#7f6340')
@@ -188,4 +224,14 @@ function insertPrint(p,title){
  })
  c.style.cssText='position:static;height:auto;pointer-events:none;float:right;width:36%;margin:6px 0 10px 16px;transform:rotate(3deg);box-shadow:1px 3px 7px #30190970'
  p.querySelector('p').prepend(c)
+}
+
+// Keel, root, snow, thread, vein, coil, iris, disc, fork and wake.
+// World scars and journal sketches use the very same strokes.
+const cuts=[
+ '0648880606464248','4206458645654845','4147147402266282','0262268686640420','281440344668','008088082666622424','0440844804444445','014081877817010484','0044484480404448','0614283648466886'
+]
+function sealLines(i,stroke){
+ let row=cuts[i]
+ for(let j=2;j<row.length;j+=2)stroke((row[j-2]-4)/4,(row[j-1]-4)/4,(row[j]-4)/4,(row[j+1]-4)/4)
 }

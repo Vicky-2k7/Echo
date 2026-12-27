@@ -62,11 +62,19 @@ function streetUse(t){
  const row=caches.find(r=>r[0]===t.id)
  if(!row)return false
  const [id,u,v,title,hint,options,correct,story]=row
- show('search',title,hint,options.map((name,i)=>[name,()=>{
+ let docket=title+' · search record'
+ archivePage(docket,hint);save()
+ show('search','','',options.map((name,i)=>[name,()=>{
   if(i!==correct){sound(126,.32,.08,53);msg('Empty. Check the clue again.');return}
   give(id);collect(t);note('Key secured · '+title+' · '+streetCount()+'/3');ambush(u,v);grace=max(grace,2.3);award('Key keeper')
   journal(title+' · '+streetCount()+'/3',story+'<br><br>'+streetGoal()[1])
- }]).concat([['Leave',play]]))
+ }]).concat([['Return',play]]))
+ let answers=paperStyle(docket,hint,P.i)
+ // Keep the actual search choices after the evidence, independent of scrolling.
+ let back=document.createElement('div');back.className='paperBack'
+ back.append(answers.lastChild);$('panel').prepend(back)
+ back.firstChild.setAttribute('aria-label','Return to adventure')
+ answers.className='answers';$('panel').querySelector('p').after(answers)
  return true
 }
 let flock=0,flockWait=0,drowned=[],streetDanger=0,alarm=0,spawnClock=0
