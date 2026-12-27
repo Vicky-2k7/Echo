@@ -37,15 +37,19 @@ function villageEvent(){
 }
 function chapterAudio(dt){
  let e=echo,n=P.i
- if(P.i===3&&e.quiet<=0&&e.event>.8&&Math.floor(e.clock/4)!==Math.floor((e.clock-dt)/4)){
+ if(!during('hush')&&P.i===3&&e.quiet<=0&&e.event>.8&&Math.floor(e.clock/4)!==Math.floor((e.clock-dt)/4)){
   let b=sites.homes[Math.floor(Math.random()*3)]
   spatial(565,1.65,.063,b.c+.5,b.d,true)
  }
  e.event-=dt;e.shut-=dt;e.sil-=dt;e.rift-=dt;e.water-=dt;e.quiet-=dt;e.rumble-=dt
- if(wind)wind.gain.setTargetAtTime(e.quiet>0||panic>0?.002:underRoof(x,y)?.004:.009,audio.currentTime,.15)
+ if(wind)wind.gain.setTargetAtTime(during('hush')||e.quiet>0||panic>0?.002:underRoof(x,y)?.004:.009,audio.currentTime,.15)
  if(e.sil>0&&hypot(x-e.spot[0],y-e.spot[1])<2.65)e.sil=0
+ if(!panic&&(during('hush')||S.mood?.left>0))e.event=max(e.event,2.5)
  if(n===3){
-  if(e.event<=0)villageEvent()
+  if(e.event<=0&&!panic&&!rescue&&(!S.mood||S.mood.quiet>10&&S.mood.wait>8)){
+   villageEvent()
+   if(S.mood){S.mood.quiet=0;S.mood.wait=max(12,S.mood.wait);S.mood.frequency=(S.mood.frequency||0)+.65}
+  }
   if(e.water<=0&&hypot(x-14.5,y-12.5)<5){e.water=1+Math.random()*1.6;spatial(940,.39,.048,14.5,12.5);spatial(1530,1.7,.065,14.5,12.5,true)}
   if(e.steps&&e.rumble<0){e.steps--;e.rumble=.52;spatial(225,.28,.16,x-2*cos(a),y-2*sin(a),true)}
   if(e.event>0&&e.event<.04&&e.quiet<=0)spatial(2380,1.5,.058,x+2,y+1,true)

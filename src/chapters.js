@@ -37,7 +37,7 @@ function rings(order=[]){
   if(k!==answer[order.length])return textPage('The ring slips','Look at the route. The first landing had a house. Iri’s radio was at camp. Her boat sank on the forbidden shore.')
   sound(108*(1+order.length),1,.16,98)
   if(order.length<2)return rings(order.concat(k))
-  S.openVault=true;echo.rift=4;grace=2;checkpoint();play();note('The Archivist wakes. Ignite the west fire!',4)
+  delete S.pin;S.openVault=true;echo.rift=4;grace=2;checkpoint();play();note('The Archivist wakes. Ignite the west fire!',4)
  }]).concat([['Back',play]]))
 }
 function charge(){return (echo.clock%10)}
@@ -67,7 +67,7 @@ function chapterUse(t){
  case 'well':
   if(!S.solved){textPage('Another face','The water reflects someone standing behind you. A chain runs down to the bottom. '+chapterLead()[1]);break}
   if(S.risen){wait();break}
-  S.risen=true;give('wellKey');g=[14.5,8.5];grace=2;echo.well=3;checkpoint();sequence('rise');break
+  delete S.pin;S.risen=true;give('wellKey');g=[14.5,8.5];grace=2;echo.well=3;checkpoint();sequence('rise');break
  case 'arch':
   if(!S.risen||S.gateOpen){wait();break}
   S.gateOpen=S.box=true;give('wellKey',-1);panic=0;grace=5;buildWorld();checkpoint();award('The last supper');sequence('flight');break
@@ -96,7 +96,7 @@ function chapterUse(t){
   if(id==='mast'&&!(S.westRod&&S.eastRod))wait()
   else if(charge()>6)note('Too much charge! Wait for LOW.')
   else if(id==='mast')passage(t,'The storm lights a line to the hidden island. A last message reads “The gold is only a vessel. Let them speak.”')
-  else{milestone(t,'Copper line · '+(id==='westRod'?'west':'east'),'The line goes cold. '+(S.westRod&&S.eastRod?'Connect the central mast.':'Earth the other line.'))}
+  else{milestone(t,'Copper line · '+(id==='westRod'?'west':'east'),'The line goes cold. '+(S[id==='westRod'?'eastRod':'westRod']?'Both lines are safe. Connect the central mast when the charge is LOW.':'Earth the other line.'))}
   break
  case 'vault':if(S.openVault)wait();else rings();break
  case 'westLight':case 'eastLight':

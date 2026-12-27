@@ -38,6 +38,8 @@ public final class Adventure extends Activity {
         super.onPause();
     }
     @Override protected void onResume(){super.onResume();game.onResume();}
-    @Override public void onBackPressed(){game.evaluateJavascript("if(typeof pauseGame==='function')pauseGame()",null);}
+    @Override public void onBackPressed(){
+        game.evaluateJavascript("document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}))",null);
+    }
     @Override protected void onDestroy(){game.destroy();super.onDestroy();}
 }

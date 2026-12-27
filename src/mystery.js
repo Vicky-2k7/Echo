@@ -61,6 +61,19 @@ function paperStyle(title,body,island){
  let text=p.querySelector('p')
  text.textContent=body.replace(/<br\s*\/?>/gi,'\n')
  insertPrint(p,title)
+ if(body.includes('a tiny self-portrait')){
+  let watermark=art(156,84,b=>{
+   rect(b,'#84674020',0,0,156,84)
+   for(let i=1;i<=8;i++)path(b,'#6d51325e',6,48+i*4,58,46+i*4,148,58+i*3)
+   path(b,'#5c432cba',17,49,144,49,118,62,42,62)
+   path(b,'#53381fbe',37,49,48,35,78,38,90,49)
+   oval(b,'#53381fbe',83,35,8,7,.31)
+   b.strokeStyle='#53381fbe';b.lineWidth=3;b.beginPath();b.arc(96,37,12,0,2*pi);b.stroke()
+   path(b,'#6b4828bc',131,8,141,15,135,14,138,35,131,35,131,14,124,17)
+  })
+  watermark.style.cssText='position:static;display:block;width:26%;min-width:110px;height:auto;margin:10px auto;transform:rotate(-4deg)'
+  text.append(watermark)
+ }
  p.scrollTop=0
  sound(760,.23,.065,105,0,true)
  return nav
@@ -75,46 +88,142 @@ function documentPage(title,body,island=P.i){
  mark.textContent='FIELD JOURNAL   /   '+String(P.read.indexOf(title+' • '+body)+1).padStart(2,'0')
  nav.append(mark)
 }
-// Event director never writes collision, quest or inventory state.
+// All clocks run on game time. Never schedule a scare into a paper, menu or crossing.
+const signatures=['shutters','seedfall','siren','procession','shards','broadcast','afterimage','glints','groundwire','reels']
+function sheltered(){
+ return !!(inside()||(P.i>=3?underRoof(x,y):P.i===2&&shops.some(b=>x>b.x&&x<b.x+8&&y>b.y&&y<b.y+6)))
+}
+function during(name){return S?.mood?.kind===name&&S.mood.left>0&&P.layer!==3}
+function moodState(){
+ return S.mood??(S.mood={quiet:0,wait:16+Math.random()*18,seen:{},recent:[],left:0})
+}
+function tension(m){
+ let shelter=sheltered(),exposed=(!torch&&!shelter?1-day():!torch?.77:.08)
+ let company=things.some(t=>(t.id==='stranger'||t.id==='camp')&&hypot(t.u-x,t.v-y)<2.1)
+ return limit(.068+.095*pref.horror+.0036*min(90,m.quiet)+.14*exposed+.095*shelter+.07*rain()
+  +.06*!!S.trace+.04*!!S.imprint+.07*!!S.box+.13*!!m.revisit+.07*min(1,Object.keys(m.seen).length/10)
+  -.12*(m.frequency||0)-.18*company,.045,.84)
+}
+function nextDisturbance(m){
+ let pool=['footfall','echo','figure','hush',sheltered()?'blackout':'squall',signatures[P.i],signatures[P.i]]
+ if(m.revisit)pool.push('shift','shift','shift')
+ if(S.trace)pool.push('answer')
+ if(S.rare&&S.imprint)pool.push('double')
+ if(Object.values(P.worlds).some(w=>w.stranger))pool.push('knock')
+ if(P.i>=3&&sites.homes.length)pool.push('door')
+ if(!pref.horror)pool=pool.filter(k=>!['blackout','double','figure','siren'].includes(k))
+ let options=pool.filter(k=>!m.recent.includes(k))
+ return options[floor(Math.random()*options.length)]||'hush'
+}
 function directEvents(dt){
- if(rescue)return
- let m=S.mood=S.mood??{quiet:0,wait:19,seen:{},recent:[],left:0}
- m.left-=dt
- if(panic>0||P.i===2&&(streetDanger>0||alarm>0)){m.quiet=0;m.wait=max(m.wait,12);m.left=0;return}
+ if(rescue||P.layer===3)return
+ let m=moodState()
+ m.frequency=max(0,(m.frequency||0)*Math.exp(-dt/50))
+ if(panic>0||P.i===2&&(streetDanger>0||alarm>0)||P.i===3&&(echo.rift>0||echo.sil>0)){
+  m.quiet=0;m.wait=max(m.wait,13);m.left=0;m.frequency=max(m.frequency,.82);return
+ }
  m.quiet+=dt;m.wait-=dt
+ let before=m.left;m.left=max(0,m.left-dt)
+ if(before>0){
+  let k=m.kind
+  // Rhythm is positional. Each step moves closer but stops short of the body.
+  for(let j=1;j<=3;j++)if(before>m.duration-.61*j&&m.left<=m.duration-.61*j){
+   if(k==='footfall'||k==='procession')spatial(172,.32,.105,x-(4-j*.75)*cos(a),y-(4-j*.75)*sin(a),true)
+   if(k==='knock'||k==='broadcast')spatial(k==='knock'?161:866,.18,.088,m.u,m.v,k==='knock')
+   if(k==='squall'&&j===2)spatial(88,2.7,.24,m.u,m.v,true)
+   if(k==='siren'&&j===2)chorus(m.u,m.v,.33)
+  }
+ }
  let zone=P.layer+':'+floor(x/5)+':'+floor(y/5)
  if(zone!==m.zone){
   if(m.seen[zone]&&P.time-m.seen[zone]>24)m.revisit=true
   m.seen[zone]=P.time;m.zone=zone
  }
- if(m.wait>0)return
- m.wait=4+Math.random()*6
- let sheltered=inside()||(P.i>=3?underRoof(x,y):P.i===2&&shops.some(b=>x>b.x&&x<b.x+8&&y>b.y&&y<b.y+6))
- let stress=min(.85,.08+.1*pref.horror+.003*min(70,m.quiet)+.14*(1-day())+.09*Number(!!sheltered)+.07*rain()+.08*!!S.trace+.07*!!S.box+.12*!!m.revisit-.035*m.recent.length)
- if(Math.random()>stress)return
- let pool=['footfall','echo','figure','hush',sheltered?'blackout':'squall']
- if(m.revisit)pool.push('shift','shift')
- if(S.trace)pool.push('answer')
- let options=pool.filter(k=>!m.recent.includes(k))
- m.kind=options[floor(Math.random()*options.length)]
- m.recent=[m.kind,...m.recent.slice(0,2)];m.wait=24+Math.random()*27-5*pref.horror
- m.left=m.duration=m.kind==='squall'?8:3.6;m.quiet=0;m.revisit=false
- let r=a+(Math.random()-.5)*1.3
- m.u=x+4*cos(r);m.v=y+4*sin(r)
- if(m.kind==='shift')m.moved=!m.moved
- if(m.kind==='hush')return
- if(P.i===3&&m.kind==='shift')echo.shut=2.7
- if(m.kind==='echo'&&[0,3,6,9].includes(P.i))chorus(m.u,m.v,.19)
- if(m.kind==='answer'&&[1,3,7].includes(P.i))bellAt(m.u,m.v,.075)
- if(m.kind==='footfall'){m.u=x-2*cos(a);m.v=y-2*sin(a)}
+ if(m.wait>0||m.left>0)return
+ if(m.afterRest){
+  if(zone===m.afterRest)return
+  m.afterRest=null
+  if(pref.horror&&Math.random()<.52)return beginDisturbance(m,m.recent.includes('shift')?'footfall':'shift')
+ }
+ m.wait=4+Math.random()*7
+ if(Math.random()>tension(m))return
+ beginDisturbance(m,nextDisturbance(m))
+}
+function beginDisturbance(m,k){
+ m.kind=k;m.recent=[k,...m.recent.slice(0,2)]
+ m.frequency=(m.frequency||0)+1
+ m.wait=29+Math.random()*26-5*pref.horror+3*m.frequency
+ m.left=m.duration=k==='squall'?8:k==='hush'?5.5:k==='blackout'?2.7:4.6
+ m.quiet=0;m.revisit=false
+ // Place figures where a sight line exists instead of spawning inside masonry.
+ m.u=x;m.v=y;m.angle=a
+ for(let i=0;i<12;i++){
+  let r=a+(Math.random()-.5)*(i<8?.97:2.6),d=6-i*.31
+  let u=x+d*cos(r),v=y+d*sin(r)
+  if(watcher.clear(x,y,u,v)&&safeCell(floor(u),floor(v))){m.u=u;m.v=v;break}
+ }
+ if(k==='shift'){m.moved=!m.moved;m.stain=[m.u,m.v,a,P.layer]}
+ if(k==='hush')return
+ if(k==='door'||k==='shift'&&P.i===3){
+  let door=sites.homes.find(b=>b.type!=='temple')
+  echo.shut=2.85
+  if(door)spatial(135,1.61,.185,door.c+.5,door.d+.5,true)
+ }
+ if(k==='echo'||k==='afterimage'||k==='broadcast')chorus(m.u,m.v,pref.horror?.18:.08)
+ if(k==='procession'||k==='glints'||k==='answer'&&[1,3,7].includes(P.i))bellAt(m.u,m.v,.065)
+ if(k==='footfall'){m.u=x-2*cos(a);m.v=y-2*sin(a)}
+ if(k==='siren')horn(m.u,m.v)
  let hz=lore[P.i][4]
- spatial(m.kind==='squall'?64:hz,m.kind==='footfall'?.44:2.5,.14,m.u,m.v,m.kind!=='answer')
- if(m.kind==='answer'||m.kind==='echo')spatial(hz*.503,2,.064,x*2-m.u,y*2-m.v)
+ if(k==='squall')hz=82
+ if(k==='blackout')hz=1120
+ if(k==='shutters')hz=201
+ spatial(hz,k==='footfall'||k==='blackout'?.39:2.45,pref.horror?.122:.066,m.u,m.v,!['answer','glints','reels','shards'].includes(k))
+ if(k==='answer'||k==='echo'||k==='double')spatial(hz*.503,2,.064,x*2-m.u,y*2-m.v)
+}
+// A different visual memory belongs to each shore. Decoration has no physics.
+function hauntMesh(box,m,T){
+ if(!m)return
+ if(m.stain&&m.stain[3]===P.layer){
+  let [p,q,r]=m.stain
+  for(let i=0;i<6;i++){
+   let side=.092*(i%2?1:-1),u=p-i*.32*cos(r)-side*sin(r),v=q-i*.32*sin(r)+side*cos(r)
+   if(!wall(u,v))box(u,v,.029,.2,.079,.011,m.moved?0x2b2623:0x887e60,r)
+  }
+ }
+ if(m.left<=0)return
+ let {u,v,kind:k,angle:r=0}=m,f=1-m.left/m.duration
+ if(k==='shutters'&&!P.layer){
+  // The paired shutters stop against the frame, away from the doorway.
+  for(let p of [10.5,18.5])for(let s of [-1,1]){
+   let h=(1.2+.99*sin(f*pi*3))*(s>0?1:-1)
+   for(let n=1;n<=4;n++)box(p+.59*s+.103*n*s*cos(h),15.05+.103*n*s*sin(h),.49,.098,.047,.85,0x523b2e,h)
+  }
+ }
+ if(hypot(u-x,v-y)<1.25)return
+ if(k==='seedfall'||k==='shards'||k==='reels'||k==='glints'){
+  for(let j=0;j<17;j++){
+   let a=j*1.8+f*2,z=(j*.373+f)%1
+   let p=u+cos(a)*1.14,q=v+.78*sin(a)
+   if(wall(p,q))continue
+   let gold=k==='glints'||k==='reels'
+   box(p,q,.07+z*1.47,.08,.016,k==='shards'?.23:.06,gold?0xffc465:k==='shards'?0x94e5ff:0xe2ebbe,a,gold?1.69:1.22)
+  }
+ }
+ if(k==='groundwire')for(let j=0;j<12;j++){
+  let p=u-cos(r)*j*.23+.13*sin(j*3+f*12),q=v-sin(r)*j*.23
+  if(!wall(p,q))box(p,q,.049,.23,.035,.018,0x86ceff,r,1.7)
+ }
+ if(k==='broadcast'||k==='siren'||k==='procession'){
+  for(let j=0;j<3;j++)box(u+.36*(j-1),v,.45+.12*sin(j+f*5),.087,.087,.18,k==='siren'?0xf44532:0xffdf88,r,1.56)
+ }
 }
 function storyMeshes(box,T,quad){
  let threshold=locate('descent')
+ if(!rescue)hauntMesh(box,S.mood,T)
  if(threshold)scarMesh(box,quad,threshold)
  let t=locate('trace')||locate('imprint'),m=S.mood
+ // Don't erase the entire scene when the player copies the inscription.
+ if(!t&&S.imprint&&S.traceAt&&!P.layer&&!rescue)t={u:S.traceAt[0]+.5,v:S.traceAt[1]+.5}
  if(t){
   let {u,v}=t,k=P.i%3
   box(u,v,0,.53,.34,.54,0x49362b,.13)
@@ -153,8 +262,12 @@ function storyMeshes(box,T,quad){
   }
   box(u+(m?.moved?-.39:.39),v,0,.13,.14,.22,0x995d38,.3)
  }
- if(!m||m.left<=0||!['figure','shift'].includes(m.kind)||hypot(m.u-x,m.v-y)<2||wall(m.u,m.v))return
+ if(!m||m.left<=0||!['figure','shift','double','afterimage','procession'].includes(m.kind)||hypot(m.u-x,m.v-y)<2||wall(m.u,m.v))return
  let u=m.u,v=m.v,z=.035*sin(T*3)
+ if(m.kind==='double'||m.kind==='afterimage'){
+  let p=u-.52*sin(m.angle),q=v+.52*cos(m.angle)
+  if(!wall(p,q)){box(p,q,.09,.29,.19,1.05,0x545563);box(p,q,1.14,.19,.19,.23,0xbab6a1)}
+ }
  for(let i=0;i<9;i++)box(u+.03*sin(i*.6),v,z+.09+i*.14,.55-i*.036,.27,.16,0x12131b,i*.08)
  box(u+.115,v,z+1.38,.21,.2,.29,0x242331,.31)
 }
@@ -162,8 +275,11 @@ function storyFX(){
  let m=S.mood
  if(!m||m.left<=0)return
  let strength=min(1,m.left,(m.duration-m.left)*2)
- if(m.kind==='squall'&&!inside())rainFX(P.time,88)
- if(['squall','blackout','hush'].includes(m.kind))rect(ctx,'rgba(7,12,28,'+strength*(m.kind==='blackout'?.4:.18)+')',0,0,W,H)
+ if(m.kind==='squall'&&!sheltered()){
+  rainFX(P.time,pref.quality?100:50)
+  if(pref.flash&&pref.horror&&m.left>6.77&&m.left<7.04)rect(ctx,'#d3e1ff41',0,0,W,H)
+ }
+ if(['squall','blackout','hush'].includes(m.kind))rect(ctx,'rgba(7,12,28,'+strength*(m.kind==='blackout'?.31:.14)+')',0,0,W,H)
 }
 
 // The carving survives the removal of the page. Its reading depends on light.

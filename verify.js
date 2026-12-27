@@ -1,3 +1,11 @@
+// Remember the actual pages encountered in each simulation, including search
+// slips, to exercise the journal without maintaining a copy of the story text.
+let recordedPages=new Map(),realArchive=archivePage
+archivePage=(title,body)=>{
+ let index=realArchive(title,body)
+ recordedPages.set(title,[title,body,P.i])
+ return index
+}
 let count=0
 function ok(v,n){if(!v)throw Error('FAILED '+n);count++;console.error('PASS '+n)}
 function click(t){let e=[...document.querySelectorAll('#choices button')].find(e=>e.textContent==t);if(!e)throw Error(mode+' missing '+t)
@@ -569,3 +577,87 @@ try{
  }
  console.error('PASSENGER TOTAL '+count)
 }catch(e){console.error('FAILED PASSENGER '+e.stack)}
+
+// Reload each room independently. Only the replay and field guide test harness
+// may set a position or force a specific event. Keep the release bundle clean.
+try{
+ pref.assist=0;pref.horror=1
+ for(let i=0;i<10;i++){
+  db.run=fresh(i);hydrate(db.run);play()
+  let first=missionGoal(),originalGrid=JSON.stringify(maze),originalBag=JSON.stringify(P.bag)
+  let m=moodState()
+  m.quiet=70;m.frequency=0
+  let high=tension(m);m.frequency=2
+  ok(tension(m)<high,'recent scares reduce risk '+i)
+  m.quiet=0;m.frequency=0
+  ok(tension(m)<high,'time alone builds risk '+i)
+  let seen=new Set()
+  for(let round=0;round<400;round++){
+   P.time+=1;directEvents(1)
+   if(m.left>0)seen.add(m.kind)
+  }
+  ok(seen.size>=2,'varying encounters '+i)
+  let cases=[signatures[i],'squall','blackout','footfall','figure','hush','echo','answer','shift','double','knock']
+  if(i>=3&&sites.homes.length)cases.push('door')
+  for(let name of cases){
+   beginDisturbance(m,name);directEvents(.7);storyFX();storyMeshes(()=>{},P.time,()=>{})
+  }
+  ok(JSON.stringify(maze)===originalGrid&&JSON.stringify(P.bag)===originalBag&&missionGoal()===first&&guidance().path.length,'no event can change the route '+i)
+  panic=2;directEvents(.1);ok(!m.left&&m.wait>=12,'chase suppresses events '+i);panic=0
+  m.quiet=50;m.wait=0;m.zone=null;m.seen['0:'+floor(x/5)+':'+floor(y/5)]=P.time-40
+  m.wait=10;directEvents(.02);ok(m.revisit,'return to an earlier location '+i)
+  S.rare=true;at('trace')
+  ok($('panel').textContent.includes('self-portrait')&&$('panel').querySelector('canvas'),'watermark '+i)
+  click('Return')
+  if(i===1||i===5||i===8){at('stranger');click('Give bandage');click('Return')}
+ }
+ db.run=fresh(4);hydrate(db.run);play();give('rope');S.rope=true;buildWorld();at('face')
+ for(let h of ['Left','Right','Right','Left','Right'])click(h)
+ ok(!toast.includes('Collected')&&S.face&&destination()==='seam','cliff feedback')
+ for(let order of [['eastRod','westRod'],['westRod','eastRod']]){
+  db.run=fresh(8);hydrate(db.run);play();at(order[0]);click('Return');at(order[1])
+  ok($('panel').textContent.includes('Connect the central mast'),'last cable note '+order.join(' then '));click('Return')
+ }
+ db.run=fresh(2);hydrate(db.run);play()
+ let actual=[...recordedPages.values()]
+ for(let [title,body,n] of actual){
+  let k=realArchive(title,body);P.folio[k][0]=n
+ }
+ save();db.run=JSON.parse(localStorage.getItem(slot)).run;resume()
+ let before=[P.time,x,y,a,pitch,panic,P.health].join()
+ for(let [title,body,n] of actual){
+  journalList();click('▤ '+title)
+  let p=$('panel'),btn=$('choices').firstChild;p.scrollTop=p.scrollHeight
+  let r=btn.getBoundingClientRect(),pr=p.getBoundingClientRect()
+  let arrow=getComputedStyle(btn,'::before')
+  let rightPage=p.querySelector('p').textContent.includes(body.replace(/<br\s*\/?>/gi,'\n'))
+  if(!(rightPage&&p.contains(btn)&&r.top>=pr.top-1&&r.bottom<=pr.bottom+1&&r.width>=44&&r.height>=44&&arrow.clipPath!=='none'&&!active))throw Error('paper layout '+title+' '+[r.top,r.height,pr.top,pr.bottom,rightPage,arrow.clipPath])
+  document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'}))
+  interact();btn.click()
+  if(!active||mode!=='run'||forward||before!==[P.time,x,y,a,pitch,panic,P.health].join())throw Error('page drift '+title)
+ }
+ ok(actual.length>=76,'paper returns and saved pages • '+actual.length+' distinct titles')
+ console.error('PAPERS '+actual.map(r=>r[0]).join(' / '))
+ // A 0.13 save lacks the folio index, including titles with embedded separators.
+ db.run=fresh(2);db.run.read=['Evacuation order • Pier Nine • Earlier record'];hydrate(db.run);play()
+ journalList();click('▤ Evacuation order • Pier Nine');ok($('panel').textContent.includes('Earlier record'),'legacy journal split');click('Return')
+ let state=moodState()
+ state.recent=['shift','answer','echo'];state.wait=0;state.left=0
+ at('camp');ok(state.afterRest&&state.wait>=15,'rested safe interval')
+ pin(locate('kit'));save();db.run=JSON.parse(localStorage.getItem(slot)).run;resume()
+ ok(destination()==='kit'&&$('goal').classList.contains('detour'),'pinned supply tracked')
+ at('kit');hud();ok(destination()==='rx'&&!$('goal').classList.contains('detour'),'cleared supply pin')
+ for(let [id,,,title,,options,result] of caches){at(id);click(options[result]);click('Return')}
+ pin(locate('camp'));at('gate');alarm=0
+ ok(!S.pin&&destination()==='boat','escape stays selected after alarm')
+ db.run=fresh(9)
+ for(let i=0;i<9;i++)db.run.worlds[i]={box:true,trace:true,imprint:true,relicPage:!!i,negative:!i}
+ hydrate(db.run);play()
+ at('trace');click('Return');torch=true;at('imprint');click('Return')
+ low=true;at('descent');click('Return')
+ ok(reverseCount()===10&&db.awards.includes('The missing passenger'),'optional story complete')
+ at('vault');click('Bungalow');click('Expedition');click('Forbidden')
+ at('westLight');at('eastLight');paper.click();at('boat');click('Return the voices')
+ ok(mode==='final'&&$('panel').textContent.includes('Three voices laugh'),'all passenger records change the epilogue')
+ console.error('DIRECTOR TOTAL '+count)
+}catch(e){console.error('FAILED DIRECTOR '+e.stack)}

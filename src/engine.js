@@ -873,6 +873,8 @@ function draw(){
  if(P.i===8&&charge()>8&&pref.flash)light+=.11
  }else if(town){light=.61-.085*streetDanger;haze=.018}
  else if(!studio&&panic>0)light*=.77+.07*sin(T*2)
+ if(!studio&&!below&&during('blackout'))light*=.67
+ if(!studio&&!below&&during('squall'))haze*=1.45
  let ca=cos(a),sa=sin(a),dist=0
  bob=motion.crouch*.21+(pref.shake?.048*motion.land:0)
  if(!P.i&&pref.follow!==false)for(let d=.06;d<(pref.camera/100);d+=.06){if(wall(x-ca*d,y-sa*d))break;dist=d}

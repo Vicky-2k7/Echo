@@ -30,12 +30,19 @@ h1,h2{font:normal clamp(24px,8vmin,62px) Georgia;letter-spacing:.035em;margin:1v
 #panel.sheet small,#panel.sheet h2,#panel.sheet p{color:#372010;text-shadow:none;text-align:left}
 #panel.sheet h2{font: bold clamp(21px,4vw,32px) Georgia;margin:.5em 0;border-bottom:1px solid #70432165}
 #panel.sheet p{white-space:pre-wrap;font:italic clamp(18px,2.5vw,22px)/1.52 'Segoe Print','Bradley Hand',Georgia,serif}
-@keyframes unfold{from{transform:perspective(800px) rotateX(44deg) translateY(42%) scaleX(.13)}65%{transform:perspective(800px) rotateX(8deg) scaleX(.92)}}
-@media(prefers-reduced-motion:reduce){#panel.sheet{animation:none}}
+/* The spine and back target stay still as the rest of the page unfolds. */
+#panel.sheet{position:relative}
+@keyframes unfold{
+ from{clip-path:polygon(0 1%,25% 0,26% 1%,35% 0,38% 2%,38% 66%,39% 69%,39% 99%,26% 100%,25% 98%,1% 100%,0 47%,1% 44%)}
+ 60%{clip-path:polygon(0 1%,38% 0,40% 1%,75% 0,78% 5%,79% 66%,80% 69%,78% 98%,62% 100%,60% 98%,1% 100%,0 47%,1% 44%)}
+}
+#panel.sheet:after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,transparent 67%,#6a350d4d 73%,#fffada70 75%,transparent 80%);background-size:300% 100%;animation:crease .36s ease-out forwards}
+@keyframes crease{from{background-position:93% 0}to{background-position:63% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){#panel.sheet,#panel.sheet:after{animation:none}#panel.sheet:after{display:none}}
 #goal{top:15%;left:4%;max-width:33%;padding:1.3vmin 2.6vmin 1.3vmin 2vmin;background:linear-gradient(90deg,#04171eee 70%,#04171e24);font-weight:600;line-height:1.35;border-left:2px solid #62efaa;color:#fff3d4;font-size:clamp(11px,3.1vmin,17px)}
 #goal[data-hint]:not([data-hint=""]):after{content:attr(data-hint);display:block;color:#7affbc;white-space:pre-wrap;font-size:.94em;font-weight:500;margin-top:.35em}
 #goal.detour{border-color:#62ccff}#goal.detour:after{color:#87d6ff!important}
-#receipt{max-width:31%;top:30%;text-align:center;font-size:clamp(10px,2.75vmin,14px)}
+#receipt{max-width:35%;top:13%;text-align:center;font-size:clamp(10px,2.75vmin,14px)}
 #hud.mirror #receipt{transform:translateX(-50%) scaleX(-1)}
 #tip{border-radius:4px;max-width:38%;width:max-content;font-size:clamp(11px,2.98vmin,16px);background:#051016e8;line-height:1.4}
 #flip{min-height:44px}
@@ -114,7 +121,7 @@ function missionGoal(){
 }
 // A pinned lead never changes a lock, quest flag or the underlying mission.
 function alternate(t){
- if(!t||rescue||S.box&&P.i===2||P.i===3&&S.risen&&!S.gateOpen||P.i===9&&S.openVault&&!S.finale)return false
+ if(!t||rescue||alarm>0&&P.i===2||P.i===3&&S.risen&&!S.gateOpen||P.i===9&&S.openVault&&!S.finale)return false
  if(['trace','imprint','negative','stranger','chart','orders','photo','portrait','log','diary','cache','descent','relicPage','tunnel','cellar','attic'].includes(t.id))return true
  if(t.id==='camp'||['bandage','kit','cell','battery'].includes(t.id))return true
  return P.i===2&&t.kind==='search'||P.i===3&&(['loom','oven','page'].includes(t.id)||S.page&&t.kind==='rune')||P.i===8&&t.kind==='rod'
@@ -221,7 +228,7 @@ function direction(point){
  return (Math.round((Math.atan2(point[1]-y,point[0]-x)-a)*4/pi)%8+8)%8
 }
 function headingTo(point){
- return ['↑ Ahead','↗ Bear right','→ Right','↘ Turn right','Turn around','↙ Turn left','← Left','↖ Bear left'][direction(point)]
+ return ['↑ Ahead','Bear right','→ Right','Turn right','Turn around','Turn left','← Left','Bear left'][direction(point)]
 }
 const itemActions={
  book:'Read',frame:'Inspect',trace:'Read',search:'Search',loot:'Take',brass:'Take',gate:'Open',door:'Fit latch',imprint:'Reveal',rune:'Inspect',
@@ -233,7 +240,7 @@ function itemName(t){
   arch:'South arch',gate:'North gate',boat:P.i===9?'Archive':P.i===2?'North skiff':'South skiff',fix:'Silver bath',lens:'Eclipse camera',mast:'Storm mast',westRod:'West cable',eastRod:'East cable',
   cover6:'West shelter',cover14:'Stone shelter',cover22:'East shelter',face:'North face',vault:'Nine bearings',source:'Last signal',
   plate:'Glass plate',quartz:'Singing crystal',seam:'Glass seam',well:'Village well',rite:'Offering bowls',tomb:'Nameless grave',furrow:'Plough stone',
-  page:'Lamplighter’s diary',camp:'Camp · checkpoint',orders:'Evacuation order',box:'Bell cabinet',})[t.id]||t.label.replace(/^(Read |Search · |Inspect |Take |Open )/,'')
+  page:'Lamplighter’s diary',camp:'Camp · checkpoint',orders:'Evacuation order',box:'Bell cabinet'})[t.id]||t.label.replace(/^(Read |Search · |Inspect |Take |Open )/,'')
 }
 function itemVerb(t){
  if(t.kind==='scar')return 'Inspect'
@@ -258,6 +265,8 @@ function trailHUD(t){
  if(!P.layer&&!rescue&&P.i===2){
   order=S.box?'Run north · Board skiff':streetCount()===3?'3/3 keys · Unlock north gate':streetCount()+'/3 keys · Search '+(goal?.kind==='search'?itemName(goal):caches.find(([id])=>!S[id])[3])
  }
+ if(!rescue&&!P.layer&&P.i===8&&!S.box&&goal?.kind==='rod')order='Earth '+(goal.id==='eastRod'?'east':'west')+' cable · '+(+!!S.westRod + +!!S.eastRod)+'/2'
+ if(!rescue&&!P.layer&&P.i===3&&goal&&['page','loom','oven','tomb','furrow'].includes(goal.id)&&goal.id!==missionGoal())order=itemVerb(goal)+' · '+itemName(goal)
  if(P.layer===3)order=islandLead()[0]
  else if(P.layer&&!rescue)order=P.layer===1?'Return upstairs to continue':'Return downstairs to continue'
  if(guided&&goal&&next&&path.length){
@@ -278,7 +287,9 @@ function trailHUD(t){
  $('receipt').textContent=ttl>0&&t?toast:''
  if(!t)return
  let msg=itemName(t),req=required(t),blocked=lockedSite(t)
- if(P.i===6&&t.id==='lens'||P.i===8&&(t.kind==='rod'||t.kind==='mast'||t.kind==='shelter'))msg+=' · '+(t.kind==='lens'?specialHint(t):charge()<=6?'LOW':'Wait')
+ if(P.i===8&&t.id==='descent')msg+=charge()<=6?' · LOW':' · Wait'
+ if(P.i===6&&t.id==='lens'&&S.plate||P.i===8&&(t.kind==='rod'||t.kind==='mast'||t.kind==='shelter'))msg+=' · '+(t.kind==='lens'?specialHint(t):charge()<=6?'LOW':'Wait')
+ if(t.id==='face'&&P.stamina<30&&P.bag.rope)msg+=' · Rest to 30'
  if(t.id==='task'&&!low)msg+=' · Crouch first'
  if((t.kind==='rune'||t.kind==='imprint')&&!torch)msg+=' · Lamp needed'
  let state=t.kind==='hazard'?'Hazard':blocked?'Locked':resolved(t)?'Done':req?'Required':'Optional'
@@ -300,9 +311,26 @@ function badge(b,u,v,r,c,s){
 }
 // Guide marks are anchored in the level, projected with the active camera.
 // Project the actual bend as a polygon, then stroke it so fog cannot wash it out.
+// Maintain a useful bearing when the next ground mark is below the player's
+// feet or beyond the frustum. Never point straight at a goal behind a wall.
+function edgeGuide(b,point,dye,groundVisible){
+ if(!point)return
+ let offset=Math.atan2(point[1]-y,point[0]-x)-a
+ let angle=Math.atan2(sin(offset),cos(offset)),behind=abs(angle)>2.62
+ if(groundVisible&&abs(angle)<.85)return
+ let edge=abs(angle)>.55
+ let u=edge?W*(angle<0?.135:.865):W*.5,v=edge?H*.38:H*.565
+ let r=H*.044
+ b.save();b.translate(u,v)
+ b.beginPath();b.arc(0,0,r*1.27,0,pi*2)
+ b.fillStyle='#05141be6';b.fill();b.lineWidth=max(1,H*.0029);b.strokeStyle=dye;b.stroke()
+ b.rotate(behind?pi/2:edge?angle<0?pi:0:angle-pi/2)
+ b.strokeStyle='#041011';b.lineWidth=2;pathArrow(b,dye,r*.91)
+ b.restore()
+}
 function worldTrail(project){
  if(!active||pref.assist===2)return
- let {path,t:target}=guidance(),b=ctx
+ let {path,t:target,next:lead}=guidance(),b=ctx,painted=false
  let dye=inks[required(target)?0:2],turn=null
  function visible(u,v){return watcher.clear(x,y,u,v)}
  function point(u,v,z){
@@ -325,6 +353,7 @@ function worldTrail(project){
   let r=Math.atan2(dy,dx),k=.37
   let pts=[[1,0],[-.34,.93],[-.34,.38],[-1,.38],[-1,-.38],[-.34,-.38],[-.34,-.93]].map(([a,b])=>point(u+k*(a*cos(r)-b*sin(r)),v+k*(b*cos(r)+a*sin(r)),.115))
   if(!pts.every(Boolean))continue
+  if(i<=4&&p[0]>W*.065&&p[0]<W*.935&&p[1]<H*.9)painted=true
   b.beginPath();for(let q of pts)b.lineTo(q[0],q[1]);b.closePath()
   b.strokeStyle='#061519';b.lineWidth=max(2,H*.009);b.stroke();b.fillStyle=dye;b.fill()
  }
@@ -334,6 +363,7 @@ function worldTrail(project){
   b.strokeStyle='#061619';b.lineWidth=max(2,r*.23)
   pathArrow(b,dye,r);b.restore()
  }
+ if(!pref.assist&&path.length&&nearest()!==target)edgeGuide(b,lead,dye,painted||!!turn)
  let marks=[]
  for(let t of things){
   let d=hypot(t.u-x,t.v-y),main=t===target,req=required(t)
@@ -409,8 +439,8 @@ function localMap(b){
     b.lineWidth=5;b.strokeStyle=dye;b.beginPath();b.arc(u,v,22,0,2*pi);b.stroke()
     oval(b,'#ffefbc',u,v,19,19)
    }
-   let mark=risk?'!':o.kind==='camp'?'☾':main?'◆':exit?'E':o.kind==='loot'?'+':'?'
-   badge(b,u,v,o===t?15:11,inks[risk?3:main?1:exit?0:2],mark)
+   let mark=risk?'!':o.kind==='camp'?'☾':main?'◆':o.id==='descent'?'?':exit?'E':o.kind==='loot'?'+':'?'
+   badge(b,u,v,o===t?15:11,inks[risk?3:main?1:exit&&o.id!=='descent'?0:2],mark)
    if(canPin)chartHits.push({u,v,t:o,r:26})
   }
  }
@@ -512,6 +542,19 @@ function paperStyle(title,body,island){
  let text=p.querySelector('p')
  text.textContent=body.replace(/<br\s*\/?>/gi,'\n')
  insertPrint(p,title)
+ if(body.includes('a tiny self-portrait')){
+  let watermark=art(156,84,b=>{
+   rect(b,'#84674020',0,0,156,84)
+   for(let i=1;i<=8;i++)path(b,'#6d51325e',6,48+i*4,58,46+i*4,148,58+i*3)
+   path(b,'#5c432cba',17,49,144,49,118,62,42,62)
+   path(b,'#53381fbe',37,49,48,35,78,38,90,49)
+   oval(b,'#53381fbe',83,35,8,7,.31)
+   b.strokeStyle='#53381fbe';b.lineWidth=3;b.beginPath();b.arc(96,37,12,0,2*pi);b.stroke()
+   path(b,'#6b4828bc',131,8,141,15,135,14,138,35,131,35,131,14,124,17)
+  })
+  watermark.style.cssText='position:static;display:block;width:26%;min-width:110px;height:auto;margin:10px auto;transform:rotate(-4deg)'
+  text.append(watermark)
+ }
  p.scrollTop=0
  sound(760,.23,.065,105,0,true)
  return nav
@@ -526,46 +569,142 @@ function documentPage(title,body,island=P.i){
  mark.textContent='FIELD JOURNAL   /   '+String(P.read.indexOf(title+' • '+body)+1).padStart(2,'0')
  nav.append(mark)
 }
-// Event director never writes collision, quest or inventory state.
+// All clocks run on game time. Never schedule a scare into a paper, menu or crossing.
+const signatures=['shutters','seedfall','siren','procession','shards','broadcast','afterimage','glints','groundwire','reels']
+function sheltered(){
+ return !!(inside()||(P.i>=3?underRoof(x,y):P.i===2&&shops.some(b=>x>b.x&&x<b.x+8&&y>b.y&&y<b.y+6)))
+}
+function during(name){return S?.mood?.kind===name&&S.mood.left>0&&P.layer!==3}
+function moodState(){
+ return S.mood??(S.mood={quiet:0,wait:16+Math.random()*18,seen:{},recent:[],left:0})
+}
+function tension(m){
+ let shelter=sheltered(),exposed=(!torch&&!shelter?1-day():!torch?.77:.08)
+ let company=things.some(t=>(t.id==='stranger'||t.id==='camp')&&hypot(t.u-x,t.v-y)<2.1)
+ return limit(.068+.095*pref.horror+.0036*min(90,m.quiet)+.14*exposed+.095*shelter+.07*rain()
+  +.06*!!S.trace+.04*!!S.imprint+.07*!!S.box+.13*!!m.revisit+.07*min(1,Object.keys(m.seen).length/10)
+  -.12*(m.frequency||0)-.18*company,.045,.84)
+}
+function nextDisturbance(m){
+ let pool=['footfall','echo','figure','hush',sheltered()?'blackout':'squall',signatures[P.i],signatures[P.i]]
+ if(m.revisit)pool.push('shift','shift','shift')
+ if(S.trace)pool.push('answer')
+ if(S.rare&&S.imprint)pool.push('double')
+ if(Object.values(P.worlds).some(w=>w.stranger))pool.push('knock')
+ if(P.i>=3&&sites.homes.length)pool.push('door')
+ if(!pref.horror)pool=pool.filter(k=>!['blackout','double','figure','siren'].includes(k))
+ let options=pool.filter(k=>!m.recent.includes(k))
+ return options[floor(Math.random()*options.length)]||'hush'
+}
 function directEvents(dt){
- if(rescue)return
- let m=S.mood=S.mood??{quiet:0,wait:19,seen:{},recent:[],left:0}
- m.left-=dt
- if(panic>0||P.i===2&&(streetDanger>0||alarm>0)){m.quiet=0;m.wait=max(m.wait,12);m.left=0;return}
+ if(rescue||P.layer===3)return
+ let m=moodState()
+ m.frequency=max(0,(m.frequency||0)*Math.exp(-dt/50))
+ if(panic>0||P.i===2&&(streetDanger>0||alarm>0)||P.i===3&&(echo.rift>0||echo.sil>0)){
+  m.quiet=0;m.wait=max(m.wait,13);m.left=0;m.frequency=max(m.frequency,.82);return
+ }
  m.quiet+=dt;m.wait-=dt
+ let before=m.left;m.left=max(0,m.left-dt)
+ if(before>0){
+  let k=m.kind
+  // Rhythm is positional. Each step moves closer but stops short of the body.
+  for(let j=1;j<=3;j++)if(before>m.duration-.61*j&&m.left<=m.duration-.61*j){
+   if(k==='footfall'||k==='procession')spatial(172,.32,.105,x-(4-j*.75)*cos(a),y-(4-j*.75)*sin(a),true)
+   if(k==='knock'||k==='broadcast')spatial(k==='knock'?161:866,.18,.088,m.u,m.v,k==='knock')
+   if(k==='squall'&&j===2)spatial(88,2.7,.24,m.u,m.v,true)
+   if(k==='siren'&&j===2)chorus(m.u,m.v,.33)
+  }
+ }
  let zone=P.layer+':'+floor(x/5)+':'+floor(y/5)
  if(zone!==m.zone){
   if(m.seen[zone]&&P.time-m.seen[zone]>24)m.revisit=true
   m.seen[zone]=P.time;m.zone=zone
  }
- if(m.wait>0)return
- m.wait=4+Math.random()*6
- let sheltered=inside()||(P.i>=3?underRoof(x,y):P.i===2&&shops.some(b=>x>b.x&&x<b.x+8&&y>b.y&&y<b.y+6))
- let stress=min(.85,.08+.1*pref.horror+.003*min(70,m.quiet)+.14*(1-day())+.09*Number(!!sheltered)+.07*rain()+.08*!!S.trace+.07*!!S.box+.12*!!m.revisit-.035*m.recent.length)
- if(Math.random()>stress)return
- let pool=['footfall','echo','figure','hush',sheltered?'blackout':'squall']
- if(m.revisit)pool.push('shift','shift')
- if(S.trace)pool.push('answer')
- let options=pool.filter(k=>!m.recent.includes(k))
- m.kind=options[floor(Math.random()*options.length)]
- m.recent=[m.kind,...m.recent.slice(0,2)];m.wait=24+Math.random()*27-5*pref.horror
- m.left=m.duration=m.kind==='squall'?8:3.6;m.quiet=0;m.revisit=false
- let r=a+(Math.random()-.5)*1.3
- m.u=x+4*cos(r);m.v=y+4*sin(r)
- if(m.kind==='shift')m.moved=!m.moved
- if(m.kind==='hush')return
- if(P.i===3&&m.kind==='shift')echo.shut=2.7
- if(m.kind==='echo'&&[0,3,6,9].includes(P.i))chorus(m.u,m.v,.19)
- if(m.kind==='answer'&&[1,3,7].includes(P.i))bellAt(m.u,m.v,.075)
- if(m.kind==='footfall'){m.u=x-2*cos(a);m.v=y-2*sin(a)}
+ if(m.wait>0||m.left>0)return
+ if(m.afterRest){
+  if(zone===m.afterRest)return
+  m.afterRest=null
+  if(pref.horror&&Math.random()<.52)return beginDisturbance(m,m.recent.includes('shift')?'footfall':'shift')
+ }
+ m.wait=4+Math.random()*7
+ if(Math.random()>tension(m))return
+ beginDisturbance(m,nextDisturbance(m))
+}
+function beginDisturbance(m,k){
+ m.kind=k;m.recent=[k,...m.recent.slice(0,2)]
+ m.frequency=(m.frequency||0)+1
+ m.wait=29+Math.random()*26-5*pref.horror+3*m.frequency
+ m.left=m.duration=k==='squall'?8:k==='hush'?5.5:k==='blackout'?2.7:4.6
+ m.quiet=0;m.revisit=false
+ // Place figures where a sight line exists instead of spawning inside masonry.
+ m.u=x;m.v=y;m.angle=a
+ for(let i=0;i<12;i++){
+  let r=a+(Math.random()-.5)*(i<8?.97:2.6),d=6-i*.31
+  let u=x+d*cos(r),v=y+d*sin(r)
+  if(watcher.clear(x,y,u,v)&&safeCell(floor(u),floor(v))){m.u=u;m.v=v;break}
+ }
+ if(k==='shift'){m.moved=!m.moved;m.stain=[m.u,m.v,a,P.layer]}
+ if(k==='hush')return
+ if(k==='door'||k==='shift'&&P.i===3){
+  let door=sites.homes.find(b=>b.type!=='temple')
+  echo.shut=2.85
+  if(door)spatial(135,1.61,.185,door.c+.5,door.d+.5,true)
+ }
+ if(k==='echo'||k==='afterimage'||k==='broadcast')chorus(m.u,m.v,pref.horror?.18:.08)
+ if(k==='procession'||k==='glints'||k==='answer'&&[1,3,7].includes(P.i))bellAt(m.u,m.v,.065)
+ if(k==='footfall'){m.u=x-2*cos(a);m.v=y-2*sin(a)}
+ if(k==='siren')horn(m.u,m.v)
  let hz=lore[P.i][4]
- spatial(m.kind==='squall'?64:hz,m.kind==='footfall'?.44:2.5,.14,m.u,m.v,m.kind!=='answer')
- if(m.kind==='answer'||m.kind==='echo')spatial(hz*.503,2,.064,x*2-m.u,y*2-m.v)
+ if(k==='squall')hz=82
+ if(k==='blackout')hz=1120
+ if(k==='shutters')hz=201
+ spatial(hz,k==='footfall'||k==='blackout'?.39:2.45,pref.horror?.122:.066,m.u,m.v,!['answer','glints','reels','shards'].includes(k))
+ if(k==='answer'||k==='echo'||k==='double')spatial(hz*.503,2,.064,x*2-m.u,y*2-m.v)
+}
+// A different visual memory belongs to each shore. Decoration has no physics.
+function hauntMesh(box,m,T){
+ if(!m)return
+ if(m.stain&&m.stain[3]===P.layer){
+  let [p,q,r]=m.stain
+  for(let i=0;i<6;i++){
+   let side=.092*(i%2?1:-1),u=p-i*.32*cos(r)-side*sin(r),v=q-i*.32*sin(r)+side*cos(r)
+   if(!wall(u,v))box(u,v,.029,.2,.079,.011,m.moved?0x2b2623:0x887e60,r)
+  }
+ }
+ if(m.left<=0)return
+ let {u,v,kind:k,angle:r=0}=m,f=1-m.left/m.duration
+ if(k==='shutters'&&!P.layer){
+  // The paired shutters stop against the frame, away from the doorway.
+  for(let p of [10.5,18.5])for(let s of [-1,1]){
+   let h=(1.2+.99*sin(f*pi*3))*(s>0?1:-1)
+   for(let n=1;n<=4;n++)box(p+.59*s+.103*n*s*cos(h),15.05+.103*n*s*sin(h),.49,.098,.047,.85,0x523b2e,h)
+  }
+ }
+ if(hypot(u-x,v-y)<1.25)return
+ if(k==='seedfall'||k==='shards'||k==='reels'||k==='glints'){
+  for(let j=0;j<17;j++){
+   let a=j*1.8+f*2,z=(j*.373+f)%1
+   let p=u+cos(a)*1.14,q=v+.78*sin(a)
+   if(wall(p,q))continue
+   let gold=k==='glints'||k==='reels'
+   box(p,q,.07+z*1.47,.08,.016,k==='shards'?.23:.06,gold?0xffc465:k==='shards'?0x94e5ff:0xe2ebbe,a,gold?1.69:1.22)
+  }
+ }
+ if(k==='groundwire')for(let j=0;j<12;j++){
+  let p=u-cos(r)*j*.23+.13*sin(j*3+f*12),q=v-sin(r)*j*.23
+  if(!wall(p,q))box(p,q,.049,.23,.035,.018,0x86ceff,r,1.7)
+ }
+ if(k==='broadcast'||k==='siren'||k==='procession'){
+  for(let j=0;j<3;j++)box(u+.36*(j-1),v,.45+.12*sin(j+f*5),.087,.087,.18,k==='siren'?0xf44532:0xffdf88,r,1.56)
+ }
 }
 function storyMeshes(box,T,quad){
  let threshold=locate('descent')
+ if(!rescue)hauntMesh(box,S.mood,T)
  if(threshold)scarMesh(box,quad,threshold)
  let t=locate('trace')||locate('imprint'),m=S.mood
+ // Don't erase the entire scene when the player copies the inscription.
+ if(!t&&S.imprint&&S.traceAt&&!P.layer&&!rescue)t={u:S.traceAt[0]+.5,v:S.traceAt[1]+.5}
  if(t){
   let {u,v}=t,k=P.i%3
   box(u,v,0,.53,.34,.54,0x49362b,.13)
@@ -604,8 +743,12 @@ function storyMeshes(box,T,quad){
   }
   box(u+(m?.moved?-.39:.39),v,0,.13,.14,.22,0x995d38,.3)
  }
- if(!m||m.left<=0||!['figure','shift'].includes(m.kind)||hypot(m.u-x,m.v-y)<2||wall(m.u,m.v))return
+ if(!m||m.left<=0||!['figure','shift','double','afterimage','procession'].includes(m.kind)||hypot(m.u-x,m.v-y)<2||wall(m.u,m.v))return
  let u=m.u,v=m.v,z=.035*sin(T*3)
+ if(m.kind==='double'||m.kind==='afterimage'){
+  let p=u-.52*sin(m.angle),q=v+.52*cos(m.angle)
+  if(!wall(p,q)){box(p,q,.09,.29,.19,1.05,0x545563);box(p,q,1.14,.19,.19,.23,0xbab6a1)}
+ }
  for(let i=0;i<9;i++)box(u+.03*sin(i*.6),v,z+.09+i*.14,.55-i*.036,.27,.16,0x12131b,i*.08)
  box(u+.115,v,z+1.38,.21,.2,.29,0x242331,.31)
 }
@@ -613,8 +756,11 @@ function storyFX(){
  let m=S.mood
  if(!m||m.left<=0)return
  let strength=min(1,m.left,(m.duration-m.left)*2)
- if(m.kind==='squall'&&!inside())rainFX(P.time,88)
- if(['squall','blackout','hush'].includes(m.kind))rect(ctx,'rgba(7,12,28,'+strength*(m.kind==='blackout'?.4:.18)+')',0,0,W,H)
+ if(m.kind==='squall'&&!sheltered()){
+  rainFX(P.time,pref.quality?100:50)
+  if(pref.flash&&pref.horror&&m.left>6.77&&m.left<7.04)rect(ctx,'#d3e1ff41',0,0,W,H)
+ }
+ if(['squall','blackout','hush'].includes(m.kind))rect(ctx,'rgba(7,12,28,'+strength*(m.kind==='blackout'?.31:.14)+')',0,0,W,H)
 }
 
 // The carving survives the removal of the page. Its reading depends on light.
@@ -729,6 +875,7 @@ function threshold(){
 function revealReverse(){
  let rec=reverses[P.i],t=locate('descent')
  if(!t)return
+ if(P.i===2&&alarm>0||P.i===3&&S.risen&&!S.gateOpen)return note('The passage shakes shut. Finish the escape first.')
  if(rec[5]==='below'){
   S.exitPose=[x,y,a];delete S.pin;P.layer=3
   makeRoom(true);save();play();spatial(108,1.2,.12,x,y-2,true);note(rooms[P.i][0]+' · Find the sealed record. You can leave by the ladder.',5)
@@ -769,6 +916,10 @@ function makeRoom(entering=false){
   if(((u*2+v)%7===0||c==='R'||c==='S')&&sites.lamps.length<9)sites.lamps.push([u+.5,v+.5,1.37])
  }
  if(wall(x,y)){let t=locate('return');pose(t.u,t.v)}
+ if(entering){
+  let next=guidance().path[1]
+  if(next)pose(x+.81*(next[0]-x),y+.81*(next[1]-y),Math.atan2(next[1]-y,next[0]-x))
+ }
  if(S.mood)S.mood.left=0
 }
 function leaveRoom(){
@@ -1130,7 +1281,7 @@ function rings(order=[]){
   if(k!==answer[order.length])return textPage('The ring slips','Look at the route. The first landing had a house. Iri’s radio was at camp. Her boat sank on the forbidden shore.')
   sound(108*(1+order.length),1,.16,98)
   if(order.length<2)return rings(order.concat(k))
-  S.openVault=true;echo.rift=4;grace=2;checkpoint();play();note('The Archivist wakes. Ignite the west fire!',4)
+  delete S.pin;S.openVault=true;echo.rift=4;grace=2;checkpoint();play();note('The Archivist wakes. Ignite the west fire!',4)
  }]).concat([['Back',play]]))
 }
 function charge(){return (echo.clock%10)}
@@ -1160,7 +1311,7 @@ function chapterUse(t){
  case 'well':
   if(!S.solved){textPage('Another face','The water reflects someone standing behind you. A chain runs down to the bottom. '+chapterLead()[1]);break}
   if(S.risen){wait();break}
-  S.risen=true;give('wellKey');g=[14.5,8.5];grace=2;echo.well=3;checkpoint();sequence('rise');break
+  delete S.pin;S.risen=true;give('wellKey');g=[14.5,8.5];grace=2;echo.well=3;checkpoint();sequence('rise');break
  case 'arch':
   if(!S.risen||S.gateOpen){wait();break}
   S.gateOpen=S.box=true;give('wellKey',-1);panic=0;grace=5;buildWorld();checkpoint();award('The last supper');sequence('flight');break
@@ -1189,7 +1340,7 @@ function chapterUse(t){
   if(id==='mast'&&!(S.westRod&&S.eastRod))wait()
   else if(charge()>6)note('Too much charge! Wait for LOW.')
   else if(id==='mast')passage(t,'The storm lights a line to the hidden island. A last message reads “The gold is only a vessel. Let them speak.”')
-  else{milestone(t,'Copper line · '+(id==='westRod'?'west':'east'),'The line goes cold. '+(S.westRod&&S.eastRod?'Connect the central mast.':'Earth the other line.'))}
+  else{milestone(t,'Copper line · '+(id==='westRod'?'west':'east'),'The line goes cold. '+(S[id==='westRod'?'eastRod':'westRod']?'Both lines are safe. Connect the central mast when the charge is LOW.':'Earth the other line.'))}
   break
  case 'vault':if(S.openVault)wait();else rings();break
  case 'westLight':case 'eastLight':
@@ -1264,15 +1415,19 @@ function villageEvent(){
 }
 function chapterAudio(dt){
  let e=echo,n=P.i
- if(P.i===3&&e.quiet<=0&&e.event>.8&&Math.floor(e.clock/4)!==Math.floor((e.clock-dt)/4)){
+ if(!during('hush')&&P.i===3&&e.quiet<=0&&e.event>.8&&Math.floor(e.clock/4)!==Math.floor((e.clock-dt)/4)){
   let b=sites.homes[Math.floor(Math.random()*3)]
   spatial(565,1.65,.063,b.c+.5,b.d,true)
  }
  e.event-=dt;e.shut-=dt;e.sil-=dt;e.rift-=dt;e.water-=dt;e.quiet-=dt;e.rumble-=dt
- if(wind)wind.gain.setTargetAtTime(e.quiet>0||panic>0?.002:underRoof(x,y)?.004:.009,audio.currentTime,.15)
+ if(wind)wind.gain.setTargetAtTime(during('hush')||e.quiet>0||panic>0?.002:underRoof(x,y)?.004:.009,audio.currentTime,.15)
  if(e.sil>0&&hypot(x-e.spot[0],y-e.spot[1])<2.65)e.sil=0
+ if(!panic&&(during('hush')||S.mood?.left>0))e.event=max(e.event,2.5)
  if(n===3){
-  if(e.event<=0)villageEvent()
+  if(e.event<=0&&!panic&&!rescue&&(!S.mood||S.mood.quiet>10&&S.mood.wait>8)){
+   villageEvent()
+   if(S.mood){S.mood.quiet=0;S.mood.wait=max(12,S.mood.wait);S.mood.frequency=(S.mood.frequency||0)+.65}
+  }
   if(e.water<=0&&hypot(x-14.5,y-12.5)<5){e.water=1+Math.random()*1.6;spatial(940,.39,.048,14.5,12.5);spatial(1530,1.7,.065,14.5,12.5,true)}
   if(e.steps&&e.rumble<0){e.steps--;e.rumble=.52;spatial(225,.28,.16,x-2*cos(a),y-2*sin(a),true)}
   if(e.event>0&&e.event<.04&&e.quiet<=0)spatial(2380,1.5,.058,x+2,y+1,true)
@@ -1992,10 +2147,10 @@ function footstep(surface){
  sound(n,.23,.093,40,0,true);sound(surface=='wood'?125:74,.12,.07)
  if(surface=='wood'&&Math.random()<.25)sound(370,.46,.032,210)
 }
-function ambience(){if(wind)wind.gain.value=(inside()?.007:rain()?.029:.014)+sin(P.time*1.4)*.004
+function ambience(){if(during('hush'))return;if(wind)wind.gain.value=(inside()?.007:rain()?.029:.014)+sin(P.time*1.4)*.004
  let r=Math.random(),pan=sin(P.time)
  if(rain()&&r<.24){sound(105,1.5,.2,24,pan);if(pref.flash)blink=.18}
- else if(inside()&&r<.4){sound(102,.25,.23,49,pan);setTimeout(()=>sound(117,.2,.14,63,pan),380)}
+ else if(inside()&&r<.4){sound(102,.25,.23,49,pan);let current=S;setTimeout(()=>{if(active&&S===current&&!during('hush'))sound(117,.2,.14,63,pan)},380)}
  else if(r<.65)sound(inside()?1500:4100,.8,.085,60,pan,true)
  else if(r<.9)sound(inside()?270:2880,.18,.032,inside()?93:3520,pan)
 }
@@ -2137,7 +2292,7 @@ function horn(u,v,intense=0){
  }
 }
 function streetAudio(dt){
- if(!master)return
+ if(!master||during('hush'))return
  cityChime-=dt;embers-=dt
  if(cityChime<0){
   cityChime=4+7*Math.random()
@@ -3411,6 +3566,8 @@ function draw(){
  if(P.i===8&&charge()>8&&pref.flash)light+=.11
  }else if(town){light=.61-.085*streetDanger;haze=.018}
  else if(!studio&&panic>0)light*=.77+.07*sin(T*2)
+ if(!studio&&!below&&during('blackout'))light*=.67
+ if(!studio&&!below&&during('squall'))haze*=1.45
  let ca=cos(a),sa=sin(a),dist=0
  bob=motion.crouch*.21+(pref.shake?.048*motion.land:0)
  if(!P.i&&pref.follow!==false)for(let d=.06;d<(pref.camera/100);d+=.06){if(wall(x-ca*d,y-sa*d))break;dist=d}
@@ -3787,7 +3944,7 @@ function streetUse(t){
  }
  if(t.id==='gate'){
   if(streetCount()<3){textPage('The gate is chained',streetGoal()[1]);return true}
-  S.box=true;for(let [id] of caches)delete P.bag[id]
+  delete S.pin;S.box=true;for(let [id] of caches)delete P.bag[id]
   give('key');collect(t);maze[3][14]=0;add('boat',14,1,'Escape by skiff','boat')
   award('Last ferry');raiseAlarm();save();note('Gate open · Run north to the skiff!',5);return true
  }
@@ -3963,7 +4120,11 @@ function nearest(){
  target=t;best=score}
  return target
 }
-function collect(t){if(S.pin===t.id)delete S.pin;lastPickup=t;note('Collected · '+itemName(t));spatial(420,.26,.13,t.u,t.v,true);S[t.id]=true;things=things.filter(o=>o!==t);animate(t.label);save()}
+function receiptFor(t){
+ const verb=({book:'Journal',trace:'Journal',frame:'Photo saved',imprint:'Copied',stairs:'Opened',rune:'Recorded',mirror:'Aligned',radio:'Tuned',ladder:'Climbed',rod:'Earthed',lens:'Exposed',bath:'Developed',signal:'Recorded',crystal:'Sounded',person:'Helped',shrine:'Released',mast:'Connected'})[t.kind]
+ return (verb||'Collected')+' · '+itemName(t)
+}
+function collect(t){if(S.pin===t.id)delete S.pin;lastPickup=t;note(receiptFor(t));spatial(420,.26,.13,t.u,t.v,true);S[t.id]=true;things=things.filter(o=>o!==t);animate(t.label);save()}
 function textPage(title,s){show('read',title,s,[['Return',play]])}
 function journal(title,body){archivePage(title,body);save();documentPage(title,body)}
 function ring(seq=''){
@@ -4003,7 +4164,10 @@ function interact(){
   if(P.i==islands.length-1)return S.finale?ending():note('Light both beach beacons before leaving.')
   return travel()
  }
- if(id=='camp'){if(S.pin==='camp')delete S.pin;P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note(P.practice?'Rested · Practice checkpoint':'Rested • checkpoint saved')}
+ if(id=='camp'){
+ if(S.pin==='camp')delete S.pin
+ if(!rescue){let m=moodState();m.afterRest=P.layer+':'+floor(x/5)+':'+floor(y/5);m.wait=15+Math.random()*11;m.left=0;m.quiet=0}
+ P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note(P.practice?'Rested · Practice checkpoint':'Rested • checkpoint saved')}
  if(id=='door'){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
   give('latch',-1);S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return note('West bedroom open. The bells guard the boat key.',5)
@@ -4032,7 +4196,7 @@ function interact(){
  if(id=='bed'){low=true;panic=0;grace=13;return note('Breathing slows. The footsteps fade.')}
  if(id=='chair')return note('Salt still clings to the legs.')
  if(id=='fuse'){if(!P.bag.battery&&P.battery<20)return note('A cell is missing.');if(P.bag.battery)give('battery',-1);else P.battery-=20;collect(t);return note('The lights hum back to life.')}
- if(id=='cache'){give('kit');give('battery');award('Salvager')}
+ if(id=='cache'){give('kit');give('battery');award('Salvager');collect(t);return note('Cache · Medical kit + battery')}
  else give(({drawer:'latch',cell:'battery'})[id]||id)
  collect(t);if(id=='drawer')return note('Brass latch found. Fit it to the west bedroom door.',5);note('Collected • '+t.label)
 }
@@ -4282,7 +4446,7 @@ function resume(){hydrate(db.run);if(P.loss)loss();else play()}
 function newGame(){fieldGuide(home,true)}
 function beginVoyage(){db.run=fresh();hydrate(db.run);save();cinema('intro')}
 function fieldGuide(back,starting=false){
- const entries=[['➜','Follow the trail','Green arrows lead to your next task. Look for a yellow diamond to interact, a blue question mark for a side trail and red triangles for danger. On Map, tap a destination to follow it. Blue arrows follow a side trail. Tap Main to return to the mission.'],['▤','Keep a journal','Reading freezes the hunt. Tap the top-left arrow to return. Open Bag → Journal to reread a page. Navigation assistance is in Settings.'],['<span class="pit-sample"></span>','Collapsed floor / pit','Dark round patch with a rusty rim. This is a pit. Walk around its rim or jump all the way across. Falling requires rescue or a checkpoint restart.'],['◇','Sharp debris','Jagged glass or scrap can injure you and cause bleeding. Approach carefully and use the interaction prompt to clear it.'],['☠','The drowned','At Pier Nine, keep the lamp off and crouch to avoid attracting zombies. Sprinting draws the pack. Pulse briefly stuns them.'],['✦','The Warden','A cry and warning symbol mean it sees you. Break sight, crouch or use Pulse. Mild mode softens the sound.'],['✧','The village','Your oil lantern needs no battery. Use Lamp at stones, then inspect the inscription. If you lose the trail, open the Journal from Pause.'],['♥','Survival meters','Heart shows health. Lightning shows stamina. Use bandages or kits in Bag. Rest at camp to recover.'],['↔','Movement','Move with the left stick and swipe the right side to look. Jump clears small hazards. Low toggles crouching.'],['⌕','Clues and items','Read diaries, collect keys and follow the changing objective. Use appears when you are close to an interactive object.'],['☼','Tools','Lamp lights rooms. Map shows islands. Bag holds supplies. II pauses.'],['≈','Sailing','Hold Ahead to move. Steer with the arrows. Avoid red reef lights. Slow between the two gold dock lights.'],['+','Rescue','If incapacitated, choose checkpoint recovery or a rescue option. Online friend rescue requires a connected relay.']];
+ const entries=[['➜','Follow the trail','Green arrows lead to your next task. Look for a yellow diamond to interact, a blue question mark for a side trail and red triangles for danger. On Map, tap a destination to follow it. Blue arrows follow a side trail. Tap Main to return to the mission.'],['✧','Follow the cuts','A loose page may hide a carving. Switch Lamp on and inspect the mark. Compare the drawing with scars in the landscape. The second record on each shore is optional.'],['▤','Keep a journal','Reading freezes the hunt. Tap the top-left arrow to return. Open Bag → Journal to reread a page. Navigation assistance is in Settings.'],['<span class="pit-sample"></span>','Collapsed floor / pit','Dark round patch with a rusty rim. This is a pit. Walk around its rim or jump all the way across. Falling requires rescue or a checkpoint restart.'],['◇','Sharp debris','Jagged glass or scrap can injure you and cause bleeding. Approach carefully and use the interaction prompt to clear it.'],['☠','The drowned','At Pier Nine, keep the lamp off and crouch to avoid attracting zombies. Sprinting draws the pack. Pulse briefly stuns them.'],['✦','The Warden','A cry and warning symbol mean it sees you. Break sight, crouch or use Pulse. Mild mode softens the sound.'],['✧','The village','Your oil lantern needs no battery. Use Lamp at stones, then inspect the inscription. If you lose the trail, open the Journal from Pause.'],['♥','Survival meters','Heart shows health. Lightning shows stamina. Use bandages or kits in Bag. Rest at camp to recover.'],['↔','Movement','Move with the left stick and swipe the right side to look. Jump clears small hazards. Low toggles crouching.'],['⌕','Clues and items','Read diaries, collect keys and follow the changing objective. Use appears when you are close to an interactive object.'],['☼','Tools','Lamp lights rooms. Map shows islands. Bag holds supplies. II pauses.'],['≈','Sailing','Hold Ahead to move. Steer with the arrows. Avoid red reef lights. Slow between the two gold dock lights.'],['+','Rescue','If incapacitated, choose checkpoint recovery or a rescue option. Online friend rescue requires a connected relay.']];
  show('guide','Explorer field guide','Iri disappeared while hunting treasure. Find her diary inside the bungalow to learn how to unlock her skiff.',[[starting?'Begin adventure':'Back',starting?beginVoyage:back],...(starting?[['Back to menu',back]]:[])],'<div class="guide-list">'+entries.map(([symbol,title,desc])=>'<div class="guide-entry"><span class="guide-symbol">'+symbol+'</span><div><strong>'+title+'</strong><div>'+desc+'</div></div></div>').join('')+'</div>');
 }
 function play(){unlock();release();mode='run';active=true;$('menu').hidden=$('paper').hidden=true;$('hud').hidden=false;last=performance.now();hud()}
@@ -4297,9 +4461,20 @@ function journalList(){
 }
 function profile(){let p=db.run;show('profile','Explorer','Private rescues • '+db.wins+'<br>Islands charted • '+(p?p.unlocked+1:0)+'<br>Survivors helped • '+Object.values(p?.worlds||{}).filter(w=>w.stranger).length+'<br>Documents • '+(p?.read.length||0),[['Back',home]])}
 function awards(){show('awards','Achievements',db.awards.join('<br>')||'Explore the islands to uncover your first title.',[['Back',home]])}
+// Display equipment that is consumed by a puzzle from its actual mission flags.
+// It must neither duplicate bag items nor remain usable after a checkpoint reload.
+function carriedEvidence(){
+ let pages=[]
+ if(P.i===5&&S.spare&&!S.radio)pages.push(['Ceramic fuse','Fits the field receiver in the west tent.'])
+ if(P.i===6&&S.plate&&!S.box)pages.push([S.lens?'Exposed plate':'Glass plate',S.lens?'Develop it in the silver bath.':'Fit it at the eclipse camera.'])
+ if(P.i===4&&S.box)pages.push(['Singing crystal','The quartz holds a voice from Station Six.'])
+ let n=Object.values(P.worlds).filter((w,i)=>+i<9&&w.box).length
+ if(n)pages.push(['Bearings · '+n+' / 9',P.worlds[9]?.openVault?'The bearings opened the vault.':'Each crossing adds a bearing for the vault.'])
+ return pages.map(([title,body])=>'<div class=row><strong>'+title+'</strong> '+body+'</div>').join('')
+}
 function bag(){
  show('bag','Field bag','Health '+Math.ceil(P.health)+' • '+['Unhurt','Limping','Severe injury'][P.injury],
- [['Return',play],['Journal',journalList]],Object.entries(P.bag).filter(([k,n])=>n>0).map(([k,n])=>'<div class=row><button id=item-'+k+'>'+items[k][0]+' × '+n+'</button>'+items[k][1]+'</div>').join(''))
+ [['Return',play],['Journal',journalList]],carriedEvidence()+Object.entries(P.bag).filter(([k,n])=>n>0).map(([k,n])=>'<div class=row><button id=item-'+k+'>'+items[k][0]+' × '+n+'</button>'+items[k][1]+'</div>').join(''))
  for(let k in P.bag)if($('item-'+k))$('item-'+k).onclick=()=>!rescue&&['latch','key','rx','medic','port','wellKey','rope'].includes(k)?textPage(items[k][0],islandLead()[1]):consume(k)
 }
 function settings(back){

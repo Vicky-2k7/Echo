@@ -24,10 +24,10 @@ function footstep(surface){
  sound(n,.23,.093,40,0,true);sound(surface=='wood'?125:74,.12,.07)
  if(surface=='wood'&&Math.random()<.25)sound(370,.46,.032,210)
 }
-function ambience(){if(wind)wind.gain.value=(inside()?.007:rain()?.029:.014)+sin(P.time*1.4)*.004
+function ambience(){if(during('hush'))return;if(wind)wind.gain.value=(inside()?.007:rain()?.029:.014)+sin(P.time*1.4)*.004
  let r=Math.random(),pan=sin(P.time)
  if(rain()&&r<.24){sound(105,1.5,.2,24,pan);if(pref.flash)blink=.18}
- else if(inside()&&r<.4){sound(102,.25,.23,49,pan);setTimeout(()=>sound(117,.2,.14,63,pan),380)}
+ else if(inside()&&r<.4){sound(102,.25,.23,49,pan);let current=S;setTimeout(()=>{if(active&&S===current&&!during('hush'))sound(117,.2,.14,63,pan)},380)}
  else if(r<.65)sound(inside()?1500:4100,.8,.085,60,pan,true)
  else if(r<.9)sound(inside()?270:2880,.18,.032,inside()?93:3520,pan)
 }
@@ -169,7 +169,7 @@ function horn(u,v,intense=0){
  }
 }
 function streetAudio(dt){
- if(!master)return
+ if(!master||during('hush'))return
  cityChime-=dt;embers-=dt
  if(cityChime<0){
   cityChime=4+7*Math.random()

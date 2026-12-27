@@ -30,12 +30,19 @@ h1,h2{font:normal clamp(24px,8vmin,62px) Georgia;letter-spacing:.035em;margin:1v
 #panel.sheet small,#panel.sheet h2,#panel.sheet p{color:#372010;text-shadow:none;text-align:left}
 #panel.sheet h2{font: bold clamp(21px,4vw,32px) Georgia;margin:.5em 0;border-bottom:1px solid #70432165}
 #panel.sheet p{white-space:pre-wrap;font:italic clamp(18px,2.5vw,22px)/1.52 'Segoe Print','Bradley Hand',Georgia,serif}
-@keyframes unfold{from{transform:perspective(800px) rotateX(44deg) translateY(42%) scaleX(.13)}65%{transform:perspective(800px) rotateX(8deg) scaleX(.92)}}
-@media(prefers-reduced-motion:reduce){#panel.sheet{animation:none}}
+/* The spine and back target stay still as the rest of the page unfolds. */
+#panel.sheet{position:relative}
+@keyframes unfold{
+ from{clip-path:polygon(0 1%,25% 0,26% 1%,35% 0,38% 2%,38% 66%,39% 69%,39% 99%,26% 100%,25% 98%,1% 100%,0 47%,1% 44%)}
+ 60%{clip-path:polygon(0 1%,38% 0,40% 1%,75% 0,78% 5%,79% 66%,80% 69%,78% 98%,62% 100%,60% 98%,1% 100%,0 47%,1% 44%)}
+}
+#panel.sheet:after{content:'';pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,transparent 67%,#6a350d4d 73%,#fffada70 75%,transparent 80%);background-size:300% 100%;animation:crease .36s ease-out forwards}
+@keyframes crease{from{background-position:93% 0}to{background-position:63% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){#panel.sheet,#panel.sheet:after{animation:none}#panel.sheet:after{display:none}}
 #goal{top:15%;left:4%;max-width:33%;padding:1.3vmin 2.6vmin 1.3vmin 2vmin;background:linear-gradient(90deg,#04171eee 70%,#04171e24);font-weight:600;line-height:1.35;border-left:2px solid #62efaa;color:#fff3d4;font-size:clamp(11px,3.1vmin,17px)}
 #goal[data-hint]:not([data-hint=""]):after{content:attr(data-hint);display:block;color:#7affbc;white-space:pre-wrap;font-size:.94em;font-weight:500;margin-top:.35em}
 #goal.detour{border-color:#62ccff}#goal.detour:after{color:#87d6ff!important}
-#receipt{max-width:31%;top:30%;text-align:center;font-size:clamp(10px,2.75vmin,14px)}
+#receipt{max-width:35%;top:13%;text-align:center;font-size:clamp(10px,2.75vmin,14px)}
 #hud.mirror #receipt{transform:translateX(-50%) scaleX(-1)}
 #tip{border-radius:4px;max-width:38%;width:max-content;font-size:clamp(11px,2.98vmin,16px);background:#051016e8;line-height:1.4}
 #flip{min-height:44px}

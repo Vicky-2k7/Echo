@@ -29,7 +29,7 @@ function missionGoal(){
 }
 // A pinned lead never changes a lock, quest flag or the underlying mission.
 function alternate(t){
- if(!t||rescue||S.box&&P.i===2||P.i===3&&S.risen&&!S.gateOpen||P.i===9&&S.openVault&&!S.finale)return false
+ if(!t||rescue||alarm>0&&P.i===2||P.i===3&&S.risen&&!S.gateOpen||P.i===9&&S.openVault&&!S.finale)return false
  if(['trace','imprint','negative','stranger','chart','orders','photo','portrait','log','diary','cache','descent','relicPage','tunnel','cellar','attic'].includes(t.id))return true
  if(t.id==='camp'||['bandage','kit','cell','battery'].includes(t.id))return true
  return P.i===2&&t.kind==='search'||P.i===3&&(['loom','oven','page'].includes(t.id)||S.page&&t.kind==='rune')||P.i===8&&t.kind==='rod'
@@ -136,7 +136,7 @@ function direction(point){
  return (Math.round((Math.atan2(point[1]-y,point[0]-x)-a)*4/pi)%8+8)%8
 }
 function headingTo(point){
- return ['↑ Ahead','↗ Bear right','→ Right','↘ Turn right','Turn around','↙ Turn left','← Left','↖ Bear left'][direction(point)]
+ return ['↑ Ahead','Bear right','→ Right','Turn right','Turn around','Turn left','← Left','Bear left'][direction(point)]
 }
 const itemActions={
  book:'Read',frame:'Inspect',trace:'Read',search:'Search',loot:'Take',brass:'Take',gate:'Open',door:'Fit latch',imprint:'Reveal',rune:'Inspect',
@@ -148,7 +148,7 @@ function itemName(t){
   arch:'South arch',gate:'North gate',boat:P.i===9?'Archive':P.i===2?'North skiff':'South skiff',fix:'Silver bath',lens:'Eclipse camera',mast:'Storm mast',westRod:'West cable',eastRod:'East cable',
   cover6:'West shelter',cover14:'Stone shelter',cover22:'East shelter',face:'North face',vault:'Nine bearings',source:'Last signal',
   plate:'Glass plate',quartz:'Singing crystal',seam:'Glass seam',well:'Village well',rite:'Offering bowls',tomb:'Nameless grave',furrow:'Plough stone',
-  page:'Lamplighter’s diary',camp:'Camp · checkpoint',orders:'Evacuation order',box:'Bell cabinet',})[t.id]||t.label.replace(/^(Read |Search · |Inspect |Take |Open )/,'')
+  page:'Lamplighter’s diary',camp:'Camp · checkpoint',orders:'Evacuation order',box:'Bell cabinet'})[t.id]||t.label.replace(/^(Read |Search · |Inspect |Take |Open )/,'')
 }
 function itemVerb(t){
  if(t.kind==='scar')return 'Inspect'
@@ -173,6 +173,8 @@ function trailHUD(t){
  if(!P.layer&&!rescue&&P.i===2){
   order=S.box?'Run north · Board skiff':streetCount()===3?'3/3 keys · Unlock north gate':streetCount()+'/3 keys · Search '+(goal?.kind==='search'?itemName(goal):caches.find(([id])=>!S[id])[3])
  }
+ if(!rescue&&!P.layer&&P.i===8&&!S.box&&goal?.kind==='rod')order='Earth '+(goal.id==='eastRod'?'east':'west')+' cable · '+(+!!S.westRod + +!!S.eastRod)+'/2'
+ if(!rescue&&!P.layer&&P.i===3&&goal&&['page','loom','oven','tomb','furrow'].includes(goal.id)&&goal.id!==missionGoal())order=itemVerb(goal)+' · '+itemName(goal)
  if(P.layer===3)order=islandLead()[0]
  else if(P.layer&&!rescue)order=P.layer===1?'Return upstairs to continue':'Return downstairs to continue'
  if(guided&&goal&&next&&path.length){
@@ -193,7 +195,9 @@ function trailHUD(t){
  $('receipt').textContent=ttl>0&&t?toast:''
  if(!t)return
  let msg=itemName(t),req=required(t),blocked=lockedSite(t)
- if(P.i===6&&t.id==='lens'||P.i===8&&(t.kind==='rod'||t.kind==='mast'||t.kind==='shelter'))msg+=' · '+(t.kind==='lens'?specialHint(t):charge()<=6?'LOW':'Wait')
+ if(P.i===8&&t.id==='descent')msg+=charge()<=6?' · LOW':' · Wait'
+ if(P.i===6&&t.id==='lens'&&S.plate||P.i===8&&(t.kind==='rod'||t.kind==='mast'||t.kind==='shelter'))msg+=' · '+(t.kind==='lens'?specialHint(t):charge()<=6?'LOW':'Wait')
+ if(t.id==='face'&&P.stamina<30&&P.bag.rope)msg+=' · Rest to 30'
  if(t.id==='task'&&!low)msg+=' · Crouch first'
  if((t.kind==='rune'||t.kind==='imprint')&&!torch)msg+=' · Lamp needed'
  let state=t.kind==='hazard'?'Hazard':blocked?'Locked':resolved(t)?'Done':req?'Required':'Optional'
@@ -215,9 +219,26 @@ function badge(b,u,v,r,c,s){
 }
 // Guide marks are anchored in the level, projected with the active camera.
 // Project the actual bend as a polygon, then stroke it so fog cannot wash it out.
+// Maintain a useful bearing when the next ground mark is below the player's
+// feet or beyond the frustum. Never point straight at a goal behind a wall.
+function edgeGuide(b,point,dye,groundVisible){
+ if(!point)return
+ let offset=Math.atan2(point[1]-y,point[0]-x)-a
+ let angle=Math.atan2(sin(offset),cos(offset)),behind=abs(angle)>2.62
+ if(groundVisible&&abs(angle)<.85)return
+ let edge=abs(angle)>.55
+ let u=edge?W*(angle<0?.135:.865):W*.5,v=edge?H*.38:H*.565
+ let r=H*.044
+ b.save();b.translate(u,v)
+ b.beginPath();b.arc(0,0,r*1.27,0,pi*2)
+ b.fillStyle='#05141be6';b.fill();b.lineWidth=max(1,H*.0029);b.strokeStyle=dye;b.stroke()
+ b.rotate(behind?pi/2:edge?angle<0?pi:0:angle-pi/2)
+ b.strokeStyle='#041011';b.lineWidth=2;pathArrow(b,dye,r*.91)
+ b.restore()
+}
 function worldTrail(project){
  if(!active||pref.assist===2)return
- let {path,t:target}=guidance(),b=ctx
+ let {path,t:target,next:lead}=guidance(),b=ctx,painted=false
  let dye=inks[required(target)?0:2],turn=null
  function visible(u,v){return watcher.clear(x,y,u,v)}
  function point(u,v,z){
@@ -240,6 +261,7 @@ function worldTrail(project){
   let r=Math.atan2(dy,dx),k=.37
   let pts=[[1,0],[-.34,.93],[-.34,.38],[-1,.38],[-1,-.38],[-.34,-.38],[-.34,-.93]].map(([a,b])=>point(u+k*(a*cos(r)-b*sin(r)),v+k*(b*cos(r)+a*sin(r)),.115))
   if(!pts.every(Boolean))continue
+  if(i<=4&&p[0]>W*.065&&p[0]<W*.935&&p[1]<H*.9)painted=true
   b.beginPath();for(let q of pts)b.lineTo(q[0],q[1]);b.closePath()
   b.strokeStyle='#061519';b.lineWidth=max(2,H*.009);b.stroke();b.fillStyle=dye;b.fill()
  }
@@ -249,6 +271,7 @@ function worldTrail(project){
   b.strokeStyle='#061619';b.lineWidth=max(2,r*.23)
   pathArrow(b,dye,r);b.restore()
  }
+ if(!pref.assist&&path.length&&nearest()!==target)edgeGuide(b,lead,dye,painted||!!turn)
  let marks=[]
  for(let t of things){
   let d=hypot(t.u-x,t.v-y),main=t===target,req=required(t)
@@ -324,8 +347,8 @@ function localMap(b){
     b.lineWidth=5;b.strokeStyle=dye;b.beginPath();b.arc(u,v,22,0,2*pi);b.stroke()
     oval(b,'#ffefbc',u,v,19,19)
    }
-   let mark=risk?'!':o.kind==='camp'?'☾':main?'◆':exit?'E':o.kind==='loot'?'+':'?'
-   badge(b,u,v,o===t?15:11,inks[risk?3:main?1:exit?0:2],mark)
+   let mark=risk?'!':o.kind==='camp'?'☾':main?'◆':o.id==='descent'?'?':exit?'E':o.kind==='loot'?'+':'?'
+   badge(b,u,v,o===t?15:11,inks[risk?3:main?1:exit&&o.id!=='descent'?0:2],mark)
    if(canPin)chartHits.push({u,v,t:o,r:26})
   }
  }

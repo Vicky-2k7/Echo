@@ -34,6 +34,7 @@ function threshold(){
 function revealReverse(){
  let rec=reverses[P.i],t=locate('descent')
  if(!t)return
+ if(P.i===2&&alarm>0||P.i===3&&S.risen&&!S.gateOpen)return note('The passage shakes shut. Finish the escape first.')
  if(rec[5]==='below'){
   S.exitPose=[x,y,a];delete S.pin;P.layer=3
   makeRoom(true);save();play();spatial(108,1.2,.12,x,y-2,true);note(rooms[P.i][0]+' · Find the sealed record. You can leave by the ladder.',5)
@@ -74,6 +75,10 @@ function makeRoom(entering=false){
   if(((u*2+v)%7===0||c==='R'||c==='S')&&sites.lamps.length<9)sites.lamps.push([u+.5,v+.5,1.37])
  }
  if(wall(x,y)){let t=locate('return');pose(t.u,t.v)}
+ if(entering){
+  let next=guidance().path[1]
+  if(next)pose(x+.81*(next[0]-x),y+.81*(next[1]-y),Math.atan2(next[1]-y,next[0]-x))
+ }
  if(S.mood)S.mood.left=0
 }
 function leaveRoom(){

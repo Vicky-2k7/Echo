@@ -55,7 +55,7 @@ function streetUse(t){
  }
  if(t.id==='gate'){
   if(streetCount()<3){textPage('The gate is chained',streetGoal()[1]);return true}
-  S.box=true;for(let [id] of caches)delete P.bag[id]
+  delete S.pin;S.box=true;for(let [id] of caches)delete P.bag[id]
   give('key');collect(t);maze[3][14]=0;add('boat',14,1,'Escape by skiff','boat')
   award('Last ferry');raiseAlarm();save();note('Gate open · Run north to the skiff!',5);return true
  }

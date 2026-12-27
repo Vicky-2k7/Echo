@@ -16,7 +16,11 @@ function nearest(){
  target=t;best=score}
  return target
 }
-function collect(t){if(S.pin===t.id)delete S.pin;lastPickup=t;note('Collected · '+itemName(t));spatial(420,.26,.13,t.u,t.v,true);S[t.id]=true;things=things.filter(o=>o!==t);animate(t.label);save()}
+function receiptFor(t){
+ const verb=({book:'Journal',trace:'Journal',frame:'Photo saved',imprint:'Copied',stairs:'Opened',rune:'Recorded',mirror:'Aligned',radio:'Tuned',ladder:'Climbed',rod:'Earthed',lens:'Exposed',bath:'Developed',signal:'Recorded',crystal:'Sounded',person:'Helped',shrine:'Released',mast:'Connected'})[t.kind]
+ return (verb||'Collected')+' · '+itemName(t)
+}
+function collect(t){if(S.pin===t.id)delete S.pin;lastPickup=t;note(receiptFor(t));spatial(420,.26,.13,t.u,t.v,true);S[t.id]=true;things=things.filter(o=>o!==t);animate(t.label);save()}
 function textPage(title,s){show('read',title,s,[['Return',play]])}
 function journal(title,body){archivePage(title,body);save();documentPage(title,body)}
 function ring(seq=''){
@@ -56,7 +60,10 @@ function interact(){
   if(P.i==islands.length-1)return S.finale?ending():note('Light both beach beacons before leaving.')
   return travel()
  }
- if(id=='camp'){if(S.pin==='camp')delete S.pin;P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note(P.practice?'Rested · Practice checkpoint':'Rested • checkpoint saved')}
+ if(id=='camp'){
+ if(S.pin==='camp')delete S.pin
+ if(!rescue){let m=moodState();m.afterRest=P.layer+':'+floor(x/5)+':'+floor(y/5);m.wait=15+Math.random()*11;m.left=0;m.quiet=0}
+ P.stones=3;P.time+=57;P.health=min(100,P.health+26);P.stamina=100;P.battery=max(P.battery,25);grace=14;panic=0;checkpoint();return note(P.practice?'Rested · Practice checkpoint':'Rested • checkpoint saved')}
  if(id=='door'){
   if(!P.bag.latch)return note('A small brass latch is missing. Try the east study.')
   give('latch',-1);S.openedAt=P.time;S.open=S.door=true;maze[9][12]=0;collect(t);sound(122,1,.2,45);return note('West bedroom open. The bells guard the boat key.',5)
@@ -85,7 +92,7 @@ function interact(){
  if(id=='bed'){low=true;panic=0;grace=13;return note('Breathing slows. The footsteps fade.')}
  if(id=='chair')return note('Salt still clings to the legs.')
  if(id=='fuse'){if(!P.bag.battery&&P.battery<20)return note('A cell is missing.');if(P.bag.battery)give('battery',-1);else P.battery-=20;collect(t);return note('The lights hum back to life.')}
- if(id=='cache'){give('kit');give('battery');award('Salvager')}
+ if(id=='cache'){give('kit');give('battery');award('Salvager');collect(t);return note('Cache · Medical kit + battery')}
  else give(({drawer:'latch',cell:'battery'})[id]||id)
  collect(t);if(id=='drawer')return note('Brass latch found. Fit it to the west bedroom door.',5);note('Collected • '+t.label)
 }
