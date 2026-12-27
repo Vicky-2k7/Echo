@@ -1,3 +1,7 @@
+Undertow 0.14 • 28 December 2026
+
+Qt WebEngine software renderer, 844 × 390
+
 PASS launch
 PASS pre-game hazard guide
 PASS cinematic intro
@@ -62,6 +66,7 @@ PASS stabilized
 PASS extraction
 PASS resume after rescue
 PASS graphics preset
+COMPLETE 64
 PASS paper return Keeper’s log · 2
 PASS standing clue
 PASS paper return Under the white tree
@@ -89,6 +94,7 @@ PASS landing 6
 PASS landing 7
 PASS landing 8
 PASS landing 9
+FULL 91
 PASS Warden pursuit and injury
 PASS pulse
 PASS jump
@@ -103,6 +109,7 @@ PASS restore cellar
 PASS profile
 PASS awards
 PASS continue
+ALL CHECKS 105
 PASS glass contact injury
 PASS blood and voice PCM
 PASS bleed tick
@@ -111,16 +118,19 @@ PASS bandage stops blood loss
 PASS safe debris removal
 PASS jump clears hazard
 PASS spatial audio node
+3D software TOTAL 113
 PASS pickup motion
 PASS 3D stride
 PASS 3D basement
 PASS 3D attic
 PASS arm injury
+FINAL 118
 PASS distance advances stride
 PASS still feet at rest
 PASS shore and room sound layers
 PASS camera range
 PASS distance control
+DUSK COMPLETE 123
 PASS visible explorer causes pursuit
 PASS sighting plays cry
 PASS path reused across twelve ticks
@@ -139,10 +149,12 @@ PASS camp replenishes stones
 PASS key triggers escape with a head start
 PASS paper return The bell keeper
 PASS bell alone cannot cause loss
+ECHO TOTAL 141
 PASS inspect while paused
 PASS portrait zoom
 PASS finite explorer geometry
 PASS close inspection
+CHARACTER CHECKS 145
 PASS crouch blends
 PASS head leads turn
 PASS strafe weight transfer
@@ -150,6 +162,7 @@ PASS landing compression
 PASS landing settles
 PASS gait geometry
 PASS reset motion
+MOTION TOTAL 152
 PASS desk stops movement
 PASS diary in reach from desk edge
 PASS read from desk
@@ -176,6 +189,7 @@ PASS safe route to 1 boat
 PASS forest escape retains key
 PASS legacy chapel save
 PASS zombie and Warden sounds differ
+HOUSE TOTAL 178
 PASS new campaign from menu
 PASS safe route to 0 journal
 PASS paper return Iri’s diary · 1
@@ -214,6 +228,7 @@ PASS paper return Ambulance · 1/3
 PASS practice checkpoint
 PASS practice preserves campaign
 PASS campaign resumed after practice
+CAMPAIGN TOTAL 216
 PASS temple before diary
 PASS no early key
 PASS paper return The weaver
@@ -308,6 +323,7 @@ PASS archive reached
 PASS complete the voyage
 PASS safe route to 9 boat
 PASS ending persists
+END TO END 310
 PASS look 80 0
 PASS look -80 0
 PASS look 0 40
@@ -322,6 +338,7 @@ PASS repeated host cursor warps discarded
 PASS relative delta
 PASS unlock clears pending motion
 PASS checkpoint resets look
+LOOK TOTAL 324
 PASS village replay preserves completed save
 PASS paper return The lamplighter
 PASS cancel restart
@@ -351,6 +368,10 @@ PASS live enemy navigation 6
 PASS live enemy navigation 7
 PASS live enemy navigation 8
 PASS live enemy navigation 9
+RENDER COST software 480x222 median ms 28.7 worst 122.0
+RENDER COST software 720x333 median ms 54.1 worst 122.2
+RENDER COST software 844x390 median ms 163.3 worst 235.5
+FINAL TOTAL 353
 PASS reachable seal 0
 PASS stable discovery position 0
 PASS event isolation 0
@@ -409,6 +430,7 @@ PASS stable discovery position 4
 PASS event isolation 4
 PASS two chart views 4
 PASS paper paused 4
+PASS illustration fits paper 4
 PASS reachable paper return 4
 PASS resume without drift 4
 PASS reload and checkpoint 4
@@ -487,6 +509,347 @@ PASS out of order street search
 PASS assist switch 1
 PASS assist switch 2
 PASS assist switch 0
+FIELD TOTAL 490
+PASS chart tap 012 rx
+PASS tracked after resume rx
+PASS search record rx
+PASS inspect without taking rx
+PASS paper return Pharmacy · 1/3
+PASS search retired rx
+PASS chart tap 012 medic
+PASS tracked after resume medic
+PASS search record medic
+PASS inspect without taking medic
+PASS paper return Ambulance · 2/3
+PASS search retired medic
+PASS chart tap 012 port
+PASS tracked after resume port
+PASS search record port
+PASS inspect without taking port
+PASS paper return Port office · 3/3
+PASS search retired port
+PASS gate ready 012
+PASS alarm route 012
+PASS chart tap 021 rx
+PASS tracked after resume rx
+PASS search record rx
+PASS inspect without taking rx
+PASS paper return Pharmacy · 1/3
+PASS search retired rx
+PASS chart tap 021 port
+PASS tracked after resume port
+PASS search record port
+PASS inspect without taking port
+PASS paper return Port office · 2/3
+PASS search retired port
+PASS chart tap 021 medic
+PASS tracked after resume medic
+PASS search record medic
+PASS inspect without taking medic
+PASS paper return Ambulance · 3/3
+PASS search retired medic
+PASS gate ready 021
+PASS alarm route 021
+PASS chart tap 102 medic
+PASS tracked after resume medic
+PASS search record medic
+PASS inspect without taking medic
+PASS paper return Ambulance · 1/3
+PASS search retired medic
+PASS chart tap 102 rx
+PASS tracked after resume rx
+PASS search record rx
+PASS inspect without taking rx
+PASS paper return Pharmacy · 2/3
+PASS search retired rx
+PASS chart tap 102 port
+PASS tracked after resume port
+PASS search record port
+PASS inspect without taking port
+PASS paper return Port office · 3/3
+PASS search retired port
+PASS gate ready 102
+PASS alarm route 102
+PASS chart tap 120 medic
+PASS tracked after resume medic
+PASS search record medic
+PASS inspect without taking medic
+PASS paper return Ambulance · 1/3
+PASS search retired medic
+PASS chart tap 120 port
+PASS tracked after resume port
+PASS search record port
+PASS inspect without taking port
+PASS paper return Port office · 2/3
+PASS search retired port
+PASS chart tap 120 rx
+PASS tracked after resume rx
+PASS search record rx
+PASS inspect without taking rx
+PASS paper return Pharmacy · 3/3
+PASS search retired rx
+PASS gate ready 120
+PASS alarm route 120
+PASS chart tap 201 port
+PASS tracked after resume port
+PASS search record port
+PASS inspect without taking port
+PASS paper return Port office · 1/3
+PASS search retired port
+PASS chart tap 201 rx
+PASS tracked after resume rx
+PASS search record rx
+PASS inspect without taking rx
+PASS paper return Pharmacy · 2/3
+PASS search retired rx
+PASS chart tap 201 medic
+PASS tracked after resume medic
+PASS search record medic
+PASS inspect without taking medic
+PASS paper return Ambulance · 3/3
+PASS search retired medic
+PASS gate ready 201
+PASS alarm route 201
+PASS chart tap 210 port
+PASS tracked after resume port
+PASS search record port
+PASS inspect without taking port
+PASS paper return Port office · 1/3
+PASS search retired port
+PASS chart tap 210 medic
+PASS tracked after resume medic
+PASS search record medic
+PASS inspect without taking medic
+PASS paper return Ambulance · 2/3
+PASS search retired medic
+PASS chart tap 210 rx
+PASS tracked after resume rx
+PASS search record rx
+PASS inspect without taking rx
+PASS paper return Pharmacy · 3/3
+PASS search retired rx
+PASS gate ready 210
+PASS alarm route 210
+CHART TOTAL 610
+PASS paper return A charcoal rubbing
+PASS paper return Rubbing · Root
+PASS second lead at 1 • 9,6
+PASS stable threshold 1
+PASS clue condition 1
+PASS paper return Ticket 00 · carbon copy
+PASS mystery saved independent of mission 1
+PASS reopened passenger page 1
+PASS paper return Ticket 00 · carbon copy
+PASS paper return Last dispatch
+PASS paper return Rubbing · Snow
+PASS second lead at 2 • 5,5
+PASS stable threshold 2
+PASS walkable room 2
+PASS cold room resume 2
+PASS safe route to 2 relicPage
+PASS paper return Cold room transfer slip
+PASS clear record 2
+PASS safe route to 2 return
+PASS surface pose 2
+PASS mystery saved independent of mission 2
+PASS reopened passenger page 2
+PASS paper return Cold room transfer slip
+PASS paper return A hem of black linen
+PASS paper return Rubbing · Thread
+PASS second lead at 3 • 25,5
+PASS stable threshold 3
+PASS walkable room 3
+PASS cold room resume 3
+PASS safe route to 3 relicPage
+PASS paper return The empty burial
+PASS clear record 3
+PASS safe route to 3 return
+PASS surface pose 3
+PASS mystery saved independent of mission 3
+PASS reopened passenger page 3
+PASS paper return The empty burial
+PASS paper return Survey page 9
+PASS paper return Rubbing · Vein
+PASS second lead at 4 • 16,6
+PASS stable threshold 4
+PASS clue condition 4
+PASS paper return Two soundings
+PASS mystery saved independent of mission 4
+PASS reopened passenger page 4
+PASS paper return Two soundings
+PASS paper return Carbon copy · 03:16
+PASS paper return Rubbing · Coil
+PASS second lead at 5 • 8,10
+PASS stable threshold 5
+PASS walkable room 5
+PASS cold room resume 5
+PASS safe route to 5 relicPage
+PASS paper return Receiver transcript · 03:13
+PASS clear record 5
+PASS safe route to 5 return
+PASS surface pose 5
+PASS mystery saved independent of mission 5
+PASS reopened passenger page 5
+PASS paper return Receiver transcript · 03:13
+PASS paper return A scorched contact sheet
+PASS paper return Rubbing · Iris
+PASS second lead at 6 • 20,8
+PASS stable threshold 6
+PASS clue condition 6
+PASS paper return A double exposure
+PASS mystery saved independent of mission 6
+PASS reopened passenger page 6
+PASS paper return A double exposure
+PASS paper return Mirror maker’s letter
+PASS paper return Rubbing · Disc
+PASS second lead at 7 • 7,7
+PASS stable threshold 7
+PASS walkable room 7
+PASS cold room resume 7
+PASS safe route to 7 relicPage
+PASS paper return Letter never sent
+PASS clear record 7
+PASS safe route to 7 return
+PASS surface pose 7
+PASS mystery saved independent of mission 7
+PASS reopened passenger page 7
+PASS paper return Letter never sent
+PASS paper return An incomplete cable chart
+PASS paper return Rubbing · Fork
+PASS second lead at 8 • 24,11
+PASS stable threshold 8
+PASS clue condition 8
+PASS paper return A chart of return currents
+PASS mystery saved independent of mission 8
+PASS reopened passenger page 8
+PASS paper return A chart of return currents
+PASS paper return The last catalogue card
+PASS paper return Rubbing · Wake
+PASS second lead at 9 • 11,6
+PASS stable threshold 9
+PASS clue condition 9
+PASS paper return The other side of zero
+PASS mystery saved independent of mission 9
+PASS reopened passenger page 9
+PASS paper return The other side of zero
+PASSENGER TOTAL 711
+PASS recent scares reduce risk 0
+PASS time alone builds risk 0
+PASS varying encounters 0
+PASS no event can change the route 0
+PASS chase suppresses events 0
+PASS return to an earlier location 0
+PASS watermark 0
+PASS paper return The torn family print
+PASS recent scares reduce risk 1
+PASS time alone builds risk 1
+PASS varying encounters 1
+PASS no event can change the route 1
+PASS chase suppresses events 1
+PASS return to an earlier location 1
+PASS watermark 1
+PASS paper return A charcoal rubbing
+PASS paper return The crossing 2
+PASS recent scares reduce risk 2
+PASS time alone builds risk 2
+PASS varying encounters 2
+PASS no event can change the route 2
+PASS chase suppresses events 2
+PASS return to an earlier location 2
+PASS watermark 2
+PASS paper return Last dispatch
+PASS recent scares reduce risk 3
+PASS time alone builds risk 3
+PASS varying encounters 3
+PASS no event can change the route 3
+PASS chase suppresses events 3
+PASS return to an earlier location 3
+PASS watermark 3
+PASS paper return A hem of black linen
+PASS recent scares reduce risk 4
+PASS time alone builds risk 4
+PASS varying encounters 4
+PASS no event can change the route 4
+PASS chase suppresses events 4
+PASS return to an earlier location 4
+PASS watermark 4
+PASS paper return Survey page 9
+PASS recent scares reduce risk 5
+PASS time alone builds risk 5
+PASS varying encounters 5
+PASS no event can change the route 5
+PASS chase suppresses events 5
+PASS return to an earlier location 5
+PASS watermark 5
+PASS paper return Carbon copy · 03:16
+PASS paper return The crossing 6
+PASS recent scares reduce risk 6
+PASS time alone builds risk 6
+PASS varying encounters 6
+PASS no event can change the route 6
+PASS chase suppresses events 6
+PASS return to an earlier location 6
+PASS watermark 6
+PASS paper return A scorched contact sheet
+PASS recent scares reduce risk 7
+PASS time alone builds risk 7
+PASS varying encounters 7
+PASS no event can change the route 7
+PASS chase suppresses events 7
+PASS return to an earlier location 7
+PASS watermark 7
+PASS paper return Mirror maker’s letter
+PASS recent scares reduce risk 8
+PASS time alone builds risk 8
+PASS varying encounters 8
+PASS no event can change the route 8
+PASS chase suppresses events 8
+PASS return to an earlier location 8
+PASS watermark 8
+PASS paper return An incomplete cable chart
+PASS paper return The crossing 9
+PASS recent scares reduce risk 9
+PASS time alone builds risk 9
+PASS varying encounters 9
+PASS no event can change the route 9
+PASS chase suppresses events 9
+PASS return to an earlier location 9
+PASS watermark 9
+PASS paper return The last catalogue card
+PASS cliff feedback
+PASS paper return Copper line · east
+PASS last cable note eastRod then westRod
+PASS paper return Copper line · west
+PASS paper return Copper line · west
+PASS last cable note westRod then eastRod
+PASS paper return Copper line · east
+PASS paper returns and saved pages • 76 distinct titles
+PAPERS Iri’s diary · 1 / Read cellar diary · 1 / Torn chart · 1 / The bell keeper / The crossing 1 / Keeper’s log · 2 / Under the white tree / Brass key collected · Whispering Forest / Evacuation order • Pier Nine / Pharmacy · search record / Pharmacy · 1/3 / Ambulance · search record / Ambulance · 2/3 / Port office · search record / Port office · 3/3 / Ambulance · 1/3 / The weaver / The baker / The lamplighter / Crescent on the grave / Sun on the plough / Climbing rope / Resonance / The singing seam / Ceramic fuse / A second Iri / Station Six / Silver plate / Captured in silver / A borrowed face / The sun engine / Copper line · west / Copper line · east / A line to ground / The torn family print / Rubbing · Keel / The missing passenger / A charcoal rubbing / Rubbing · Root / Last dispatch / Rubbing · Snow / A hem of black linen / Rubbing · Thread / Survey page 9 / Rubbing · Vein / Carbon copy · 03:16 / Rubbing · Coil / A scorched contact sheet / Rubbing · Iris / Mirror maker’s letter / Rubbing · Disc / An incomplete cable chart / Rubbing · Fork / The last catalogue card / Rubbing · Wake / Family portrait · 1 / Inspect portrait · 1 / Hidden rubbing · 2 / Survey notes / Port office · 1/3 / Port office · 2/3 / Ambulance · 3/3 / Pharmacy · 2/3 / Pharmacy · 3/3 / Ticket 00 · carbon copy / Cold room transfer slip / The empty burial / Two soundings / Receiver transcript · 03:13 / A double exposure / Letter never sent / A chart of return currents / The other side of zero / The crossing 2 / The crossing 6 / The crossing 9
+PASS legacy journal split
+PASS paper return Evacuation order • Pier Nine
+PASS rested safe interval
+PASS pinned supply tracked
+PASS cleared supply pin
+PASS paper return Pharmacy · 1/3
+PASS paper return Ambulance · 2/3
+PASS paper return Port office · 3/3
+PASS escape stays selected after alarm
+PASS paper return The last catalogue card
+PASS paper return Rubbing · Wake
+PASS paper return The other side of zero
+PASS optional story complete
+PASS all passenger records change the epilogue
+DIRECTOR TOTAL 816
+AUDIO RMS/PEAK {"l":[{"rms":0.02358986964157408,"peak":0.247714102268219},{"rms":0.011715037019899815,"peak":0.1212960034608841}],"r":[{"rms":0.011715037019899815,"peak":0.1212960034608841},{"rms":0.02358986964157408,"peak":0.247714102268219}],"far":[{"rms":0.0041460547719297264,"peak":0.04292772337794304},{"rms":0.008348662612563892,"peak":0.08766820281744003}],"call":[{"rms":0.01953488204489807,"peak":0.13869845867156982},{"rms":0.01953488204489807,"peak":0.13869845867156982}],"bell":[{"rms":0.022582299697118606,"peak":0.15779940783977509},{"rms":0.022582299697118606,"peak":0.15779940783977509}]}
 PASS offline stereo positions
 PASS distance attenuation
 PASS audible well cry and bell below full scale
+AUDIO TOTAL 819
+
+960 × 540 • Same 819 PASS entries in the same order
+RENDER COST software 480x270 median ms 44.4 worst 110.7
+RENDER COST software 720x405 median ms 73.2 worst 97.4
+RENDER COST software 960x540 median ms 378.9 worst 905.0
+DIRECTOR TOTAL 816
+AUDIO RMS/PEAK {"l":[{"rms":0.02358986964157408,"peak":0.247714102268219},{"rms":0.011715037019899815,"peak":0.1212960034608841}],"r":[{"rms":0.011715037019899815,"peak":0.1212960034608841},{"rms":0.02358986964157408,"peak":0.247714102268219}],"far":[{"rms":0.0041460547719297264,"peak":0.04292772337794304},{"rms":0.008348662612563892,"peak":0.08766820281744003}],"call":[{"rms":0.01953488204489807,"peak":0.13869845867156982},{"rms":0.01953488204489807,"peak":0.13869845867156982}],"bell":[{"rms":0.022582299661536073,"peak":0.15779940783977509},{"rms":0.022582299661536073,"peak":0.15779940783977509}]}
+AUDIO TOTAL 819

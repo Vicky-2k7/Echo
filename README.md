@@ -1,14 +1,26 @@
-# Echo · Undertow 0.13
+# Echo · Undertow 0.14
 
 A mobile-first, single-player survival adventure across ten islands. Start with Iri’s map, trace a vanished village and decide what to do with the treasure. Optional rescue missions use a second player on the same device or a private network.
 
 ## Reading the trail
 
-Guided navigation is the default. Green arrows follow the accessible grid to the next interaction. Gold diamonds mark objectives, blue questions and plus signs mark side leads and supplies, and red triangles warn of pits, debris and locked barriers. The route recalculates after a detour or out-of-order pickup. Moving enemies can still cross it. Tap the parchment to close it. Pause → Settings → Navigation switches to Immersive (fewer markers) or Explorer (objectives without a trail).
+**Guided** is the default. Green arrows follow a walkable route. A turn cue appears when the route leaves the screen. A yellow diamond marks a required interaction, a blue question mark marks an optional lead, and a red warning triangle marks a pit, debris or a locked route. The path accounts for walls and furniture. Enemies can still cross it.
 
-At Pier Nine, search all three sites in any order. Each successful search updates the count and redirects the trail. With three keys head for the striped north gate. Once the alarm sounds, follow the new trail to the skiff.
+Open **Map** for the local parchment. The dark arrow is your heading. **E** marks an entrance or exit, **C** marks a checkpoint, the crescent marks a place to rest and a plus marks supplies. Tap another available marker to track it. An optional trail turns blue. Tap **Main** or the mission marker to switch back. Tap blank paper or press Escape to close. **All islands** turns the chart over. A tick records a rubbing and a star records a passenger discovery.
 
-Each island hides a different document. The location varies between voyages and stays in the save. Taking it exposes a carving. Turn on Lamp and inspect the wood to make a rubbing. Reading suspends play. Scroll inside the page, then use its top-left arrow or Escape to resume. Bag → Journal reopens discoveries. A particular photograph opens a way through the north cellar wall. These finds and the ten-seal ending detail are optional.
+**Pause → Settings → Navigation** changes the assistance level during a voyage. **Immersive** retains a destination marker with fewer hints. **Explorer** keeps the objective and nearby actions, with no painted route or off-screen cues.
+
+### Pier Nine
+
+Find three keys in any order. On the map, RX is the pharmacy, MED is the ambulance and PORT is the port office. A search slip gives a clue before you commit to a hiding place. A mistake leaves the clue available. Each success adds the named key to the bag, saves the slip and updates the count. At 3/3 inspect the striped north gate. After the alarm, follow the route through the gate to the skiff.
+
+### The missing passenger
+
+Each island hides a different loose document. Its location can change on a new voyage. Use **Lamp** on the carving beneath it. Read the rubbing and look for the matching shape on the shore. Some marks lead down into a room. Others require the right light, posture or storm conditions. Return by the ladder whenever you want. The first island has its own route through the north cellar wall.
+
+Reading suspends play. Scroll inside the page, then use its top-left arrow or Escape to resume. **Bag → Journal** reopens discoveries and tracks passenger records. Ten passenger records add an epilogue to either ending. You can finish the main story without them. Find optional leads before sailing if you want them in the same campaign. Chapter replay is separate.
+
+Scares vary with isolation, visibility, shelter, revisits and earlier choices. Watch what happens when a place becomes quiet. The event system only controls scenery and sound. It cannot move a required object or damage the player. The islands’ actual hunters and traps still can.
 
 ## Start a voyage
 
@@ -30,6 +42,7 @@ Open **Undertow.html** in a JavaScript-enabled browser, turn the screen sideways
 | Jump, crouch | Jump, Low | Space, C |
 | Light, stun | Lamp, Pulse | F, Q |
 | Map, inventory, pause | Map, Bag, II | M, B, P |
+| Close a record | Arrow on the paper | Escape or click Return |
 | Skiff | Hold Ahead and steer. Brake near the gold lights | W/A/S/D or arrows |
 
 Right and up look right and up. In Settings, mouse speed and swipe speed are independent. Both inversion options default to off. For a closer view on Forgotten Island disable **Bungalow follow camera**. The other chapters use first person. Use Low graphics on slower hardware. Change the frame cap, field of view, handedness, button positions, volume, camera bob and horror intensity in Settings. Lightning flashes are optional.
@@ -72,12 +85,12 @@ Edit **src** and run `python3 build.py --test` from the project folder. It regen
 | Brand, saved state, campaign and islands | state.js, world.js, islands.js, chapters.js, trials.js |
 | Input, survival, rescue and enemies | input.js, gameplay.js, hunt.js, injury.js, relay.js, street.js, depths.js, warden.js, night.js |
 | Rendering, menus, boat and sound | engine.js, render.js, art.js, urban.js, archipelago.js, main.js, ui.js, sea.js, sound.js |
-| Local routes, field records, effects and event timing | trail.js, mystery.js |
+| Local routes, field records, effects and event timing | trail.js, mystery.js, undertide.js |
 | Testing and hosting | verify.js, test_relay.py, relay.py |
 
 ## Asset credits
 
-The environment geometry, materials, creature rigs, sky, water effects and particles are built in the project. **assets/Explorer.glb** is the existing static reference exported from the explorer geometry. The runtime animates the procedural model. Sounds are synthesized with Web Audio except for the inherited **audio/ouch.wav** injury cue and **audio/Mourner.mulaw.b64**, an original nonverbal creature effect generated with OpenAI Sound for this project and converted to mono 16 kHz G.711 µ-law. No music or third-party game assets were added. The injury cue matches the earlier Echo and Dusk files byte for byte. The Dusk project notes identify it as a synthetic reaction.
+The new paper artwork, seals, chambers and event effects are generated by the game code. The environment geometry, materials, creature rigs, sky, water effects and particles are built in the project. **assets/Explorer.glb** is the existing static reference exported from the explorer geometry. The runtime animates the procedural model. Sounds are synthesized with Web Audio except for the inherited **audio/ouch.wav** injury cue and **audio/Mourner.mulaw.b64**, an original nonverbal creature effect generated with OpenAI Sound for this project and converted to mono 16 kHz G.711 µ-law. No music or third-party game assets were added. The injury cue matches the earlier Echo and Dusk files byte for byte. The Dusk project notes identify it as a synthetic reaction.
 
 ## Verification
 

@@ -1,4 +1,61 @@
-# Undertow 0.13 • 27 December 2026
+# Undertow 0.14 • 28 December 2026
+
+The two final Qt WebEngine runs each passed 819 checks. This is the same suite at two landscape sizes. The complete browser check list and both timing samples are in [Browser-checks.txt](Browser-checks.txt). The count can vary between runs because some optional illustrations and injuries are random.
+
+## What I played
+
+I started a new voyage in the browser, inspected all ten shores and reached **Return the voices**. I used the displayed clues to choose the bell sequence, the three search answers, the four offerings, radio settings, mirror directions, grounding actions and final bearings. A controller stepped the running game, followed the route points using movement updates and steered all nine crossings. I paused the animation loop between decisions and skipped cinematics and intermediate boating frames. That exercise checks the connection between clues and controls. It cannot measure how quickly an unfamiliar person learns the game.
+
+On Pier Nine I also used practice mode to inspect the starting street, change the tracked key by clicking the chart and walk to the ambulance. I tried the wrong compartment before finding the key. Closing the record restored control and the next route. I inspected the tunnel from its entrance using a staged save, and the map, mouse drag and scrolled Return button in the release browser build. The diary, village directions, forest root and the later challenges were inspected in the running game. No physical phone, external player or blind first-time tester participated.
+
+## Regression coverage
+
+| Area | Result |
+| --- | --- |
+| Campaign | New Game to the ending with step-based movement, choices, escape, nine crossings, save and resume, alternate ending and chapter replay. |
+| Guidance | 61 route assertions counting repeats. All six Pier Nine key orders exercised map coordinates, wrong or cancelled searches, saved targets, retiring markers and the alarm route. The permutation test positions the player at search sites. The continuous campaign actually walks the guided route. |
+| Records | 76 distinct titles, including alternate search order headings, four survivor notes, ten rubbings and the additional passenger records. Reloaded the combined test journal, reopened every title, checked text, scroll position and an on-paper arrow target of at least 44 × 44 CSS pixels, clicked it and checked for movement or lost time. The separate field tests cover Escape. |
+| Mysteries | All ten optional placements, lamp checks, persistent discoveries, the existing cellar and nine further records. Four new rooms tested with entry, reload, walking to the record and back, and restoration of the surface pose. A prepared nine-record save exercised the optional epilogue. |
+| Event system | Exercised random intervals across ten islands and forced effect types. Checked that the layout, current mission and bag stayed intact, checked chase suppression, rare markings and changed risk after recent events. Sampling does not exhaust every random sequence. |
+| Controls and recovery | Direction and sensitivity checks, simultaneous pointers, drag release, simulated pointer-lock state changes and bad deltas, checkpoint, loss, restart, pause and settings. Also tested a pre-index journal entry and a saved optional tracking choice. |
+| Audio and graphics | Offline stereo positions, distance attenuation and well cry and bell levels passed. Both shaders compiled and linked separately with software Mesa OpenGL ES 3.2. The browser ran the software fallback. |
+| Rescue | Same-device recovery exercised in the browser. The Python relay test passed local HTTP game delivery, persistence, coordinate handling, invalid result rejection, concurrent credit and offline polling. No public multiplayer service was deployed. |
+
+## Findings fixed during the pass
+
+- Guidance could turn before the player cleared a corner. The guide checks body clearance and reduces unnecessary turns. A new edge cue covers off-camera starts.
+- A glyph was missing in the Return button. Its drawn arrow stays in place when the rest of the page unfolds. The first version of the animation temporarily shrank the touch target below 44 pixels.
+- The tunnel entry faced away from the record route. Entry now follows the first walkable leg. The exit remains accessible before and after reading.
+- The cliff was described as a collected object. The second cable note asked for another cable. Both cable orders now send the player to the mast, and pinned errands no longer take over a final escape.
+
+## Software rendering timings
+
+Each sample measures nine update-and-render calls in Cursed Village on a shared Linux worker. Both tests ran with overlapping load. Times exclude display composition and input latency. They are not device frame rates.
+
+| Browser viewport | Low median / worst | Medium median / worst | High median / worst |
+| --- | --- | --- | --- |
+| 844 × 390 | 28.7 / 122.0 ms | 54.1 / 122.2 ms | 163.3 / 235.5 ms |
+| 960 × 540 | 44.4 / 110.7 ms | 73.2 / 97.4 ms | 378.9 / 905.0 ms |
+
+The fallback missed a 30 fps budget in many samples. Start with **Low** when using software rendering. Test hardware WebGL, heat, battery, touch latency, haptics, Android Back, physical speaker balance and native pointer capture on real devices before release. Browser vibration was blocked during automated input. The Android source and matching browser asset are included. An Android SDK and Gradle installation were unavailable here, so no APK was built or signed.
+
+## Release checks
+
+The browser and Android HTML are identical. The JavaScript parsed, regeneration was checked and the tracked files were scanned for common credentials and private-key patterns. No new external assets were imported. The earlier explorer reference and sound files are unchanged. See [README.md](README.md) for provenance, installation and controls.
+
+Gameplay commits on [Echo](https://github.com/Vicky-2k7/Echo)
+
+- [decef88](https://github.com/Vicky-2k7/Echo/commit/decef88d474de17af5a28126f1b584c837f3147e) adds route selection, journal provenance and Pier Nine searches.
+- [5a02cd4](https://github.com/Vicky-2k7/Echo/commit/5a02cd45922e687890f906f409266bf588256e18) adds the passenger mystery and four walkable spaces.
+- [6054171](https://github.com/Vicky-2k7/Echo/commit/60541719895a87022b1c2f656e24a72e4a309db8) adds event pacing, interaction corrections, the fixed return arrow and regression tests.
+
+Standalone game SHA-256
+
+`77b18755148113ecbea0690608a704b010080eefbef22af78de613ae0d8b56ab`
+
+---
+
+# Archived Undertow 0.13 • 27 December 2026
 
 ## Campaign and navigation
 
