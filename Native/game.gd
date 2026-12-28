@@ -130,7 +130,11 @@ func _ready():
   signpost.modulate=Color.GOLD
   signpost.font_size=52
   signpost.outline_size=12
- for n in [controls,hud,chart,panel]: ui.add_child(n)
+ var center=CenterContainer.new()
+ for n in [controls,hud,chart,center]: ui.add_child(n)
+ center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ center.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ center.add_child(panel)
  controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  controls.mouse_filter=Control.MOUSE_FILTER_IGNORE
  controls.draw.connect(draw_stick)
@@ -142,7 +146,7 @@ func _ready():
  chart.draw.connect(draw_map)
  chart.mouse_filter=Control.MOUSE_FILTER_IGNORE
  panel.add_child(menu)
- panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+
  panel.grow_horizontal=Control.GROW_DIRECTION_BOTH
  panel.grow_vertical=Control.GROW_DIRECTION_BOTH
  var paper=StyleBoxFlat.new()
@@ -475,6 +479,14 @@ func look(delta):
  pitch=clamp(pitch-delta.y*.003*sensitivity*invert.y,-1.25,1.25)
 
 func _input(e):
+ if e is InputEventScreenTouch and e.pressed and mode!="map":
+  # Dispatch each finger independently while the movement finger remains down.
+  var group=menu if panel.visible else controls
+  for b in group.get_children():
+   if b is Button and b.is_visible_in_tree() and not b.disabled and b.get_global_rect().has_point(e.position):
+    get_viewport().set_input_as_handled()
+    b.pressed.emit()
+    return
  if mode=="map" and ((e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed) or e.is_action_pressed("ui_cancel")):
   get_viewport().set_input_as_handled()
   resume()
@@ -706,5 +718,5 @@ func trace_button(launch):
  await get_tree().process_frame
  await get_tree().process_frame
  if is_instance_valid(launch):
-  var xy=launch.get_screen_transform()*(launch.size*.5)
+  var xy=get_viewport().get_screen_transform()*launch.get_global_rect().get_center()
   print("ECHO_LAUNCH ",int(xy.x)," ",int(xy.y))
