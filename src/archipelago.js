@@ -3,13 +3,16 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
  const oak=0x563527,pine=0x332521,bronze=0xbf8141,slate=0x424553,gold=0xffce6a,bone=0xc5b496
  const rod=(p,q,r=.03,c=oak,m=1)=>tube(p,q,r,r,c,5,m)
  function evergreen(u,v,h){
-  let lean=(rand()-.5)*h*.15
-  tube([u,v,0],[u+lean,v,h],.08,.025,0x382c28,5)
-  for(let i=0;i<4;i++){
-   let height=h*(.24+.16*i),w=(.19-i*.026)*h
-   for(let j=0;j<7;j++){
-    let r=j*.898+i,at=b=>[u+w*cos(b)+lean*.6,v+w*sin(b),height+rand()*.24]
-    tri(at(r),at(r+.95),[u+lean,v,height+.41*h],P.i===6?0x202337:[0x223b31,0x2d4433,0x39543d,0x47583a][i],.86+rand()*.3)
+  let lean=(rand()-.5)*h*.11
+  tube([u,v,0],[u+lean,v,h],.083,.021,0x382c28,5)
+  // Staggered drooping boughs with a visible stem and negative space.
+  for(let i=0;i<5;i++){
+   let z=h*(.20+.158*i),w=(.216-i*.032)*h
+   for(let j=0;j<6;j++){
+    let r=j*pi/3+i*2.4+v,D=w*(.82+.21*sin(u*63+j*4+i))
+    let at=(t,k,l)=>[u+cos(r+t)*k+lean*z/h,v+sin(r+t)*k,z+l*h]
+    let c=P.i===6?0x28384a:[0x1a3127,0x214432,0x2d4935,0x355f43,0x4c7049][i],l=at(-.68,D*.71,.02),p=at(0,D,-.043),q=at(.68,D*.71,.02),b=at(0,0,.21)
+    tri(l,p,b,c);tri(p,q,b,c,.81+.13*cos(r))
    }
   }
  }
@@ -136,9 +139,7 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
   }else{
    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     let H=(P.i===4?2.6:1.1)+rand()*(P.i===4?2.3:.8),a=u+i+.5,b=v+j+.5
-    tube([a,b,-.1],[a-.06,b,H*.56],.73,.62,isle.stone,7,.84+rand()*.27)
-    tube([a-.06,b,H*.56],[a+.05,b,H],.63,.34,isle.stone,7,.93+rand()*.27)
-    if(P.i===4)tube([a+.05,b,H],[a+.05,b,H+.48],.37,.04,0xbbbccd,7)
+    outcrop(tri,a,b,.726,H,isle.stone,P.i===4?0xc9d5db:0x6f6853,P.i===4)
    }
   }
  }
@@ -186,7 +187,7 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
   for(let i=0;i<55;i++){
    let u=i<28?i+.5:i%2?.16:28.75,v=i<28?.42:1.5+(i-28)*.76
    if([3,5,6].includes(n))evergreen(u,v,2.6+rand()*4.2)
-   else tube([u,v,0],[u+.19,v,1.6+rand()*4],1.4,.04,isle.stone,6)
+   else outcrop(tri,u,v,1.19,1.4+rand()*3.4,isle.stone,n===4?0xc9d5db:isle.stone,n===4,6)
   }
   for(let route of sites.trails)for(let j=1;j<route.length;j++){
    let [u,v]=route[j-1],[a,b]=route[j],count=Math.ceil(hypot(a-u,b-v)*2.7)
@@ -296,10 +297,7 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
    for(let k of [-1,1])box(u,v+.42*k,.25,.88,.23,.07,bronze)
    return
   }
-  if(kind==='camp'){
-   for(let k of [-1,1])quad([u,v-.43,.74],[u,v+.43,.74],[u+k*.51,v+.43,0],[u+k*.51,v-.43,0],0xc3853e)
-   return
-  }
+  if(kind==='camp'){bivouac(tri,u,v,dist);return}
   if(kind==='shelter'){for(let k of [-1,1])box(u+k,v,0,.23,1.95,1.56,slate);box(u,v,1.51,2.44,2.15,.24,0x616978);return}
   if(kind==='ladder'){for(let k of [-1,1])rod([u+k*.27,v,0],[u+k*.27,v-.39,2.85],.043,bronze)
    for(let j=0;j<11;j++)box(u,v-.037*j,.12+.247*j,.59,.081,.047,bone);return}
@@ -444,8 +442,7 @@ function chapterMeshes({box,tube,tri,quad,ellipse,rand,explorer,glowWorld}){
    let a=u+.5,b=v+.5
    if(wall(u,v)){
     let h=1.12+.78*rand()
-    tube([a,b,0],[a,b,h],.75,.55,0x44483f,6)
-    tube([a,b,h],[a-.02,b,h+.22],.59,.31,0x4c6037,6)
+    outcrop(tri,a,b,.735,h+.15,0x4a5048,0x597442)
     if(rand()<.46)evergreen(a,b,h+2+rand()*3)
    }else{
     let edge=abs(a-16.35-.55*sin(v))<1.2&&v>3&&v<19||u>=9&&u<=16&&v===18

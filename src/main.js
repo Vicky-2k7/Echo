@@ -67,5 +67,17 @@ function frame(now){
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()
  else if(mode==='sequence')cutFrame();else if(mode==='sea')pilot(dt);else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
 }
-document.title=brand.title;onresize=()=>{release();resize();if(!active&&mode!='home')render();if(mode=='chart')drawMap()}
-hydrate(fresh());layout();cinema('launch');requestAnimationFrame(frame)
+document.title=brand.title
+// Android can evaluate the inline document before its first nonzero surface.
+function startWhenReady(){
+ if(innerWidth<2||innerHeight<2){requestAnimationFrame(startWhenReady);return}
+ hydrate(fresh());layout();cinema('launch')
+ last=performance.now();requestAnimationFrame(frame)
+ onresize=()=>{
+  if(innerWidth<2||innerHeight<2)return
+  release();resize()
+  if(!active&&!['home','launch','intro','chart','sequence','sea'].includes(mode))render()
+  if(mode==='chart')drawMap()
+ }
+}
+startWhenReady()

@@ -29,9 +29,11 @@ def js(expr):
                 raise RuntimeError(str(r)[:500])
             return r["result"].get("value")
 def wait(expr):
-    for i in range(80):
+    for i in range(130):
         if js(expr): return
         time.sleep(.25)
+    print("Page state",js("[document.readyState, document.visibilityState, innerWidth,innerHeight,window.devicePixelRatio,typeof mode,typeof elapsed,window.location.origin,document.body.innerText.slice(0,160)]"))
+    print("Engine",js("[mode,elapsed,last,nextFrame,active,W,H,coast.mode()]"))
     raise RuntimeError("Timeout waiting for "+expr)
 def snap(name):
     time.sleep(.65)
@@ -58,6 +60,7 @@ def run():
     snap("arrival")
     assert js("pref.quality===2")
     js("pauseGame()")
+    time.sleep(.6)
     socket.close()
     adb("shell","am","force-stop",PKG)
     socket=connect()
@@ -88,5 +91,5 @@ if __name__=="__main__":
     try: run()
     except Exception:
         snap("failure")
-        print(adb("logcat","-d","-t","350","AndroidRuntime:E","chromium:W","*:S").decode(errors="replace")[-1100:])
+        print(adb("logcat","-d","-t","3000","AndroidRuntime:E","chromium:I","Echo:E","*:S").decode(errors="replace")[-1100:])
         raise

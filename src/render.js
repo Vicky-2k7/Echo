@@ -1,9 +1,10 @@
 let W,H,depth,ground,gb,buf,px,horizon,sky=0,bob=0
 function resize(){
+ if(innerWidth<2||innerHeight<2)return
  let rw=pacing.width(),rh=max(1,Math.round(rw*innerHeight/innerWidth))
  if(W===rw&&H===rh)return
  W=$('c').width=rw;H=$('c').height=rh;depth=new Float32Array(W)
- ground=art(W>>1,max(1,H>>1),()=>{});gb=ground.getContext('2d');buf=gb.createImageData(ground.width,ground.height);px=buf.data
+ ground=art(max(1,W>>1),max(1,H>>1),()=>{});gb=ground.getContext('2d');buf=gb.createImageData(ground.width,ground.height);px=buf.data
  let ph=max(1,Math.round(1080*innerHeight/max(innerWidth,1)))
  if($('paper').height!==ph||$('paper').width!==1080){$('paper').width=1080;$('paper').height=ph}
 }

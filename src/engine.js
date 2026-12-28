@@ -39,7 +39,7 @@ function ellipse(u,v,z,rx,ry,col,m=1,n=12){
 }
 // Orthographic sun-space depth atlas. Geometry is static until a room changes.
 const N=1024, shadow=new Uint8Array(N*N),grain=new Uint8Array(256*256)
-let shadowTex,grainTex
+let shadowTex,grainTex,normalTex,irradiance,reflection,wetness=0
 function bake(){
  shadow.fill(0)
  for(let i=0;i<scene.length;i+=18){
@@ -673,7 +673,10 @@ function resolveLight(){
  let img=image.data,isCity=P.i===2,fr=isCity?53:84,fg=isCity?67:124,fb=isCity?84:139
  let ex=eye[0],ey=eye[1],ez=eye[2],rx=right[0]/focal,ry=right[1]/focal
  let falloff=1/(h*h*.067),range=pref.shadowRange,flash=torch,high=pref.quality>=2
- let actorX=x,actorY=y
+ let actorX=x,actorY=y,surface=climate.surface
+ let wet=wetness,centre=h*.5+focal*dir[2]/max(.05,up[2]),phase=T*25|0
+ let horizon2=centre*2,stoneLand=P.i>=3&&P.i!==5&&P.i!==6,studio=mode==='outfit'
+ let cityReflection=isCity&&P.layer===0
  for(let j=0;j<h;j++){
   let sy=h*.5-j,dy=sy/focal,vx=dir[0]+dy*up[0],vy=dir[1]+dy*up[1],vz=dir[2]+dy*up[2]
   for(let idx=j*w,end=idx+w,col=-w*.5;idx<end;idx++,col++){
@@ -693,10 +696,35 @@ function resolveLight(){
    }
    let pattern=grain[((((flags&2?Z:Y)*194|0)&255)<<8)+(((X+Y*.19)*91|0)&255)]-130
    let gain=(1-fog)*(1+pattern*(flags&4?.00083:flags&8?.00255:.0013))*(1-shade*.49)
-   if(!(flags&1)&&Z<.008)gain*=1-.43*max(0,1-(X-actorX)*(X-actorX)*15.21-(Y-actorY)*(Y-actorY)*25)
+   let soil=!(flags&7)&&Z<.045&&!studio,sheen=0,add=0,lookup=0
+   if(soil){
+    gain*=1-.43*max(0,1-(X-actorX)*(X-actorX)*15.21-(Y-actorY)*(Y-actorY)*25)
+    let m=((((Y*63|0)&255)<<8)+((X*63|0)&255))<<2
+    let height=surface[m+2],cavity=surface[m+3]
+    gain*=.69+height*.00215+(surface[m]-128)*.0017
+    if(wet>.01&&abs(Z)<.038){
+     let pooled=limit((cavity-96)*.013,0,1)
+     let strength=wet*(cityReflection?.85:stoneLand?.64:.43)
+     gain*=1-.34*strength
+     let row=horizon2-j+((grain[((j+phase)*57+idx*3)&65535]-128)*.046)|0
+     if(row>=0&&row<j&&row<h){
+      lookup=(idx+(row-j)*w)<<2
+      if(img[lookup+3])sheen=strength*(.11+.57*pooled)*min(1,d*.28)
+     }
+     add=strength*pooled*13
+    }
+   }else if(!(flags&4)){
+    let tex=((((Z*75|0)&255)<<8)+(((X+Y)*84|0)&255))<<2
+    gain*=.815+surface[tex+2]*.0014+(surface[tex]-126)*.0013
+   }
    if(flash)gain+=max(0,1.48-(col*col+sy*sy)*falloff-.11*d)
-   img[p]=shades[f]*gain*1.07+fog*fr;img[p+1]=shades[f+1]*gain+fog*fg
-   img[p+2]=shades[f+2]*gain*(1+shade*.38)+fog*fb;img[p+3]=255
+   let r=shades[f]*gain*1.08+fog*fr,g=shades[f+1]*gain+fog*fg,b=shades[f+2]*gain*(1+shade*.38)+fog*fb
+   if(sheen>0){
+    r+=sheen*(img[lookup]-r*.64)
+    g+=sheen*(img[lookup+1]-g*.64)
+    b+=sheen*(img[lookup+2]-b*.64)
+   }
+   img[p]=r+add*.61;img[p+1]=g+add*.86;img[p+2]=b+add;img[p+3]=255
   }
  }
 }
@@ -796,13 +824,14 @@ function movingVertices(){
 }
 function setupGPU(){
  try{
- let gl=canvas.getContext('webgl',{alpha:true,antialias:false})
+ let gl=canvas.getContext('webgl',{alpha:true,antialias:false,stencil:false,powerPreference:'high-performance'})
  if(!gl)return
  let prog=gl.createProgram()
  for(let [type,source] of [[gl.VERTEX_SHADER,`
  attribute vec3 pos,col;
  uniform vec3 eye,dir,right,up;
  uniform vec2 scale;
+
  varying vec3 world,color;
  void main(){
  vec3 off=pos-eye;
@@ -815,40 +844,38 @@ function setupGPU(){
  uniform sampler2D sunDepth,material;
  uniform vec2 actor;
  uniform float below,studioMode,town,clock,chapter,grove;
- uniform vec3 candles[11];
+ uniform sampler2D micro,lights,mirror;
+ uniform float tier,wet,reach,hasMirror,reflectionPass;
+ uniform vec2 viewport;
+
  uniform vec3 eye,dir;
  varying vec3 world,color;
  void main(){
+ if(reflectionPass>.5&&world.z<.047)discard;
  vec3 diff=world-eye; float d=length(diff);
  vec2 door=vec2(abs(world.x-14.5)-.9,world.y-15.94);
  float warm=.92/(.58+2.*(dot(door,door)+(world.z-1.1)*(world.z-1.1)));
  if(grove>.5)warm=0.;
  bool interior=grove<.5&&chapter<.5&&town<.5&&(below>.5||(world.x>7.&&world.x<22.&&world.y>=4.&&world.y<15.&&world.z<1.74));
- if(town>.5){
- vec3 q=world-vec3(17.45,9.45,.7);warm=2./(.65+dot(q,q));
- q=world-vec3(6.,11.5,.7);warm+=2./(.65+dot(q,q));
- q=world-vec3(19.94,14.5,2.36);warm+=2.2/(.65+dot(q,q));
- q=world-vec3(9.04,8.,3.96);warm+=2./(.65+dot(q,q));
- q=world-vec3(16.,4.,2.1);warm+=1.9/(.65+dot(q,q));
- q=world-vec3(16.38,15.34,.61);warm+=2.7/(.65+dot(q,q));
- q=world-vec3(9.16,16.92,3.28);warm+=2.6/(.65+dot(q,q));
- warm*=.96+.08*sin(clock*5.+world.x);
- q=world-vec3(14.5,18.,.6);warm+=.42/(1.+dot(q,q));
- }
- if(chapter>.5){
- warm=0.;
- for(int i=0;i<11;i++){
- vec3 r=world-candles[i];warm+=.85/(.43+dot(r,r));
- }
- warm*=.96+.055*sin(clock*7.+world.y);
+ if(town>.5||chapter>.5){
+  vec3 irradiance=texture2D(lights,clamp(world.xy/32.,0.,1.)).rgb*4.;
+  float ht=max(0.,world.z);
+  warm=mix(mix(irradiance.r,irradiance.g,min(ht,1.)),irradiance.b,clamp((ht-1.)*.4,0.,1.));
+  warm*=.97+.052*sin(clock*6.+world.y);
  }
  float base=interior?house:ambient;
  vec2 tc=(world.xy+world.z*vec2(1.35,.84)+1.)/32.;
  float occlusion=0.;
- for(int i=0;i<2;i++)for(int j=0;j<2;j++){
- float z=texture2D(sunDepth,tc+vec2(float(i),float(j))/1024.).r;
- occlusion+=.25*step(world.z*48.+3.,255.*z);}
- if(interior)occlusion=0.;
+ if(!interior&&d<reach&&reflectionPass<.5){
+  float bias=world.z*48.+3.;
+  float vis=1.-smoothstep(max(0.,reach-2.),reach,d);
+  if(tier>1.5){
+   for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    float z=texture2D(sunDepth,tc+vec2(float(i),float(j))/1024.).r;
+    occlusion+=.25*step(bias,255.*z);}
+  }else if(tier>.5)occlusion=step(bias,255.*texture2D(sunDepth,tc).r);
+  occlusion*=vis;
+ }
  vec2 uv=vec2(world.x*.37+world.y*.078,world.z*.81+world.y*.76);
  float wood=texture2D(material,uv).r-.51;
  float weave=texture2D(material,world.xy*2.8+world.z*3.).r-.5;
@@ -857,9 +884,38 @@ function setupGPU(){
  if(interior){float hh=world.y>12.?13.3:(world.y>8.85?10.7:7.);
  vec3 source=world.x>17.?vec3(18.68,12.35,1.29):(world.x<12.?vec3(9.64,10.65,1.29):vec3(14.5,hh,1.29));
  vec3 q=world-source;warm+=(house>.8?1.1:.78)/(.48+dot(q,q));}
- float grain=.94+.09*fract(sin(dot(floor(world*89.),vec3(4.51,9.71,7.23)))*498.13);
+ float grain=.97+.06*weave;
  float cone=lamp*smoothstep(.935,.993,dot(normalize(diff),dir))*max(0.,1.5-d*.12);
  vec3 finalColor=color*grain*albedo*contact*(vec3(base)*mix(vec3(1.1,1.,.93),vec3(.46,.55,.69),occlusion)+vec3(cone)+vec3(1.,.58,.22)*warm+vec3(.0,.0,.11));
+ // Signed tangent slopes from the tile, diffuse sky fill and a dielectric
+ // GGX specular lobe for rain-darkened paving. Keep reflected pass cheap.
+ if(reflectionPass<.5&&tier>.5){
+  bool ground=world.z<.045&&world.z>-.08&&!interior&&studioMode<.5;
+  vec2 matUV=ground?world.xy*.248:vec2((world.x+world.y)*.34,world.z*.32);
+  vec4 rough=texture2D(micro,matUV);
+  finalColor*=.75+.46*rough.b+.13*(rough.r-.5);
+  if(ground&&wet>.001){
+   float pool=smoothstep(.38,.7,rough.a)*wet;
+   vec2 slope=(rough.rg-.5)*mix(.39,.105,pool);
+   vec3 V=normalize(-diff),N=normalize(vec3(slope,1.));
+   float nv=max(.02,dot(N,V)),fres=.04+.96*pow(1.-nv,5.);
+   vec3 env=mix(vec3(.12,.18,.23),vec3(.52,.58,.66),nv);
+   if(hasMirror>.5){
+    vec2 screen=gl_FragCoord.xy/viewport;
+    vec2 ripple=vec2(sin(42.*world.x+clock*4.),cos(39.*world.y-clock*3.))*.0014;
+    vec4 reflected=texture2D(mirror,clamp(screen+slope*.12+ripple,.004,.996));
+    env=mix(env,reflected.rgb,reflected.a);
+   }
+   float r=mix(.73,.19,pool),a2=r*r*r*r;
+   vec3 L=normalize(vec3(-.64,-.53,.58)),H=normalize(L+V);
+   float nh=max(0.,dot(N,H)),nl=max(0.,dot(N,L)),den=1.+nh*nh*(a2-1.);
+   float k=(r+1.)*(r+1.)*.125;
+   float spec=.04*a2/(12.56637*den*den*(nv*(1.-k)+k)*(nl*(1.-k)+k));
+   finalColor*=1.-.27*wet;
+   finalColor=mix(finalColor,env,min(.71,(.14+.54*fres)*wet+.24*pool));
+   finalColor+=vec3(1.,.83,.61)*min(.64,nl*spec*wet)*(1.-occlusion);
+  }
+ }
  if(studioMode>.5)finalColor=color*albedo*vec3(1.16,1.1,1.14);
  gl_FragColor=vec4(mix(finalColor,mix(vec3(.37,.48,.54),vec3(.2,.26,.33),town),min(.92,d*haze)),1.);
  }`]]){
@@ -867,36 +923,93 @@ function setupGPU(){
  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));gl.attachShader(prog,shader)
  }
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('link')
- locations={};attrs=['pos','col'].map(n=>gl.getAttribLocation(prog,n));capacity=0;shadowTex=grainTex=null
+ locations={};attrs=['pos','col'].map(n=>gl.getAttribLocation(prog,n));capacity=0;shadowTex=grainTex=normalTex=irradiance=reflection=null
  gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);stat=gl.createBuffer();dyn=gl.createBuffer();program=prog;gpu=gl
  }catch(e){console.warn(e)}
 }
+// Store the local light field in one texture at floor, lamp and roof height.
+// It is generated on a room change, replacing up to 11 evaluations per pixel.
+function lightField(){
+ let n=128,pixels=new Uint8Array(n*n*4),city=P.i===2&&P.layer!==3
+ let lights=city?fires:P.layer===3||P.i>=3?sites.lamps:[]
+ for(let [u,v,z] of lights){
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   let dx=(i+.5)*.25-u,dy=(j+.5)*.25-v,r=dx*dx+dy*dy+(city?.66:.43),idx=(j*n+i)*4
+   for(let c=0;c<3;c++){
+    let dz=z-(c===2?3.5:c)
+    pixels[idx+c]=min(255,pixels[idx+c]+Math.round((city?133:55)/(r+dz*dz)))
+   }
+  }
+ }
+ return pixels
+}
+function prepareMirror(gl){
+ let width=floor(w*(pref.quality===3?.5:.29)),height=floor(h*width/w)
+ if(!reflection)reflection={tex:gl.createTexture(),fbo:gl.createFramebuffer(),depth:gl.createRenderbuffer()}
+ let q=reflection
+ gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,q.tex)
+ if(q.width===width&&q.height===height)return q.ok
+ q.width=width;q.height=height
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+ smoothTile(gl,false)
+ gl.bindFramebuffer(gl.FRAMEBUFFER,q.fbo)
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,q.tex,0)
+ gl.bindRenderbuffer(gl.RENDERBUFFER,q.depth)
+ gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,width,height)
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,q.depth)
+ q.ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+ return q.ok
+}
+function smoothTile(gl,repeat){
+ for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR)
+ for(let p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE)
+}
 function drawGPU(moving,rebuild){
  let gl=gpu
- gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let loc=n=>n in locations?locations[n]:(locations[n]=gl.getUniformLocation(program,n))
- for(let [k,v] of Object.entries({eye,dir,right,up}))gl.uniform3fv(loc(k),v)
- for(let [k,v] of Object.entries({ambient:light,haze,lamp:+torch,grove:+(P.i===1),town:+(P.i===2&&P.layer!==3),clock:T,house:(S.fuse?.91:.58)*(panic>0?.8:1)}))gl.uniform1f(loc(k),v)
+ for(let [k,v] of Object.entries({ambient:light,haze,lamp:+torch,grove:+(P.i===1),town:+(P.i===2&&P.layer!==3),clock:T,house:(S.fuse?.91:.58)*(panic>0?.8:1),tier:pref.quality,wet:wetness,reach:pref.shadowRange}))gl.uniform1f(loc(k),v)
  gl.uniform1f(loc('chapter'),P.i>=3||P.layer===3?1:0)
- if(P.i>=3||P.layer===3)gl.uniform3fv(loc('candles[0]'),sites.lamps.concat(Array(11-sites.lamps.length).fill([99,99,99])).flat())
  gl.uniform1f(loc('studioMode'),mode==='outfit'?1:0);gl.uniform1f(loc('below'),P.layer?1:0);gl.uniform2f(loc('actor'),x,y)
  if(rebuild){
- if(!shadowTex){shadowTex=gl.createTexture();grainTex=gl.createTexture()}
- for(let [tex,n,arr,k] of [[shadowTex,N,shadow,0],[grainTex,256,grain,1]]){
- gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,n,n,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,arr)
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,k?gl.LINEAR:gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,k?gl.LINEAR:gl.NEAREST)
- }}
- gl.uniform1i(loc('sunDepth'),0);gl.uniform1i(loc('material'),1)
- gl.uniform2f(loc('scale'),2*focal/w,2*focal/h)
- for(let [v,b] of [[scene,stat],[moving,dyn]]){
- gl.bindBuffer(gl.ARRAY_BUFFER,b)
- if(b===dyn){
-  if(v.byteLength>capacity){capacity=stream.byteLength;gl.bufferData(gl.ARRAY_BUFFER,capacity,gl.DYNAMIC_DRAW)}
-  gl.bufferSubData(gl.ARRAY_BUFFER,0,v)
- }else if(rebuild)gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW)
- for(let i=0;i<2;i++){let l=attrs[i];gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i*12)}
- if(b===stat)drawTiles(gl);else gl.drawArrays(gl.TRIANGLES,0,v.length/6)
+  if(!shadowTex){shadowTex=gl.createTexture();grainTex=gl.createTexture();normalTex=gl.createTexture();irradiance=gl.createTexture()}
+  for(let [tex,n,arr,k] of [[shadowTex,N,shadow,0],[grainTex,256,grain,1],[normalTex,256,climate.surface,2],[irradiance,128,lightField(),3]]){
+   gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,tex)
+   let format=k>1?gl.RGBA:gl.LUMINANCE
+   gl.texImage2D(gl.TEXTURE_2D,0,format,n,n,0,format,gl.UNSIGNED_BYTE,arr)
+   smoothTile(gl,k===1||k===2)
+   if(k===0)for(let p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST)
+  }
+  for(let [k,name] of ['sunDepth','material','micro','lights'].entries())gl.uniform1i(loc(name),k)
+  gl.bindBuffer(gl.ARRAY_BUFFER,stat);gl.bufferData(gl.ARRAY_BUFFER,scene,gl.STATIC_DRAW)
  }
+ gl.uniform2f(loc('scale'),2*focal/w,2*focal/h)
+ gl.uniform2f(loc('viewport'),w,h)
+ gl.bindBuffer(gl.ARRAY_BUFFER,dyn)
+ if(moving.byteLength>capacity){capacity=stream.byteLength;gl.bufferData(gl.ARRAY_BUFFER,capacity,gl.DYNAMIC_DRAW)}
+ gl.bufferSubData(gl.ARRAY_BUFFER,0,moving)
+ function pass(mirror,showMirror){
+  gl.uniform1f(loc('reflectionPass'),+mirror);gl.uniform1f(loc('hasMirror'),+showMirror)
+  // Never sample the current framebuffer. Unit 1 is the grain tile.
+  gl.uniform1i(loc('mirror'),showMirror?4:1)
+  gl.bindFramebuffer(gl.FRAMEBUFFER,mirror?reflection.fbo:null)
+  gl.viewport(0,0,mirror?reflection.width:w,mirror?reflection.height:h)
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  for(let [k,v] of Object.entries({eye,dir,right,up}))gl.uniform3fv(loc(k),v)
+  for(let b of [stat,dyn]){
+   gl.bindBuffer(gl.ARRAY_BUFFER,b)
+   for(let i=0;i<2;i++){let l=attrs[i];gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i*12)}
+   if(b===stat)drawTiles(gl);else gl.drawArrays(gl.TRIANGLES,0,moving.length/6)
+  }
+ }
+ let showMirror=wetness>.07&&pref.quality>=2&&pacing.scale()>.78&&!inside()&&
+  (P.i===2||P.i===8||pref.quality===3)&&prepareMirror(gl)
+ if(showMirror){
+  // Reflect both origin and basis. Keep below-plane geometry out with the vertex shader.
+  eye[2]*=-1;dir[2]*=-1;up[2]*=-1
+  try{pass(true,false)}finally{eye[2]*=-1;dir[2]*=-1;up[2]*=-1}
+ }
+ pass(false,!!showMirror)
 }
 let urban,arch
 function glowWorld(u,v,z,size,color){
@@ -937,7 +1050,9 @@ function draw(){
  let rebuild=false,studio=mode==="outfit"
  if(!canvas){canvas=document.createElement('canvas');setupGPU();if(!gpu){canvas=document.createElement('canvas');context=canvas.getContext('2d')}}
  if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=new Float32Array(w*h);surfaceIDs=new Uint32Array(w*h)}}
- if(layer!==maze){batch=[];seed=164;if(below)roomStone(box,rand);else if(town)urban.still();else if(forest)arch.grove();else if(far)arch.still();else terrainMesh();scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
+ let style=pref.quality+4*Number(pref.foliage)
+ if(layer!==maze||meshKey!==style){meshKey=style;batch=[];seed=164;if(below)roomStone(box,rand);else if(town)urban.still();else if(forest)arch.grove();else if(far)arch.still();else terrainMesh();landforms(tri,box,quad,ellipse,rand);scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
+ wetness=pref.wet&&!studio?climate.exposure():0
  T=P.time;light=.28+.77*day();haze=(rain()?.039:.019)*(inside()?.65:1)
  if(below){light=.89;haze=.041}
  else if(far){
@@ -969,10 +1084,11 @@ function draw(){
  if(below)rect(ctx,'#13191d',0,0,w,h)
  else if(far){
  let r=ctx.createLinearGradient(0,0,0,h*.66);r.addColorStop(0,isle.sky);r.addColorStop(1,S.solved?'#276481':isle.horizon);rect(ctx,r,0,0,w,h)
+ climate.clouds(ctx,w,h,h*.55+focal*Math.tan(tilt),T,climate.exposure(),a)
  let az=-1.27-a
  if(cos(az)>.2)oval(ctx,'#fee3b9',w/2+focal*Math.tan(az),h/2+focal*(Math.tan(tilt)-.19),h*.062,h*.062)
  }else if(town){
- let grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#0a1523');grad.addColorStop(.48,'#76524a');grad.addColorStop(1,'#1c222a');rect(ctx,grad,0,0,w,h)
+ let grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#0a1523');grad.addColorStop(.48,'#76524a');grad.addColorStop(1,'#1c222a');rect(ctx,grad,0,0,w,h);climate.clouds(ctx,w,h,h*.53+focal*Math.tan(tilt),T,1,a)
  }else vista(ctx,w,h,T,limit(.5+Math.tan(tilt)*focal/h,.02,.98),light*.8)
  if(studio){
  let grad=ctx.createRadialGradient(w*.48,h*.35,5,w*.5,h*.5,w*.67)
@@ -1025,7 +1141,12 @@ function draw(){
  }
  if(!inside()&&day()>.66&&!rain()){
  let grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#ffc06b2a');grad.addColorStop(.53,'#ffe89406');grad.addColorStop(1,'#0e2c4044');rect(ctx,grad,0,0,w,h)}
- 
+
+ }
+ if(!studio&&!inside()&&!town&&!(far&&echo.indoors>.5)){
+  let az=-1.27-a,px=far?w/2+focal*Math.tan(az):w*.72
+  let py=far?h/2+focal*(Math.tan(tilt)-.19):(.5*h+focal*Math.tan(tilt))*.69
+  if(cos(az)>.24)climate.shafts(ctx,w,h,px,py,(1-climate.exposure()*.78)*(far?P.i===7?.82:.33:.53*day()),T)
  }
  if(!studio){if(!below)storyFX();worldTrail((u,v,z)=>{let q=sub([u,v,z],eye),d=dot(q,dir);return [w*.5+focal*dot(q,right)/d,h*.5-focal*dot(q,up)/d,d]})}
  let vignette=ctx.createRadialGradient(w*.5,h*.49,h*.22,w*.5,h*.49,w*.58)
@@ -1038,5 +1159,5 @@ function asset(){
  let before=batch;batch=[];explorer(0,0,pi/2,true)
  let raw=batch;batch=before;return raw
 }
-return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6}),mode:()=>gpu?'webgl':'software'}
+return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok}),mode:()=>gpu?'webgl':'software'}
 })()

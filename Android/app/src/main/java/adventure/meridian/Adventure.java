@@ -27,6 +27,16 @@ public final class Adventure extends Activity {
             }
         });
         setContentView(game);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            game.setWebChromeClient(new WebChromeClient() {
+                @Override public boolean onConsoleMessage(ConsoleMessage entry) {
+                    if (entry.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                        android.util.Log.e("Echo", "Line " + entry.lineNumber() + " " + entry.message());
+                    }
+                    return true;
+                }
+            });
+        }
         try (InputStream in = getAssets().open("Undertow.html")) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
@@ -34,6 +44,19 @@ public final class Adventure extends Activity {
             while ((n = in.read(buffer)) != -1) bytes.write(buffer,0,n);
             game.loadDataWithBaseURL(HOME,bytes.toString("UTF-8"),"text/html","UTF-8",null);
         } catch (IOException error) {throw new IllegalStateException(error);}
+    }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (!focused) return;
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                c.hide(android.view.WindowInsets.Type.systemBars());
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(5894);
+        }
     }
     @Override protected void onPause(){
         game.evaluateJavascript("if(typeof pauseGame==='function')pauseGame()",null);

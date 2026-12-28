@@ -119,10 +119,12 @@ function sequence(name){
 }
 function cutFrame(){
  let old=[x,y,a,pitch,P.time],t=min(1,elapsed/3.6),rise=shot==='rise',flight=shot==='flight'
+ // Slow the reveal in the middle while preserving both endpoints and shot duration.
+ t=t+.105*sin(2*pi*t)
  if(rise){x=14.5;y=14.2-t*.74;a=-pi/2;pitch=.16-.24*t;echo.well=3*(1-t)}
  else if(flight){x=14.5+sin(t*pi)*.6;y=22.8;a=-pi/2;pitch=.02-t*.12}
  else{x=14.5;y=18-t*10;a=-pi/2;pitch=-.18-.085*t}
- P.time+=elapsed;coast.draw();[x,y,a,pitch,P.time]=old
+ P.time+=t*3.6;coast.draw();[x,y,a,pitch,P.time]=old
  let b=brush,w=paper.width,h=paper.height
  b.clearRect(0,0,w,h);b.fillStyle='#05090e';b.fillRect(0,0,w,.11*h);b.fillRect(0,.84*h,w,.16*h)
  b.fillStyle='#ffe2b1';b.font='bold '+floor(h*.041)+'px serif';b.textAlign='center'
