@@ -1,0 +1,24 @@
+name: Compile the optional software renderer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/raster.c', 'tools/compile.sh', '.github/workflows/raster.yml']
+permissions:
+  contents: read
+jobs:
+  compiler:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          if ! command -v wasm-ld; then sudo apt-get update && sudo apt-get install -y lld; fi
+          sh tools/compile.sh
+          node -e "const m=new WebAssembly.Module(require('fs').readFileSync('assets/raster.wasm')); if(WebAssembly.Module.imports(m).length)throw Error('unexpected imports')"
+          sha256sum assets/raster.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Echo-raster
+          path: assets/raster.wasm
