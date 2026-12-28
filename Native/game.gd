@@ -281,7 +281,10 @@ func island(number):
   var sites=lore[i][3]
   var site=sites[(seed_id+i)%sites.size()]
   var cell=Vector2i(site[0],site[1])
-  if not nav.is_point_solid(cell) and not Coast.route(nav,Vector2(14,19),cell).is_empty():
+  var clear=true
+  for other in items.values():
+   if other.id!="trace" and point(other).distance_to(Vector2(cell)+Vector2(.5,.5))<1.8: clear=false
+  if clear and not nav.is_point_solid(cell) and not Coast.route(nav,Vector2(14,19),cell).is_empty():
    t.u=cell.x+.5
    t.v=cell.y+.5
   items.trace=t

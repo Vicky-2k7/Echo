@@ -24,3 +24,19 @@ class Missions(unittest.TestCase):
                 self.assertEqual(call(a,'poll',code=code)['stage'],3)
                 self.assertEqual(call(b,'profile')['wins'],n+1)
             self.assertEqual(list(call(b,'profile')['bros'].values()),[3])
+
+    def test_all_camps_and_expiry(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(server,'DB',folder+'/db'),patch.object(server.time,'time') as clock:
+            clock.return_value=100
+            a,b=[secrets.token_hex(32) for _ in range(2)]
+            for i,world in enumerate(server.WORLD):
+                camp=next(t for t in world['things'] if t['id']=='camp')
+                x,y=int(camp['u']),int(camp['v'])
+                code=server.handle(dict(op='open',island=i,x=x,y=y),a)['code']
+                self.assertIn('error',server.handle(dict(op='find'),b))
+                server.handle(dict(op='join',code=code),b)
+                clock.return_value+=2
+                self.assertEqual(server.handle(dict(op='step',code=code,stage=0,x=x,y=y),b)['stage'],1)
+                clock.return_value+=86401
+                self.assertIn('error',server.handle(dict(op='poll',code=code),a))
+            self.assertEqual(server.handle(dict(op='profile'),b)['wins'],0)
