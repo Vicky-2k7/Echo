@@ -15,3 +15,6 @@ renderer/rendering_method.mobile="gl_compatibility"
 limits/global_shader_variables/buffer_size=64
 limits/opengl/max_renderable_lights=8
 limits/opengl/max_lights_per_object=4
+
+[input_devices]
+sensors/enable_gyroscope=true

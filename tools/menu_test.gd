@@ -19,6 +19,7 @@ func test_menu():
   if b is Button and b.text=="New voyage":
    print("screen ",root.get_screen_transform()*b.get_global_rect().get_center())
    touch(game,b)
+   if game.mode=="intro": game.arrive()
  if game.mode!="play": quit(1); return
  for n in 3: await process_frame
  touch(game,game.controls.get_child(1))

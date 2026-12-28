@@ -45,6 +45,9 @@ jobs:
           timeout 60 godot --headless --path Native -s ../tools/rooms_test.gd 2>&1 | tee interiors.log
           grep ROOMS_PASS interiors.log
           if grep "ERROR:" interiors.log; then exit 1; fi
+          timeout 60 godot --headless --path Native -s ../tools/walk_test.gd 2>&1 | tee walking.log
+          grep WALK_PASS walking.log
+          if grep "ERROR:" walking.log; then exit 1; fi
           python3 -m unittest test_rescue
           python3 test_relay.py
           ECHO_DB="$RUNNER_TEMP/test.sqlite" python3 rescue_server.py &
@@ -105,4 +108,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.17-preview.${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "ECHO 0.17 · Native preview ${GITHUB_RUN_NUMBER}" --notes "Godot Android test build. Separate saves, debug signature. Partial campaign port. Private rescue server required. Full graphical parity pending. See the README for scope." Echo-native.apk SHA256SUMS *.png routes.log
+          gh release create "v0.18-preview.${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "ECHO 0.18 · Native preview ${GITHUB_RUN_NUMBER}" --notes "Godot Android test build. Separate saves, debug signature. Partial campaign port. Private rescue server required. Full graphical parity pending. See the README for scope." Echo-native.apk SHA256SUMS *.png routes.log

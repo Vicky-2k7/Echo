@@ -3,11 +3,11 @@ android {
     namespace 'adventure.meridian.nativegame'
     compileSdk 35
     defaultConfig {
-        applicationId 'adventure.meridian.nativegame.preview17'
+        applicationId 'adventure.meridian.nativegame.preview18'
         minSdk 26
         targetSdk 35
-        versionCode 17
-        versionName '0.17-preview'
+        versionCode 18
+        versionName '0.18-preview'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }
     sourceSets.main.assets.srcDirs = ['../../native-assets']

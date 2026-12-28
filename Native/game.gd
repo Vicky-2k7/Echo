@@ -19,8 +19,17 @@ var next_event=17.0
 var last_cell=Vector2i.ZERO
 const Rig=preload("res://rig.gd")
 var foley=preload("res://foley.gd").new()
+var palms=preload("res://palms.gd").new()
+var faces=[]
+var lights=[]
 var player=Rig.new()
 var follow=false
+var practice=-1
+var intro=0.0
+var trace_time=0
+var trace_frames=0
+var caption=Label.new()
+var tips=Label.new()
 var rooms=JSON.parse_string(FileAccess.get_file_as_string("res://rooms.json"))
 var layer=-1
 var anchor=Vector2.ZERO
@@ -53,6 +62,17 @@ var journal={}
 var rescued=0
 var crouch=false
 var keys={}
+const Mobile=preload("res://mobile.gd")
+var rest=Vector2.ZERO
+var control_scale=1.0
+var inset=0.0
+var lefty=false
+var gyro=false
+var haptic=true
+var horizontal_fov=92.0
+var drive=Vector2.ZERO
+var eye_level=Mobile.EYES
+var sprint_lock=false
 var finger=-1
 var eye=-1
 var origin=Vector2.ZERO
@@ -87,11 +107,16 @@ var buoy=Label3D.new()
 var rng=RandomNumberGenerator.new()
 
 func _ready():
+ Input.use_accumulated_input=false
+ add_child(palms)
+ palms.place()
  add_child(skiff)
  add_child(foley)
  add_child(beacon)
  rng.randomize()
  for node in [cam,sun,terrain,marker,sounds,sea,buoy,ui]: add_child(node)
+ cam.keep_aspect=Camera3D.KEEP_WIDTH
+ cam.near=.035
  cam.add_child(lamp)
  lamp.light_energy=5
  lamp.spot_range=12
@@ -110,7 +135,15 @@ func _ready():
  sun.light_color=Color("ffd4ad")
  sun.directional_shadow_max_distance=30
  material.shader=preload("res://ground.gdshader")
+ material.set_shader_parameter("atlas",preload("res://surfaces.jpg"))
  terrain.material_override=material
+ for k in 3:
+  var light=OmniLight3D.new()
+  light.light_color=Color("ffb261")
+  light.omni_range=3.9
+  light.light_energy=2.6
+  add_child(light)
+  lights.append(light)
  material.set_shader_parameter("relief",preload("res://stone.png"))
  actor=Rig.new()
  add_child(player)
@@ -147,6 +180,11 @@ func _ready():
  weather.draw_pass_1=drop
  weather.emitting=false
  add_child(actor)
+ for body in [actor,player]+pack: body.scale=Vector3.ONE*Mobile.SCALE
+ for body in [actor]+pack:
+  var face=preload("res://visage.gd").new()
+  body.bones.add_child(face)
+  faces.append(face)
  add_child(clue)
  clue.text="+  Field record"
  clue.modulate=Color.SKY_BLUE
@@ -187,8 +225,13 @@ func _ready():
  controls.mouse_filter=Control.MOUSE_FILTER_IGNORE
  controls.draw.connect(draw_stick)
  hud.position=Vector2(22,14)
- hud.add_theme_constant_override("outline_size",6)
- hud.add_theme_font_size_override("font_size",21)
+ hud.add_theme_constant_override("outline_size",3)
+ var strip=StyleBoxFlat.new()
+ strip.bg_color=Color("061317b3")
+ strip.set_corner_radius_all(10)
+ strip.set_content_margin_all(10)
+ hud.add_theme_stylebox_override("normal",strip)
+ hud.add_theme_font_size_override("font_size",17)
  hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
  chart.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  chart.draw.connect(draw_map)
@@ -204,10 +247,23 @@ func _ready():
  var buttons=["Pause","Map","Lamp","Low","Use","Jump","Heal"]
  for k in buttons.size():
   var b=button(buttons[k],action.bind(buttons[k]),controls)
-  b.anchor_left=1
-  b.anchor_top=1
-  b.position=controls.size+Vector2(-110-(k%3)*101,-148-floor(k/3.0)*62)
-  b.size=Vector2(97,56)
+  Mobile.style(b,k==4)
+ controls.resized.connect(func(): Mobile.layout(self))
+ ui.add_child(caption)
+ caption.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+ caption.grow_horizontal=Control.GROW_DIRECTION_BOTH
+ caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ caption.add_theme_font_size_override("font_size",23)
+ caption.add_theme_constant_override("outline_size",6)
+ caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ caption.hide()
+ ui.add_child(tips)
+ tips.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+ tips.grow_horizontal=Control.GROW_DIRECTION_BOTH
+ tips.position.y=16
+ tips.add_theme_constant_override("outline_size",4)
+ tips.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ tips.hide()
  load_options()
  island(0)
  home()
@@ -223,9 +279,16 @@ func button(title,callback,parent=menu):
  return b
 
 func page(title,body="",kind="page"):
+ var base=panel.get_theme_stylebox("panel")
+ base.bg_color=Color("162427f6")
  foley.pause_audio(true)
+ caption.hide()
+ tips.hide()
+ trace_frames=0
+ trace_time=0
  mode=kind
  stick=Vector2.ZERO
+ drive=Vector2.ZERO
  finger=-1
  eye=-1
  keys.clear()
@@ -251,15 +314,53 @@ func page(title,body="",kind="page"):
  panel.reset_size()
 
 func home():
+ practice=-1
  beacon.mission={}
  if layer>=0 or voyage>0: island(0)
  page("E C H O   /   UNDERTOW","Nine bearings lead to a chest of voices. Find Iri before the tide takes her last recording.","menu")
  if FileAccess.file_exists(checkpoint): button("Continue",restore)
- button("New voyage",start)
+ button("New voyage",opening)
+ button("Island practice",practice_menu)
  button("Settings",settings)
  button("Rescue network",beacon_menu)
 
+func practice_menu(first=0):
+ page("Island practice","Choose a rehearsal. Your saved voyage stays untouched.","practice")
+ for n in range(first,first+5): button("%02d  /  %s"%[n+1,worlds[n].info[0]],rehearse.bind(n))
+ button("Next five" if first==0 else "First five",practice_menu.bind(5-first))
+ button("Main menu",home)
+
+func rehearse(number):
+ practice=number
+ journal={}
+ hp=100
+ meds=2
+ rescued=0
+ stamina=100
+ island(number)
+ resume()
+ print("ECHO_REHEARSE ",number)
+
+func opening():
+ start()
+ mode="intro"
+ intro=0
+ controls.hide()
+ hud.hide()
+ tips.hide()
+ caption.show()
+ cam.position=Vector3(10,3.2,25)
+ cam.look_at(Vector3(14.5,1,14),Vector3.UP)
+
+func arrive():
+ pitch=-.075
+ camera()
+ resume()
+
 func start():
+ practice=-1
+ stamina=100
+ sprint_lock=false
  seed_id=rng.randi_range(1,100000000)
  journal.clear()
  rescued=0
@@ -271,6 +372,10 @@ func start():
  print("ECHO_VOYAGE_STARTED")
 
 func resume():
+ trace_frames=0
+ trace_time=0
+ tips.show()
+ caption.hide()
  foley.pause_audio(false)
  mode="sea" if voyage>0 else "play"
  panel.hide()
@@ -283,10 +388,12 @@ func resume():
 func pause_game():
  page("Voyage paused")
  button("Resume",resume)
+ if practice>=0: button("Next island",rehearse.bind((practice+1)%10))
  button("First person" if follow else "Third person",toggle_camera)
  button("Journal · %d records"%journal.size(),book)
  button("Settings",settings)
- button("Last checkpoint",restore)
+ if practice>=0: button("Restart practice",rehearse.bind(practice))
+ else: button("Last checkpoint",restore)
  button("Main menu",home)
 
 func book():
@@ -296,20 +403,29 @@ func book():
 
 func read(title,content):
  page(title,content)
- menu.move_child(button("←  Return",resume),0)
+ var parchment=panel.get_theme_stylebox("panel").duplicate()
+ parchment.bg_color=Color("e5ce9f")
+ panel.add_theme_stylebox_override("panel",parchment)
+ menu.get_child(0).add_theme_color_override("font_color",Color("573415"))
+ menu.get_child(1).add_theme_color_override("default_color",Color("291e16"))
+ var back=button("←  Return",resume)
+ back.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+ menu.move_child(back,0)
  panel.scale=Vector2(.2,.9)
  create_tween().tween_property(panel,"scale",Vector2.ONE,.22)
 
 func load_options():
  var config=ConfigFile.new()
  config.load("user://options.cfg")
- for k in ["quality","sensitivity","invert","help"]: set(k,config.get_value("play",k,get(k)))
+ for k in ["quality","sensitivity","invert","help","control_scale","inset","lefty","haptic","gyro","horizontal_fov"]: set(k,config.get_value("play",k,get(k)))
  apply_options()
 
 func apply_options():
  var config=ConfigFile.new()
- for k in ["quality","sensitivity","invert","help"]: config.set_value("play",k,get(k))
+ for k in ["quality","sensitivity","invert","help","control_scale","inset","lefty","haptic","gyro","horizontal_fov"]: config.set_value("play",k,get(k))
  config.save("user://options.cfg")
+ Mobile.layout(self)
+ cam.fov=horizontal_fov
  sun.shadow_enabled=quality>0
  get_viewport().scaling_3d_scale=[.6,.75,.9,1.0][quality]
  Engine.max_fps=30 if quality==0 else 60
@@ -322,7 +438,19 @@ func settings():
  button("Invert horizontal · "+str(invert.x<0),func(): invert.x*=-1; apply_options(); settings())
  button("Invert vertical · "+str(invert.y<0),func(): invert.y*=-1; apply_options(); settings())
  button("Navigation · "+["Guided","Immersive","Explorer"][help],func(): help=(help+1)%3; apply_options(); settings())
+ button("Touch layout and camera",control_settings.bind(back==home))
  button("Back",back)
+
+func control_settings(from_home):
+ page("Touch and camera","","homeprefs" if from_home else "prefs")
+ button("Button size · %d%%"%roundi(100*control_scale),func(): control_scale=.9 if control_scale>=1.19 else control_scale+.1; apply_options(); control_settings(from_home))
+ button("Thumb reach · %d"%inset,func(): inset=fmod(inset+30,120); apply_options(); control_settings(from_home))
+ button("Left handed · "+str(lefty),func(): lefty=not lefty; apply_options(); control_settings(from_home))
+ button("Field of view · %d°"%horizontal_fov,func(): horizontal_fov=82 if horizontal_fov>=102 else horizontal_fov+5; apply_options(); control_settings(from_home))
+ button("Haptics · "+str(haptic),func(): haptic=not haptic; apply_options(); control_settings(from_home))
+ if OS.has_feature("android"): button("Gyro assist · "+str(gyro),func(): gyro=not gyro; apply_options(); control_settings(from_home))
+ button("Back",settings)
+
 
 func toggle_camera():
  follow=not follow
@@ -330,11 +458,19 @@ func toggle_camera():
  resume()
 
 func island(number):
+ drive=Vector2.ZERO
+ eye_level=Mobile.EYES
  skiff.hide()
  sea.show()
  layer=-1
  weather.emitting=false
  i=number
+ for face in faces: face.material.set_shader_parameter("infected",i==2)
+ var sky=env.sky.sky_material
+ sky.sky_top_color=Color(["355d83","344951","231d38","2a334c","5183a2","636b84","0e1936","498399","243247","916853"][i])
+ sky.sky_horizon_color=Color(["ffce92","97baab","df764a","f89972","d9ece2","ecc394","546287","ffe2ac","9eadbf","ffd695"][i])
+ sky.ground_horizon_color=sky.sky_horizon_color
+ sun.rotation_degrees=Vector3(-27-i%3*7,39+i*31,0)
  stage=0
  nav=Coast.grid(worlds[i])
  items.clear()
@@ -379,7 +515,11 @@ func island(number):
  crouch=false
  lamp.visible=false
  actor.position=Vector3(worlds[i].g[0],0,worlds[i].g[1])
- env.fog_light_color=Color(worlds[i].info[5]).lerp(Color("9bafc0"),.48)
+ env.fog_light_color=sky.sky_horizon_color.lerp(Color("8096aa"),.32)
+ env.fog_density=.019
+ env.ambient_light_energy=.96
+ sun.light_energy=1.42
+ place_lights()
  refresh()
  camera()
 
@@ -412,7 +552,7 @@ func refresh():
    a.rotation=Vector3(-PI/2,-atan2(d.y,d.x),0)
 
 func save():
- if beacon.mission or voyage>0: return
+ if beacon.mission or voyage>0 or practice>=0: return
  var f=FileAccess.open(checkpoint+".new",FileAccess.WRITE)
  if not f: return
  f.store_string(JSON.stringify([i,stage,pos.x,pos.y,yaw,hp,meds,journal,rescued,seed_id,layer,anchor.x,anchor.y]))
@@ -420,6 +560,7 @@ func save():
  DirAccess.rename_absolute(ProjectSettings.globalize_path(checkpoint+".new"),ProjectSettings.globalize_path(checkpoint))
 
 func restore():
+ practice=-1
  beacon.mission={}
  if not FileAccess.file_exists(checkpoint): return home()
  var d=JSON.parse_string(FileAccess.get_file_as_string(checkpoint))
@@ -529,6 +670,8 @@ func finish(release):
  button("Main menu",home)
 
 func sail():
+ palms.hide()
+ for light in lights: light.hide()
  for h in hazards: h.hide()
  weather.emitting=false
  skiff.show()
@@ -565,12 +708,18 @@ func look(delta):
  pitch=clamp(pitch-delta.y*.003*sensitivity*invert.y,-1.25,1.25)
 
 func _input(e):
+ if mode=="intro":
+  if (e is InputEventScreenTouch and e.pressed) or e.is_action_pressed("ui_cancel") or (e is InputEventMouseButton and e.pressed):
+   get_viewport().set_input_as_handled()
+   arrive()
+  return
  if e is InputEventScreenTouch and e.pressed and mode!="map":
   # Dispatch each finger independently while the movement finger remains down.
   var group=menu if panel.visible else controls
   for b in group.get_children():
    if b is Button and b.is_visible_in_tree() and not b.disabled and b.get_global_rect().has_point(e.position):
     get_viewport().set_input_as_handled()
+    if haptic and OS.has_feature("android"): Input.vibrate_handheld(18)
     b.pressed.emit()
     return
  if mode=="map" and ((e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed) or e.is_action_pressed("ui_cancel")):
@@ -587,20 +736,29 @@ func _input(e):
  if e is InputEventScreenTouch:
   var size=get_viewport().get_visible_rect().size
   if e.pressed:
-   if e.position.x<size.x*.42 and finger<0: finger=e.index; origin=e.position
-   elif eye<0 and (e.position.x<size.x-320 or e.position.y<size.y-275): eye=e.index
+   var local_x=size.x-e.position.x if lefty else e.position.x
+   if local_x<size.x*.44:
+    if finger<0: finger=e.index; origin=e.position
+   elif eye<0: eye=e.index
   else:
    if finger==e.index: finger=-1; stick=Vector2.ZERO
    if eye==e.index: eye=-1
  if e is InputEventScreenDrag:
-  if finger==e.index: stick=((e.position-origin)/73).limit_length()
+  if finger==e.index:
+   var radius=76*control_scale
+   origin=e.position-(e.position-origin).limit_length(radius*1.2)
+   stick=Mobile.analog(e.position-origin,radius)
   if eye==e.index: look(e.relative)
  controls.queue_redraw()
 
 func draw_stick():
- var p=origin if finger>=0 else Vector2(125,controls.size.y-171)
- controls.draw_circle(p,76,Color(1,1,1,.16))
- controls.draw_circle(p+stick*55,29,Color(1,1,1,.44))
+ var p=origin if finger>=0 else rest
+ var r=76*control_scale
+ controls.draw_circle(p,r,Color("0b172b55"))
+ controls.draw_arc(p,r,0,TAU,64,Color("ebf8f7aa"),2,true)
+ controls.draw_arc(p,r+7,-2.05,-1.09,20,Color("87eed8") if stick.length()>.9 else Color("ffffff77"),4,true)
+ controls.draw_circle(p+stick*r*.73,r*.38,Color("e4f5eead"))
+ controls.draw_arc(p+stick*r*.73,r*.38,0,TAU,48,Color.WHITE,1.6,true)
 
 func draw_map():
  var offset=chart.size/2-Vector2(290,250)
@@ -616,27 +774,43 @@ func draw_map():
  chart.draw_string(ThemeDB.fallback_font,offset+Vector2(0,518),"Blue = you     Gold = "+items[target()].label+"     Tap to return",0,-1,17,ink)
 
 func free_at(p):
- for d in [Vector2(.19,.19),Vector2(-.19,.19),Vector2(.19,-.19),Vector2(-.19,-.19)]:
-  if not nav.is_in_boundsv(Vector2i(p+d)) or nav.is_point_solid(Vector2i(p+d)): return false
- return true
+ return Mobile.clearance(nav,p)
 
 func camera():
- cam.position=Vector3(pos.x,(.88 if crouch else 1.49)+alt,pos.y)
+ cam.position=Vector3(pos.x,eye_level+alt,pos.y)
  cam.rotation=Vector3(pitch,yaw,0)
  player.position=Vector3(pos.x,alt,pos.y)
  player.rotation.y=yaw
  player.visible=false
  if follow and voyage==0 and layer<0:
   var arm=Vector2.DOWN.rotated(-yaw)
-  for k in range(1,16):
+  for k in range(1,12):
    var sample=pos+arm*.15*k
    if not free_at(sample): break
    if k>=5:
     player.visible=true
-    cam.position=Vector3(sample.x,1.63+alt,sample.y)
+    cam.position=Vector3(sample.x,1.11+alt,sample.y)
 
 func _process(dt):
+ if mode=="intro":
+  intro+=dt
+  var f=smoothstep(0.0,6.5,intro)
+  cam.position=Vector3(10,3.2,25).lerp(Vector3(14.5,Mobile.EYES,21.5),f)
+  cam.look_at(Vector3(14.5,1,14),Vector3.UP)
+  caption.text=("Iri left a map, a brass latch and nine missing names." if intro<3.3 else "Her last entry led here. Find the diary in the east study.")+"\nTap to skip"
+  caption.position.y=get_viewport().get_visible_rect().size.y-175
+  if intro>=6.5: arrive()
+  return
  if mode not in ["play","sea"]: return
+ if OS.has_feature("android"):
+  var stamp=Time.get_ticks_msec()
+  if trace_time==0: trace_time=stamp
+  trace_frames+=1
+  if stamp-trace_time>=5000:
+   print("ECHO_TIMING ",i," ",trace_frames," ",stamp-trace_time," ",get_viewport().scaling_3d_scale," ",pos," ",yaw)
+   trace_frames=0
+   trace_time=stamp
+ tips.text=["N","NE","E","SE","S","SW","W","NW"][posmod(roundi(-yaw*4/PI),8)]
  dt=min(dt,.08)
  frames+=1
  elapsed+=dt
@@ -662,22 +836,32 @@ func _process(dt):
   cam.position.y=1.06+sin(clock*2)*.055
   cam.rotation.x-=.14
   if voyage>=40:
+   if practice>=0: practice=i+1
    island(i+1)
    save()
    resume()
   return
- var run=not crouch and stamina>1 and (keys.get(KEY_SHIFT,false) or stick.length()>.92)
+ if gyro and OS.has_feature("android"):
+  var rate=Input.get_gyroscope()
+  look(Vector2(-rate.y,-rate.x).limit_length(3.0)*dt*135)
+ drive=drive.lerp(move,1-exp(-dt*(34 if move.is_zero_approx() else 21)))
+ if drive.length()<.006: drive=Vector2.ZERO
+ if stamina<1: sprint_lock=true
+ if stamina>=23: sprint_lock=false
+ var run=not crouch and not sprint_lock and (keys.get(KEY_SHIFT,false) or drive.length()>.92)
  stamina=clamp(stamina+(-12 if run and move.length()>.1 else 7)*dt,0,100)
  speed-=dt*12
  alt=max(0,alt+speed*dt)
  if alt==0: speed=0
- var step=move.rotated(-yaw)*dt*(1.55 if crouch else (5.4 if run else 3.15))
+ eye_level=lerpf(eye_level,.62 if crouch else Mobile.EYES,1-exp(-16*dt))
+ var step=drive.rotated(-yaw)*dt*(1.18 if crouch else (4.25 if run else 2.38))
+ var previous=pos
  var old=Vector2i(pos)
- if free_at(pos+Vector2(step.x,0)): pos.x+=step.x
- if free_at(pos+Vector2(0,step.y)): pos.y+=step.y
+ pos=Mobile.slide(nav,pos,step)
+ if layer>=0 or i==2 or (i==0 and pos.y<17): alt=minf(.18,alt)
  if old!=Vector2i(pos): refresh()
  camera()
- player.pose(dt,move.length()*(1.35 if run else .83),crouch,alt>.01)
+ player.pose(dt,minf(1.35,pos.distance_to(previous)/maxf(dt,.001)*.34),crouch,alt>.01)
  if layer>=0:
   hud.text="Below ground   /   "+items[target()].label+"   ·   Use ladder to leave"
   return
@@ -685,25 +869,27 @@ func _process(dt):
  weather.position=cam.position+Vector3.UP*4
  weather.emitting=quality>0 and wet>.77 and not (i==0 and pos.x>7 and pos.x<22 and pos.y<15)
  weather.amount_ratio=[0.0,.35,.7,1.0][quality]
- env.fog_density=.022+.023*wet+(.014 if i==6 else 0.0)
+ env.fog_density=.014+.017*wet+(.014 if i==6 else 0.0)
  env.ambient_light_energy=.77+.32*cos(clock*.035+i*.6)
  for walker in pack:
   if walker.visible: stalk(walker,dt)
   if mode=="lost": return
  material.set_shader_parameter("wet",wet)
- sun.light_energy=1.1-.55*wet
+ sun.light_energy=(1.53-.55*wet)*(.53 if i in [2,6,8] else 1.0)
+ lights[0].light_energy=2.55+.17*sin(clock*11.3)+.09*cos(clock*19)
  suspense=clamp(suspense+dt*(.018+.01*wet+.006*stage+(.012 if not lamp.visible else 0.0)),0,1)
  grace-=dt
  chase-=dt
  var enemy=Vector2(actor.position.x,actor.position.z)
+ var last_enemy=enemy
  var distance=pos.distance_to(enemy)
  if grace<=0 and (distance<(3 if crouch else 8) or chase>0 or target() in ["arch","eastLight"]):
   var route=nav.get_id_path(Vector2i(enemy),Vector2i(pos))
   var goal=Vector2(route[1])+Vector2(.5,.5) if route.size()>1 else pos
   enemy=enemy.move_toward(goal,dt*(1.55+i*.078))
   actor.position=Vector3(enemy.x,0,enemy.y)
-  actor.rotation.y=PI+atan2(pos.x-enemy.x,pos.y-enemy.y)
-  if distance<.85: injure(38)
+  actor.rotation.y=lerp_angle(actor.rotation.y,PI+atan2(pos.x-enemy.x,pos.y-enemy.y),1-exp(-12*dt))
+  if distance<.65: injure(38)
  elif grace<=0 and clock>next_event and rng.randf()<dt*(.08+suspense*.19):
   next_event=clock+rng.randf_range(18,36)
   suspense=0
@@ -712,7 +898,7 @@ func _process(dt):
   sounds.position=actor.position
   sounds.pitch_scale=.66+i*.051
   sounds.play()
- actor.pose(dt,.95 if grace<=0 and (distance<8 or chase>0) else .0,false,false,i==2)
+ actor.pose(dt,minf(1.0,enemy.distance_to(last_enemy)/maxf(dt,.001)*.48),false,false,i==2)
  if grace<=0 and alt<.2:
   for pit in worlds[i].pits:
    if pos.distance_to(Vector2(pit[0],pit[1]))<.42: injure(45); break
@@ -739,7 +925,8 @@ func injure(n):
  sounds.play()
  if hp<=0:
   page("Taken by the tide","Your last checkpoint is safe.","lost")
-  if not beacon.mission:
+  if practice>=0: button("Restart practice",rehearse.bind(practice))
+  elif not beacon.mission:
    button("Recover",restore)
    if beacon.url!="":
     button("Ask a friend",request_help.bind(false))
@@ -892,6 +1079,8 @@ func open_portal(t):
 
 func enter_room(number):
  layer=number
+ palms.hide()
+ for light in lights: light.hide()
  var room=rooms.levels[layer]
  nav=Coast.grid(room)
  items.clear()
@@ -948,8 +1137,19 @@ func stalk(walker,dt):
   var route=nav.get_id_path(Vector2i(here),Vector2i(pos))
   var next=Vector2(route[1])+Vector2(.5,.5) if route.size()>1 else pos
   var direction=next-here
-  walker.rotation.y=PI+atan2(direction.x,direction.y)
+  walker.rotation.y=lerp_angle(walker.rotation.y,PI+atan2(direction.x,direction.y),1-exp(-10*dt))
   here=here.move_toward(next,dt*1.28)
   walker.position=Vector3(here.x,0,here.y)
-  if distance<.77: injure(23)
+  if distance<.65: injure(23)
  walker.pose(dt,.84 if moving else 0.0,false,false,true)
+
+func place_lights():
+ palms.visible=i==0 and layer<0 and voyage==0
+ var positions=[Vector3(13.6,1.16,16.14),Vector3(15.4,1.16,16.14),Vector3(14.5,1.23,11.6)]
+ var j=0
+ for light in lights:
+  light.visible=layer<0 and voyage==0
+  var t=items[quests[i].split(" ")[j]]
+  light.position=positions[j] if i==0 else Vector3(t.u,1.16,t.v)
+  light.light_color=Color("90cfe2") if i in [4,6,8] else Color("ffb369")
+  j+=1
