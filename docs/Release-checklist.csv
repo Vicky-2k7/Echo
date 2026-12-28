@@ -126,3 +126,97 @@ Request,Master prompt item,Relevant component or review location,Available evide
 12.9,"Continue implementing, testing, debugging and optimizing until every actionable requirement is fulfilled.",docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
 12.10,Do not claim that development is complete while known defects or unfinished requirements remain.,docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
 12.11,"If an unavoidable external dependency prevents completion, exhaust available alternatives and explicitly identify the exact dependency and affected requirement.",docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
+Mobile-1.1,History and test reports,docs/Native-audit.md,Three video timelines sampled. Full correspondence of uploads unconfirmed.,Partially implemented
+Mobile-1.2,PC and Android comparison,docs/Native-audit.md,Three video timelines sampled. Full correspondence of uploads unconfirmed.,Partially implemented
+Mobile-1.3,Full reference review,docs/Native-audit.md,Three video timelines sampled. Full correspondence of uploads unconfirmed.,Partially implemented
+Mobile-2.1,Responsive mobile-first experience and complete functionality,NativeAndroid,Android only in this change. No physical comfort study.,Partially implemented
+Mobile-3.1,Art direction and benchmark comparison,Internal design board,"Generated concept panels for islands, buildings, characters and controls. Render parity open.",Partially implemented
+Mobile-4.1,Terrain and mountains,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.2,Forest density,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.3,Architecture,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.4,Materials,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.5,Water and reflections,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.6,Atmosphere and shadows,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.7,Interior details,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.8,Weather,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.9,Composition and grading,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-4.10,Environmental history,"Native/game.gd, ground.gdshader, palms.gd, water.gdshader","Mesh reuse, projection materials, sky changes, procedural foliage and wetness. Large forms and structures still simplified.",Partially implemented
+Mobile-5.1,Player proportions,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
+Mobile-5.2,Eye height,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
+Mobile-5.3,FOV,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
+Mobile-5.4,Speed,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
+Mobile-5.5,Environmental scale,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
+Mobile-5.6,Doors and ceilings,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
+Mobile-5.7,Capsule,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
+Mobile-5.8,First and third person,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
+Mobile-6.1,Selected entrance crossings in both directions,tools/walk_test.gd,"60 scripted crossings, initial lock and unlock, grid adjacency checks",Implemented and verified
+Mobile-6.2,Grid wall blocking on ten main islands,tools/walk_test.gd,"60 scripted crossings, initial lock and unlock, grid adjacency checks",Implemented and verified
+Mobile-6.3,All building access,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.4,Stuck prevention,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.5,Stairs and slopes,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.6,Caves and underground rooms,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.7,All interaction sites,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-7.1,Independent move and look indices,"tools/input_check.gd, tools/walk_test.gd",Synthetic input and layout tests only.,Implemented and verified
+Mobile-7.2,Look direction and sensitivity arithmetic,"tools/input_check.gd, tools/walk_test.gd",Synthetic input and layout tests only.,Implemented and verified
+Mobile-7.3,Button overlap matrix at test viewport,"tools/input_check.gd, tools/walk_test.gd",Synthetic input and layout tests only.,Implemented and verified
+Mobile-7.4,Gyroscope assist,"Native/mobile.gd, Native/game.gd",Needs Android hardware confirmation,Implemented but not verified
+Mobile-7.5,Haptic feedback,"Native/mobile.gd, Native/game.gd",Needs Android hardware confirmation,Implemented but not verified
+Mobile-7.6,Device cutouts,"Native/mobile.gd, Native/game.gd",Needs Android hardware confirmation,Implemented but not verified
+Mobile-7.7,Analog stick and dead zone,Native/game.gd,Working controls in scripts. Reach presets rather than individual button dragging. Latency and feel unmeasured.,Partially implemented
+Mobile-7.8,Continuous tracking,Native/game.gd,Working controls in scripts. Reach presets rather than individual button dragging. Latency and feel unmeasured.,Partially implemented
+Mobile-7.9,Walking and sprint recovery,Native/game.gd,Working controls in scripts. Reach presets rather than individual button dragging. Latency and feel unmeasured.,Partially implemented
+Mobile-7.10,Use crouch jump,Native/game.gd,Working controls in scripts. Reach presets rather than individual button dragging. Latency and feel unmeasured.,Partially implemented
+Mobile-7.11,Control customization,Native/game.gd,Working controls in scripts. Reach presets rather than individual button dragging. Latency and feel unmeasured.,Partially implemented
+Mobile-7.12,Frame pacing and latency,Native/game.gd,Working controls in scripts. Reach presets rather than individual button dragging. Latency and feel unmeasured.,Partially implemented
+Mobile-8.1,HUD polish and typography,Native/game.gd,HUD layout updated. Map and journal remain simplified.,Partially implemented
+Mobile-8.2,Transparency and transitions,Native/game.gd,HUD layout updated. Map and journal remain simplified.,Partially implemented
+Mobile-8.3,All screen sizes,Native/game.gd,HUD layout updated. Map and journal remain simplified.,Partially implemented
+Mobile-8.4,Inventory and settings,Native/game.gd,HUD layout updated. Map and journal remain simplified.,Partially implemented
+Mobile-8.5,Every button,Native/game.gd,HUD layout updated. Map and journal remain simplified.,Partially implemented
+Mobile-9.1,Expression and eyes,"Native/visage.gd, visage.gdshader, rig.gd","Contour geometry, textured faces, jaw and iris shader. Shared bodies and no close encounter acceptance.",Partially implemented
+Mobile-9.2,Surface textures,"Native/visage.gd, visage.gdshader, rig.gd","Contour geometry, textured faces, jaw and iris shader. Shared bodies and no close encounter acceptance.",Partially implemented
+Mobile-9.3,Hair and clothing,"Native/visage.gd, visage.gdshader, rig.gd","Contour geometry, textured faces, jaw and iris shader. Shared bodies and no close encounter acceptance.",Partially implemented
+Mobile-9.4,Enemy proportions,"Native/visage.gd, visage.gdshader, rig.gd","Contour geometry, textured faces, jaw and iris shader. Shared bodies and no close encounter acceptance.",Partially implemented
+Mobile-9.5,Motion and behaviour,"Native/visage.gd, visage.gdshader, rig.gd","Contour geometry, textured faces, jaw and iris shader. Shared bodies and no close encounter acceptance.",Partially implemented
+Mobile-9.6,Visibility and shadows,"Native/visage.gd, visage.gdshader, rig.gd","Contour geometry, textured faces, jaw and iris shader. Shared bodies and no close encounter acceptance.",Partially implemented
+Mobile-9.7,Distinct encounters,"Native/visage.gd, visage.gdshader, rig.gd","Contour geometry, textured faces, jaw and iris shader. Shared bodies and no close encounter acceptance.",Partially implemented
+Mobile-10.1,Idle walking running,Native/rig.gd,Procedural posing without foot locking or authored animation clips.,Partially implemented
+Mobile-10.2,Turning and sprint,Native/rig.gd,Procedural posing without foot locking or authored animation clips.,Partially implemented
+Mobile-10.3,Crouching and interactions,Native/rig.gd,Procedural posing without foot locking or authored animation clips.,Partially implemented
+Mobile-10.4,Encounter movement,Native/rig.gd,Procedural posing without foot locking or authored animation clips.,Partially implemented
+Mobile-10.5,Foot sliding and clipping,Native/rig.gd,Procedural posing without foot locking or authored animation clips.,Partially implemented
+Mobile-11.1,Ten island main route with nine steerable crossings,"tools/voyage_test.gd, tools/practice_test.gd",Godot headless movement simulation with known solutions. Practice saved file compared byte for byte.,Implemented and verified
+Mobile-11.2,Isolated practice and checkpoint retention,"tools/voyage_test.gd, tools/practice_test.gd",Godot headless movement simulation with known solutions. Practice saved file compared byte for byte.,Implemented and verified
+Mobile-11.3,Introduction,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-11.4,Physical maps,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-11.5,Clues and secrets,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-11.6,Survival and events,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-11.7,Island lore,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-11.8,Enemy encounters,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-11.9,Friend rescue and rewards,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-11.10,Progression and persistence,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-11.11,Spatial audio,"Native/game.gd, guide.gd, foley.gd, rescue_server.py",See audit for boundaries.,Partially implemented
+Mobile-12.1,Culling,"Native/game.gd, palms.gd, coast.gd","Four quality options, adaptive resolution, batched island mesh and instanced crowns.",Partially implemented
+Mobile-12.2,Texture compression,"Native/game.gd, palms.gd, coast.gd","Four quality options, adaptive resolution, batched island mesh and instanced crowns.",Partially implemented
+Mobile-12.3,Lighting and shadows,"Native/game.gd, palms.gd, coast.gd","Four quality options, adaptive resolution, batched island mesh and instanced crowns.",Partially implemented
+Mobile-12.4,Resource loading and memory,"Native/game.gd, palms.gd, coast.gd","Four quality options, adaptive resolution, batched island mesh and instanced crowns.",Partially implemented
+Mobile-12.5,Shaders and draw calls,"Native/game.gd, palms.gd, coast.gd","Four quality options, adaptive resolution, batched island mesh and instanced crowns.",Partially implemented
+Mobile-12.6,Collision cost,"Native/game.gd, palms.gd, coast.gd","Four quality options, adaptive resolution, batched island mesh and instanced crowns.",Partially implemented
+Mobile-12.7,Presets,"Native/game.gd, palms.gd, coast.gd","Four quality options, adaptive resolution, batched island mesh and instanced crowns.",Partially implemented
+Mobile-12.8,Stable pacing and thermal budget,"Native/game.gd, palms.gd, coast.gd","Four quality options, adaptive resolution, batched island mesh and instanced crowns.",Partially implemented
+Mobile-12.9,Continuous world streaming,Native/coast.gd,Island geometry is loaded at transitions.,Not implemented
+Mobile-12.10,Full terrain LOD chain,Native/coast.gd,Island geometry is loaded at transitions.,Not implemented
+Mobile-13.1,Personal device playthrough,Android hardware,No attached physical phone or interactive session with the CI emulator.,Blocked by a genuine technical limitation
+Mobile-13.2,"Extended heat, battery and presented FPS measurements",Android hardware,No attached physical phone or interactive session with the CI emulator.,Blocked by a genuine technical limitation
+Mobile-13.3,Two-phone rescue,Android hardware,No attached physical phone or interactive session with the CI emulator.,Blocked by a genuine technical limitation
+Mobile-13.4,Actual Android gameplay verification and reference comparison,tools/native-smoke.sh,See run-specific evidence in Native-audit.md.,Partially implemented
+Mobile-14.1,PC parity,docs/Native-audit.md,Visual acceptance remains open.,Partially implemented
+Mobile-14.2,Proportions and access,docs/Native-audit.md,Visual acceptance remains open.,Partially implemented
+Mobile-14.3,Facial legibility,docs/Native-audit.md,Visual acceptance remains open.,Partially implemented
+Mobile-14.4,Island identity,docs/Native-audit.md,Visual acceptance remains open.,Partially implemented
+Mobile-14.5,Material and lighting fidelity,docs/Native-audit.md,Visual acceptance remains open.,Partially implemented
+Mobile-14.6,HUD comfort,docs/Native-audit.md,Visual acceptance remains open.,Partially implemented
+Mobile-14.7,Commercial visual quality,docs/Native-audit.md,Visual acceptance remains open.,Partially implemented
+Mobile-15.1,Requirement reconciliation,docs/Release-checklist.csv,Historical master checklist retained. Grouped coverage does not certify all earlier requests.,Partially implemented
+Mobile-16.1,Testing documentation and release,docs/Native-audit.md,Preview delivery and regression evidence are separate from final acceptance.,Partially implemented
+Mobile-17.1,Final experience,docs/Native-audit.md,Manual player acceptance required.,Partially implemented

@@ -141,7 +141,7 @@ func _ready():
   var light=OmniLight3D.new()
   light.light_color=Color("ffb261")
   light.omni_range=3.9
-  light.light_energy=2.6
+  light.light_energy=1.65
   add_child(light)
   lights.append(light)
  material.set_shader_parameter("relief",preload("res://stone.png"))
@@ -311,7 +311,34 @@ func page(title,body="",kind="page"):
   text.custom_minimum_size=Vector2(540,126)
   text.add_theme_font_size_override("normal_font_size",21)
   menu.add_child(text)
+ panel.custom_minimum_size=Vector2.ZERO
+ fit_page.call_deferred(title)
+
+func fit_page(_title):
+ if not panel.visible or not menu.get_child_count(): return
+ # Compute after all page actions have been added. Older Android builds
+ # otherwise cached the title alone as the panel minimum until a resize.
+ var size=Vector2(416,0)
+ var gap=menu.get_theme_constant("separation")
+ for child in menu.get_children():
+  var wanted=child.get_combined_minimum_size()
+  size.x=maxf(size.x,wanted.x)
+  size.y+=wanted.y+gap
+ panel.custom_minimum_size=size+Vector2(40,40-gap)
  panel.reset_size()
+ panel.get_parent().queue_sort()
+ if not OS.has_feature("android"): return
+ await get_tree().process_frame
+ await get_tree().process_frame
+ if not panel.visible: return
+ for child in menu.get_children():
+  if not child is Button: continue
+  var tag={"New voyage":"NEW","Main menu":"HOME","Island practice":"PRACTICE","Next island":"NEXT","Resume":"RESUME","Settings":"SETTINGS","Back":"BACK"}.get(child.text,"")
+  if child.text.begins_with("01  /"): tag="FIRST"
+  if tag!="":
+   var centre=get_viewport().get_screen_transform()*child.get_global_rect().get_center()
+   print("ECHO_BUTTON ",tag," ",roundi(centre.x)," ",roundi(centre.y))
+
 
 func home():
  practice=-1
@@ -876,7 +903,7 @@ func _process(dt):
   if mode=="lost": return
  material.set_shader_parameter("wet",wet)
  sun.light_energy=(1.53-.55*wet)*(.53 if i in [2,6,8] else 1.0)
- lights[0].light_energy=2.55+.17*sin(clock*11.3)+.09*cos(clock*19)
+ lights[0].light_energy=1.6+.17*sin(clock*11.3)+.09*cos(clock*19)
  suspense=clamp(suspense+dt*(.018+.01*wet+.006*stage+(.012 if not lamp.visible else 0.0)),0,1)
  grace-=dt
  chase-=dt
