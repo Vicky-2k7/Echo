@@ -1,3 +1,22 @@
+# ECHO · native Android preview
+
+The [native Android workflow](https://github.com/Vicky-2k7/Echo/actions/workflows/native.yml) builds the Godot port. Check [prereleases](https://github.com/Vicky-2k7/Echo/releases) for successful builds. Read the [coverage and known gaps](docs/Native-audit.md) before testing. The native project has separate saves and a separate package, adventure.meridian.nativegame. A fresh CI signing key may require uninstalling an earlier native preview and losing that preview’s saves.
+
+Open Native/project.godot in Godot 4.4.1 or use Godot 4.8 locally. Import resources before running scripts. Use the left stick to move, drag right to look, tap Use at the gold marker and steer toward the beacon at sea. On desktop use WASD, Shift, mouse, E, F, M, C, H, Space and Escape. The menu opens the rescue network. Start rescue_server.py with Python 3 and put a rate-limited HTTPS proxy in front of localhost port 8787 for a private test. Connect both players to the same address. A downed player can share a code. A helper visits camp, finds the survivor and returns to the landing. Keep this experimental service private. Native profile credentials are stored locally. Changing servers resets the profile connection.
+
+Run from the repository root in an isolated test environment.
+
+```sh
+godot --headless --path Native --import
+godot --headless --path Native -s check.gd
+python3 -m unittest test_rescue
+python3 test_relay.py
+# With rescue_server.py running on loopback
+godot --headless --path Native -s netcheck.gd
+```
+
+## Preserved browser and WebView edition
+
 # Echo · Undertow 0.15
 
 A mobile-first, single-player survival adventure across ten islands. Start with Iri’s map, trace a vanished village and decide what to do with the treasure. Optional rescue missions use a second player on the same device or a private network.

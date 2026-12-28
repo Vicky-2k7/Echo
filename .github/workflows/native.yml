@@ -2,7 +2,7 @@ name: Native Android preview
 on:
   push:
     branches: [main]
-    paths: ['Native/**', '.github/workflows/native.yml', 'tools/native-smoke.sh']
+    paths: ['Native/**', 'NativeAndroid/**', '.github/workflows/native.yml', 'tools/native-smoke.sh']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +18,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
@@ -47,7 +51,13 @@ jobs:
           grep ECHO_ROUTE_PASS routes.log
           if grep 'ERROR:' routes.log; then exit 1; fi
           ls -lh ~/.local/share/godot/export_templates/4.4.1.stable
-          godot --verbose --headless --path Native --export-debug Android "$PWD/Echo-native.apk"
+          if ! godot --verbose --headless --path Native --export-debug Android "$PWD/Echo-native.apk"; then
+            godot --headless --path Native --export-pack Android "$PWD/native.zip"
+            unzip -qo native.zip -d native-assets
+            test -f native-assets/project.binary
+            gradle --no-daemon --console=plain -p NativeAndroid :app:assembleDebug
+            cp NativeAndroid/app/build/outputs/apk/debug/app-debug.apk Echo-native.apk
+          fi
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Echo-native.apk
           sha256sum Echo-native.apk > SHA256SUMS
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
