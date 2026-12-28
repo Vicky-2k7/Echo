@@ -1,125 +1,69 @@
-# Undertow 0.14 • 28 December 2026
+# Echo · Undertow 0.15 playtest results
 
-The two final Qt WebEngine runs each passed 819 checks. This is the same suite at two landscape sizes. The complete browser check list and both timing samples are in [Browser-checks.txt](Browser-checks.txt). The count can vary between runs because some optional illustrations and injuries are random.
+**28 December 2026** · [Game revision 8ab30f9](https://github.com/Vicky-2k7/Echo/commit/8ab30f9eaf0773fe143624c9ec870e468c2a921b) · [Graphics comparison and implementation register](docs/Rendering.md)
 
-## What I played
+## Android APK
 
-I started a new voyage in the browser, inspected all ten shores and reached **Return the voices**. I used the displayed clues to choose the bell sequence, the three search answers, the four offerings, radio settings, mirror directions, grounding actions and final bearings. A controller stepped the running game, followed the route points using movement updates and steered all nine crossings. I paused the animation loop between decisions and skipped cinematics and intermediate boating frames. That exercise checks the connection between clues and controls. It cannot measure how quickly an unfamiliar person learns the game.
+[Android workflow 6](https://github.com/Vicky-2k7/Echo/actions/runs/52208215304) built the debug APK with JDK 17, Gradle 8.9, Android Gradle Plugin 8.7.3 and SDK 35. Android Build Tools verified the v2 signature. The downloadable artifact archive matched its GitHub SHA-256 digest. After extraction, the HTML asset matched the source build byte for byte and the ZIP integrity test passed.
 
-On Pier Nine I also used practice mode to inspect the starting street, change the tracked key by clicking the chart and walk to the ambulance. I tried the wrong compartment before finding the key. Closing the record restored control and the next route. I inspected the tunnel from its entrance using a staged save, and the map, mouse drag and scrolled Return button in the release browser build. The diary, village directions, forest root and the later challenges were inspected in the running game. No physical phone, external player or blind first-time tester participated.
+- APK size is 223,603 bytes. SHA-256 is `2e521dae3fcbfebef48a4081b798d49eb7a67ec7cb313ca66a38b1ff91c1b059`.
+- Android package is `adventure.meridian`, version 0.15, code 15. The label is **Echo · Undertow**. Minimum API is 26. Use a current WebView. Only Android 15 was exercised.
+- This is a development-signed offline build with WebView debugging enabled for testing. The private key is not distributed. A fresh hosted build can have a different signing key. Uninstalling a differently signed copy removes its app-local saves. The browser and APK use different storage.
+- The app uses a local document with network loading blocked. Local handoff rescue works without a network. The LAN relay remains a browser-hosted feature.
 
-## Regression coverage
+### Android test coverage
 
-| Area | Result |
-| --- | --- |
-| Campaign | New Game to the ending with step-based movement, choices, escape, nine crossings, save and resume, alternate ending and chapter replay. |
-| Guidance | 61 route assertions counting repeats. All six Pier Nine key orders exercised map coordinates, wrong or cancelled searches, saved targets, retiring markers and the alarm route. The permutation test positions the player at search sites. The continuous campaign actually walks the guided route. |
-| Records | 76 distinct titles, including alternate search order headings, four survivor notes, ten rubbings and the additional passenger records. Reloaded the combined test journal, reopened every title, checked text, scroll position and an on-paper arrow target of at least 44 × 44 CSS pixels, clicked it and checked for movement or lost time. The separate field tests cover Escape. |
-| Mysteries | All ten optional placements, lamp checks, persistent discoveries, the existing cellar and nine further records. Four new rooms tested with entry, reload, walking to the record and back, and restoration of the surface pose. A prepared nine-record save exercised the optional epilogue. |
-| Event system | Exercised random intervals across ten islands and forced effect types. Checked that the layout, current mission and bag stayed intact, checked chase suppression, rare markings and changed risk after recent events. Sampling does not exhaust every random sequence. |
-| Controls and recovery | Direction and sensitivity checks, simultaneous pointers, drag release, simulated pointer-lock state changes and bad deltas, checkpoint, loss, restart, pause and settings. Also tested a pre-index journal entry and a saved optional tracking choice. |
-| Audio and graphics | Offline stereo positions, distance attenuation and well cry and bell levels passed. Both shaders compiled and linked separately with software Mesa OpenGL ES 3.2. The browser ran the software fallback. |
-| Rescue | Same-device recovery exercised in the browser. The Python relay test passed local HTTP game delivery, persistence, coordinate handling, invalid result rejection, concurrent credit and offline polling. No public multiplayer service was deployed. |
+A clean Android 15 x86_64 emulator ran WebView 124 with a 1280 × 720 display and 732 × 412 CSS viewport. The runner installed the APK, observed the menu, selected High and the meter, started a new campaign, skipped the intro, paused and force-stopped the process. It relaunched and resumed the saved campaign and preferences. It entered Pier Nine practice. An Android input swipe on the actual joystick moved the player from y = 21.50 to 20.12. All ten practice scenes were drawn, then the runner confirmed the original campaign still pointed at the first island. Menu choices used the WebView test connection. The swipe went through Android input. This was automated testing, with visual review of the captures.
 
-## Findings fixed during the pass
+The emulator selected WebAssembly. A short street reading showed 14 fps and 48.0 ms of draw work at 892 × 502. This is a single early reading during adaptation. The largest observed arena in that run was 14,155,776 bytes. No physical Android GPU or thermal run was available. The emulator did not play all ten missions from start to finish. That route was exercised separately in the browser.
 
-- Guidance could turn before the player cleared a corner. The guide checks body clearance and reduces unnecessary turns. A new edge cue covers off-camera starts.
-- A glyph was missing in the Return button. Its drawn arrow stays in place when the rest of the page unfolds. The first version of the animation temporarily shrank the touch target below 44 pixels.
-- The tunnel entry faced away from the record route. Entry now follows the first walkable leg. The exit remains accessible before and after reading.
-- The cliff was described as a collected object. The second cable note asked for another cable. Both cable orders now send the player to the mast, and pinned errands no longer take over a final escape.
+Earlier attempts exposed a missing SDK manager, a launch sequence that could start with a zero-size surface, an emulator rotation disconnect, and a test that rejected a working WebView because its URL was blank. The workflow installs the SDK, defers boot until a usable viewport, stabilizes orientation and verifies the loaded game state directly.
 
-## Software rendering timings
+![Android emulator showing menu, opening transition and Pier Nine](docs/android.webp)
 
-Each sample measures nine update-and-render calls in Cursed Village on a shared Linux worker. Both tests ran with overlapping load. Times exclude display composition and input latency. They are not device frame rates.
+## Browser and relay checks
 
-| Browser viewport | Low median / worst | Medium median / worst | High median / worst |
-| --- | --- | --- | --- |
-| 844 × 390 | 28.7 / 122.0 ms | 54.1 / 122.2 ms | 163.3 / 235.5 ms |
-| 960 × 540 | 44.4 / 110.7 ms | 73.2 / 97.4 ms | 378.9 / 905.0 ms |
+Qt WebEngine 5.15.2 with Chromium 83, Linux offscreen rendering, no hardware GPU. The isolated Verify page passed **835 assertions at 844 × 390** and **836 at 960 × 540**. Counts vary with optional discoveries and encounters. [Console results](Browser-checks.txt) include the actual assertions, short tier samples and offline stereo levels. The synchronous suite exercises the JavaScript fallback before asynchronous WebAssembly compilation resolves.
 
-The fallback missed a 30 fps budget in many samples. Start with **Low** when using software rendering. Test hardware WebGL, heat, battery, touch latency, haptics, Android Back, physical speaker balance and native pointer capture on real devices before release. Browser vibration was blocked during automated input. The Android source and matching browser asset are included. An Android SDK and Gradle installation were unavailable here, so no APK was built or signed.
+- A controller started a campaign, walked routes, performed choices, steered nine crossings, reached the return ending, and tested the other ending and saved continuation. It uses accelerated simulation, skips some cinematic and boat frames, and moves directly to some interactions for branch tests. No claim of a blind human playthrough.
+- Tests cover camera directions and inversion, controls, pause, body movement, damage, loss, checkpoint recovery, the rescue path, puzzle order, map, alternate search orders, journals and optional passenger records. The rendering pass includes graphics persistence, resolution downshift and recovery, HUD size, Ultra geometry, visible wetness and foliage toggles, debris cleanup, ripples, shelter mesh levels and skiff response.
+- A settings test exposed a stale preference reference when replacing the stored state. Saving now writes the active preferences. Scene resizing is scheduled before a draw so the new canvas does not replace the frame with a blank image.
+- Offline Web Audio sampling passed left/right direction, attenuation and levels for the bell and well cry. This measures signal routing. Headphone and loudspeaker perception remains untested.
+- `python3 test_relay.py` passed HTTP serving, persistence, coordinate handling, invalid results, concurrent credit and offline polling. No separate physical devices or hosted multiplayer server participated.
+- The runtime shelter export and the earlier explorer GLB imported in Godot 4.8. Both GLSL programs compiled and linked through Mesa GLES on llvmpipe. See the renderer report for the scope of each technique.
 
-## Release checks
+### WebGL test
 
-The browser and Android HTML are identical. The JavaScript parsed, regeneration was checked and the tracked files were scanned for common credentials and private-key patterns. No new external assets were imported. The earlier explorer reference and sound files are unchanged. See [README.md](README.md) for provenance, installation and controls.
+[Chrome scene checks](https://github.com/Vicky-2k7/Echo/actions/runs/52245090536) passed on headless Chrome using ANGLE and SwiftShader. The test drew all ten scenes on High, captured each canvas, switched through four presets, confirmed instanced rain and a complete reflection target on Pier Nine, and checked the difference between wet and dry frames. No GL errors were reported. SwiftShader executes the WebGL path on a CPU. This verifies the path separately from the Android WebAssembly fallback.
 
-Gameplay commits on [Echo](https://github.com/Vicky-2k7/Echo)
+![WebGL in Pier Nine with wet surfaces disabled above and enabled below](docs/webgl.webp)
 
-- [decef88](https://github.com/Vicky-2k7/Echo/commit/decef88d474de17af5a28126f1b584c837f3147e) adds route selection, journal provenance and Pier Nine searches.
-- [5a02cd4](https://github.com/Vicky-2k7/Echo/commit/5a02cd45922e687890f906f409266bf588256e18) adds the passenger mystery and four walkable spaces.
-- [6054171](https://github.com/Vicky-2k7/Echo/commit/60541719895a87022b1c2f656e24a72e4a309db8) adds event pacing, interaction corrections, the fixed return arrow and regression tests.
+## Measured High performance
 
-Standalone game SHA-256
+These are virtual-machine observations. A 30 FPS budget is 33.3 ms including presentation. The game still misses this budget in some scenes.
 
-`77b18755148113ecbea0690608a704b010080eefbef22af78de613ae0d8b56ab`
+### Moving through Pier Nine with the live frame loop
 
----
+Two separate 18-second runs used the 844 × 390 viewport, High, a 30 FPS cap and first-person view. The driver set a repeating forward/back input and gently swept yaw. The game handled movement, collisions, AI, camera, HUD, drawing and its normal frame scheduler. The first six seconds were excluded for scene creation and adaptation. Frame intervals were measured at successive render starts. This is a comparison of the complete settings, including adaptive resolution.
 
-# Archived Undertow 0.13 • 27 December 2026
+| Version | Frames sampled | Average FPS | Median interval | 95th percentile | Internal sizes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 0.14 | 150 | 12.43 | 76.83 ms | 105.27 ms | 844 × 390 |
+| 0.15 | 332 | 27.44 | 34.27 ms | 49.34 ms | 616 × 285 and 540 × 250 |
 
-## Campaign and navigation
+The browser exposed coarse JS heap buckets of 17.1 MB and 44.7 MB respectively in these windows. This increase deserves monitoring. The buckets are not total process or GPU memory and cannot establish leak behavior. Software acceleration trades memory for execution speed. The controller varies the pixel count to preserve responsiveness. Disable Adaptive resolution for a fixed image.
 
-Both browser runs (844 × 390 and 960 × 540) reached AUDIO TOTAL 492 with no failed assertions. Browser-checks.txt records the first run. These are repeated software checks, not independent human playtests. Verify.html uses its own save slot. The continuous run uses movement updates, boat controls and scripted puzzle answers. When the requested target matches the current objective the driver walks the actual guidance path, tests each step against the grid and checks interaction focus. Other scenarios use practice entries, simulated events or direct positioning. The suite includes 53 guided route checks with repeats.
+### Fixed-resolution comparison
 
-The field tests cover ten paper pickups, the journal, scrolling to Return, Escape, save-state serialization, checkpoint recovery, torch-gated rubbings, the hidden cellar, out-of-order street keys, changing navigation mode and flipping the chart. Each island also runs 360 accelerated director ticks while checking that the objective and maze survive. This samples random events without exhausting their combinations. Existing tests exercise unassisted camera signs, puzzle retries, loss, restarting, practice isolation, crossings and both ending choices.
+Same viewport, High, 844 × 390 internally for both versions, telemetry off. A repeatable controller entered each chapter at time 35 and seed 57, used forward = 0.66 and added 0.005 radians per frame. Six warm frames preceded 20 measured simulation and drawing calls per scene at a 1/30 second simulation step. The HUD ran every third call. These costs exclude display waiting. They are not FPS. [Raw frame samples](docs/frame-samples.json) include elapsed costs, coarse heap readings and travel.
 
-## Interactive inspection
+| Area | 0.14 median ms | 0.15 median ms | Reduction | 0.15 worst ms |
+| --- | ---: | ---: | ---: | ---: |
+| Forgotten Island | 53.4 | 33.4 | 37% | 81.4 |
+| Whispering Forest | 45.6 | 39.3 | 14% | 62.3 |
+| Pier Nine | 45.5 | 29.2 | 36% | 39.2 |
+| Cursed Village | 40.5 | 28.9 | 29% | 51.4 |
+| Hollow Mountains | 47.1 | 30.7 | 35% | 37.3 |
+| Treasure Island | 34.5 | 26.2 | 24% | 40.3 |
 
-I looked at the running game on all ten islands using practice entry and Qt WebEngine. On Pier Nine I inspected the opening arrows, read and closed the evacuation order with the pointer, checked the local chart, chose the cold box, verified the new direction and used the 180° button to see the pharmacy exit. Scripted walking and search inputs helped finish the run. The map legend originally had a missing direction glyph, now drawn as a path. A separate check of the torn print found the global game canvas style covering its text. The final build showed both the photo and the lamp rubbing beside readable text. I have not done an unaided human completion of every island or a study with new players.
-
-## Performance and release limits
-
-The software fallback took a median 45.5 ms to render the 720 × 333 sample and 109.1 ms at 960 × 540 in the wider run. These are short headless measurements under shared load. Full resolution is slow without GPU acceleration. Use Low on weaker devices. The shader pair compiled and linked in a separate ES context. The HTTP relay test passed. Audio checks measure generated signals and stereo attenuation. Device speakers, physical multitouch, GPU frame pacing, native pointer capture, Android builds and battery use still need device QA. Lighting events are temporary visual effects. Optional scene fragments use procedural illustrations and reuse motifs. Hints route around fixed obstacles and known traps, never predict enemy movements.
-
----
-
-# Archived 0.12 playtest record
-
-Tested on 26 December 2026. This is a playable campaign build for evaluation. It has no device certification or store approval.
-
-## What ran
-
-- **Interactive checks in the running HTML game** used Qt WebEngine’s Chromium browser in a headless Linux workspace. Mouse drags and button presses were sent through the browser widget. I checked visual landmarks, compass, camera elevation, launch, settings and the on-screen prompts. Viewports included 740 × 360, 844 × 390 and 1280 × 720.
-- **Assisted campaign pass** started from New Game. I selected search sites, puzzle answers, inventory actions, camp stops and the seal ending. A separate test controller calculated walks on the collision grid, drove boat controls and advanced parts of the simulation. Screens were inspected between actions. This used the production page without free keys or forced mission completion. It was not a continuous hand-played phone session.
-- **Automated checks** in Verify.html cover the game from a new save to the return ending and a reload, plus the alternative ending on replay. The continuous route steers between islands and calls movement updates. Separate tests place the character at known coordinates, change state and supply inputs to exercise hard-to-reach cases. The suite uses its own local save slot.
-- **Independent relay checks** used a local HTTP server and temporary database. Python tested the game response, saved mission, coordinates, invalid result, concurrent credit and offline poll. No external players or live public service were involved.
-- **Rendering checks** used the software renderer. Both WebGL shaders also compiled and linked in a separate OpenGL ES context. The browser’s hardware WebGL path remains unverified.
-
-## Camera diagnosis
-
-The two projection systems agreed about the camera axes. The code applied a negative sign to the default drag before projection. This made scenery track the pointer. The old right-and-down drag on Pier Nine turned north to about 334° and lifted the view. The same 110 by 62 pixel drag after the fix produced about 25° northeast and lowered the view. A left drag recentered the EXIT sign and an upward drag brought it back to its original height. I also checked a diagonal turn while walking toward the bungalow, a different mouse speed in Settings, and the view after landing in the village.
-
-The browser also emitted impossible relative coordinates during an unsupported native grab. The old first-event filter missed later outliers. The current handler rejects outliers, releases a failing capture and retains drag input. I observed browser pointer lock becoming active, sent a controlled relative delta, and checked the resulting heading and elevation. I also saw automatic release leave the north heading intact, then verified dragging again. The Qt platform reported that native grabbing was unsupported. One explicit unlock attempt terminated the offscreen host. Sustained physical pointer lock and repeated unlocks on desktop browsers remain a release check.
-
-Automated cases cover the four axes, four diagonals, independent sensitivity, inversion, concurrent pointers, release, capture and unlock event handling, movement while pursued, restart and checkpoint reset.
-
-## Defects found during play
-
-| Finding | Change and verification |
-| --- | --- |
-| The village arrival retained Pier Nine’s north-exit text | Reset temporary messages, injury flashes, lamp and gestures at landfall. |
-| A medical pickup was inside a darkroom wall | Moved the pickup and checked that all available interaction sites can be reached. |
-| The explorer could walk through the well and tables | Added solid extents and tested approach distance, inspection and extraction. |
-| The climb could start with too little stamina | Restore stamina at landfall and show the 30-stamina requirement. Waiting or resting at camp recovers it. |
-| The Listener spawned in rock | Moved its start to the ravine and checked movement and non-wall positions for all seven later threats. |
-| A lit lamp or standing return exposed the player to the Negative | Added a stealth clue. The crouched, unlit return succeeded. |
-| An invalid temple order or premature visit could confuse progression | Early interactions now give a clue. Wrong offerings reset the bowls. Repeated well use cannot duplicate the key. |
-
-## Timing and audio
-
-Both final runs passed the same **255 browser assertions**. Each included one full campaign route and the alternate ending. Counts include individual component assertions. They do not represent 255 playthroughs. A second assisted production-page pass also reached the return ending after the fixes.
-
-| Browser viewport | Low median / worst | Medium median / worst | High median / worst |
-| --- | --- | --- | --- |
-| 844 × 390 | 18.4 / 20.6 ms | 36.9 / 41.7 ms | 96.3 / 107.0 ms |
-| 960 × 540 | 22.1 / 28.8 ms | 41.3 / 52.4 ms | 107.7 / 176.4 ms |
-
-These are nine warm update and render calls per preset at the village entrance with software graphics. They exclude display refresh and input latency. At 844 × 390 a separate live sample of 50 frames on Low averaged 23.3 FPS. The median interval was 34.7 ms and the 95th percentile was 77.6 ms. High is too slow in this fallback. Use Low on slower systems. Phone and hardware-accelerated results may differ.
-
-The offline audio checks rendered stereo samples through Web Audio. A near test source on the left produced approximately twice the RMS amplitude on the left channel. Moving it to the right reversed the balance. At seven units the stronger channel fell from about 0.0236 to 0.00835. The isolated well cry and bell peaked below full scale. These tests measure routing and levels. Speaker balance and perceived fear on a phone still require listening tests.
-
-## Remaining release work
-
-The environments use procedural meshes and animation. The water includes moving highlights and an authored reflection in the well. Fog uses depth blending and atmospheric overlays. There is no full scene reflection pass, true volumetric simulation, scanned character art, motion capture or recorded voice cast. The seven later islands are compact and the mountain climb uses a handhold interaction. The final confrontation is a pursuit between two fires. Long-term difficulty, accessibility and pacing still need independent playtests.
-
-Physical touch accuracy, haptics, workload over extended sessions, actual device frame times, Android lifecycle, hardware WebGL, desktop mouse capture, iOS file handling and two-device LAN rescue remain unverified. The workspace had no Android SDK, Gradle or connected handset. Android source is included. No APK was built or signed.
+The biggest remaining concerns are room creation hitches, performance variance, memory on older phones, thermal stability and visual consistency on real GPUs. The before/after video uses 12 captured frames per second of fixed-step simulation. It is silent and illustrates the appearance of the game. It is not a real-time speed test.
