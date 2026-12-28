@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  <uses-permission android:name="android.permission.INTERNET"/>
- <application android:label="Echo Native" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
-  <activity android:name=".EchoActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|uiMode">
+ <application android:label="Echo 0.17" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+  <activity android:name="adventure.meridian.nativegame.EchoActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|uiMode">
    <intent-filter>
     <action android:name="android.intent.action.MAIN"/>
     <category android:name="android.intent.category.LAUNCHER"/>

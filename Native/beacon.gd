@@ -1,6 +1,7 @@
 extends HTTPRequest
 var url=""
 var token=""
+var joined=""
 var invitation=""
 var mission={}
 var pending=false
@@ -11,11 +12,13 @@ func _ready():
  cfg.load("user://beacon.cfg")
  url=cfg.get_value("online","url","")
  token=cfg.get_value("online","token","")
+ joined=cfg.get_value("online","joined","")
  invitation=cfg.get_value("online","invitation","")
  if token=="": token=Crypto.new().generate_random_bytes(32).hex_encode()
  store()
 func store():
  var cfg=ConfigFile.new()
+ cfg.set_value("online","joined",joined)
  cfg.set_value("online","url",url)
  cfg.set_value("online","token",token)
  cfg.set_value("online","invitation",invitation)

@@ -31,6 +31,10 @@ func test_menu():
  touch(game,game.menu.get_child(1))
  if game.mode!="play": quit(5); return
  print("ROTATION_MENU_PASS")
+ game.mode="menu"
+ game.sounds.stop()
+ game.foley.stop_all()
+ await create_timer(.2).timeout
  game.queue_free()
  await process_frame
  await process_frame

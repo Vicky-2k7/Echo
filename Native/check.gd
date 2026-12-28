@@ -52,7 +52,12 @@ func test():
  if game.mode!="lost": quit(7); return
  game.restore()
  print("ECHO_ROUTE_PASS")
+ game.sounds.stop()
+ game.foley.stop_all()
+ game.mode="menu"
+ await create_timer(.2).timeout
  game.queue_free()
+ await create_timer(.16).timeout
  await process_frame
  await process_frame
  quit()

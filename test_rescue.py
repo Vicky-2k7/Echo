@@ -24,6 +24,9 @@ class Missions(unittest.TestCase):
                 self.assertEqual(call(a,'poll',code=code)['stage'],3)
                 self.assertEqual(call(b,'profile')['wins'],n+1)
             self.assertEqual(list(call(b,'profile')['bros'].values()),[3])
+            self.assertEqual(call(b,"profile")["streak"],1)
+            clock.return_value+=172800
+            self.assertEqual(call(b,"profile")["streak"],0)
 
     def test_all_camps_and_expiry(self):
         with tempfile.TemporaryDirectory() as folder,patch.object(server,'DB',folder+'/db'),patch.object(server.time,'time') as clock:

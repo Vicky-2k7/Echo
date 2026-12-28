@@ -1,5 +1,5 @@
 set -euo pipefail
-pkg=adventure.meridian.nativegame
+pkg=adventure.meridian.nativegame.preview17
 adb install Echo-native.apk
 adb logcat -c
 trap 'adb logcat -d > android.log; grep -Ei "godot|fatal exception" android.log | tail -45 || true' EXIT

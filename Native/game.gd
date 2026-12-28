@@ -17,6 +17,17 @@ var evidence=[]
 var suspense=0.0
 var next_event=17.0
 var last_cell=Vector2i.ZERO
+const Rig=preload("res://rig.gd")
+var foley=preload("res://foley.gd").new()
+var player=Rig.new()
+var follow=false
+var rooms=JSON.parse_string(FileAccess.get_file_as_string("res://rooms.json"))
+var layer=-1
+var anchor=Vector2.ZERO
+var portals=[]
+var portalsigns=[]
+var pack=[]
+var weather=GPUParticles3D.new()
 var worlds=JSON.parse_string(FileAccess.get_file_as_string("res://worlds.json"))
 var beacon=preload("res://beacon.gd").new()
 var i=0
@@ -70,11 +81,14 @@ var sounds=AudioStreamPlayer3D.new()
 var checkpoint="user://voyage16.json"
 var chosen=[]
 var material=ShaderMaterial.new()
+var skiff=preload("res://skiff.gd").new()
 var sea=MeshInstance3D.new()
 var buoy=Label3D.new()
 var rng=RandomNumberGenerator.new()
 
 func _ready():
+ add_child(skiff)
+ add_child(foley)
  add_child(beacon)
  rng.randomize()
  for node in [cam,sun,terrain,marker,sounds,sea,buoy,ui]: add_child(node)
@@ -97,7 +111,41 @@ func _ready():
  sun.directional_shadow_max_distance=30
  material.shader=preload("res://ground.gdshader")
  terrain.material_override=material
- actor=preload("res://Explorer.glb").instantiate()
+ material.set_shader_parameter("relief",preload("res://stone.png"))
+ actor=Rig.new()
+ add_child(player)
+ for k in 4:
+  var signpost=Label3D.new()
+  signpost.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+  signpost.modulate=Color.SKY_BLUE
+  signpost.font_size=41
+  add_child(signpost)
+  portalsigns.append(signpost)
+ for k in 3:
+  var walker=Rig.new()
+  add_child(walker)
+  walker.mesh_node.material_override.albedo_color=Color(.57,.63,.53)
+  pack.append(walker)
+ add_child(weather)
+ var rain=ParticleProcessMaterial.new()
+ rain.emission_shape=ParticleProcessMaterial.EMISSION_SHAPE_BOX
+ rain.emission_box_extents=Vector3(6,1,6)
+ rain.direction=Vector3(.17,-1,0)
+ rain.spread=3
+ rain.initial_velocity_min=8
+ rain.initial_velocity_max=12
+ weather.process_material=rain
+ weather.amount=540
+ weather.lifetime=.62
+ weather.visibility_aabb=AABB(Vector3(-8,-10,-8),Vector3(16,12,16))
+ var drop=BoxMesh.new()
+ drop.size=Vector3(.006,.15,.006)
+ var rain_mat=StandardMaterial3D.new()
+ rain_mat.albedo_color=Color(.72,.81,.9,.35)
+ rain_mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+ drop.material=rain_mat
+ weather.draw_pass_1=drop
+ weather.emitting=false
  add_child(actor)
  add_child(clue)
  clue.text="+  Field record"
@@ -175,6 +223,7 @@ func button(title,callback,parent=menu):
  return b
 
 func page(title,body="",kind="page"):
+ foley.pause_audio(true)
  mode=kind
  stick=Vector2.ZERO
  finger=-1
@@ -203,6 +252,7 @@ func page(title,body="",kind="page"):
 
 func home():
  beacon.mission={}
+ if layer>=0 or voyage>0: island(0)
  page("E C H O   /   UNDERTOW","Nine bearings lead to a chest of voices. Find Iri before the tide takes her last recording.","menu")
  if FileAccess.file_exists(checkpoint): button("Continue",restore)
  button("New voyage",start)
@@ -221,6 +271,7 @@ func start():
  print("ECHO_VOYAGE_STARTED")
 
 func resume():
+ foley.pause_audio(false)
  mode="sea" if voyage>0 else "play"
  panel.hide()
  chart.hide()
@@ -232,6 +283,7 @@ func resume():
 func pause_game():
  page("Voyage paused")
  button("Resume",resume)
+ button("First person" if follow else "Third person",toggle_camera)
  button("Journal · %d records"%journal.size(),book)
  button("Settings",settings)
  button("Last checkpoint",restore)
@@ -272,7 +324,16 @@ func settings():
  button("Navigation · "+["Guided","Immersive","Explorer"][help],func(): help=(help+1)%3; apply_options(); settings())
  button("Back",back)
 
+func toggle_camera():
+ follow=not follow
+ camera()
+ resume()
+
 func island(number):
+ skiff.hide()
+ sea.show()
+ layer=-1
+ weather.emitting=false
  i=number
  stage=0
  nav=Coast.grid(worlds[i])
@@ -301,6 +362,12 @@ func island(number):
  terrain.mesh=Coast.build(i)
  terrain.show()
  actor.show()
+ for k in pack.size():
+  var walker=pack[k]
+  walker.visible=i==2
+  var p=point(items[["rx","medic","port"][k]]) if i==2 else Vector2.ZERO
+  walker.position=Vector3(p.x,0,p.y)
+ actor.mesh_node.material_override.albedo_color=Color("798678") if i==2 else Color("9495b1")
  buoy.hide()
  voyage=0
  pos=Vector2(14.5,19.5 if i==3 else 21.5)
@@ -317,6 +384,9 @@ func island(number):
  camera()
 
 func target():
+ if layer>=0:
+  var find=["negative","chart","relicPage","relicPage","relicPage","relicPage"][layer]
+  return "return" if journal.has(record_name(find)) else find
  if beacon.mission: return ["camp","patient","extraction"][int(beacon.mission.stage)]
  return quests[i].split(" ")[stage]
 
@@ -324,9 +394,10 @@ func point(t):
  return Vector2(t.u,t.v)
 
 func refresh():
+ update_portals()
  clue.visible=voyage==0 and items.has("trace") and not journal.has(str(i+1)+" · "+items.trace.label)
- if i==0 and stage>=3: nav.set_point_solid(Vector2i(12,9),false)
- if i==3 and stage>=8: nav.set_point_solid(Vector2i(14,21),false)
+ if layer<0 and i==0 and stage>=3: nav.set_point_solid(Vector2i(12,9),false)
+ if layer<0 and i==3 and stage>=8: nav.set_point_solid(Vector2i(14,21),false)
  var t=items[target()]
  path=[] if voyage>0 else Coast.route(nav,pos,point(t))
  marker.text="Use · "+t.label
@@ -341,10 +412,10 @@ func refresh():
    a.rotation=Vector3(-PI/2,-atan2(d.y,d.x),0)
 
 func save():
- if beacon.mission: return
+ if beacon.mission or voyage>0: return
  var f=FileAccess.open(checkpoint+".new",FileAccess.WRITE)
  if not f: return
- f.store_string(JSON.stringify([i,stage,pos.x,pos.y,yaw,hp,meds,journal,rescued,seed_id]))
+ f.store_string(JSON.stringify([i,stage,pos.x,pos.y,yaw,hp,meds,journal,rescued,seed_id,layer,anchor.x,anchor.y]))
  f.close()
  DirAccess.rename_absolute(ProjectSettings.globalize_path(checkpoint+".new"),ProjectSettings.globalize_path(checkpoint))
 
@@ -356,6 +427,9 @@ func restore():
  seed_id=int(d[9]) if d.size()>9 else 0
  island(int(d[0]))
  stage=int(d[1])
+ if d.size()>=13 and int(d[10])>=0:
+  anchor=Vector2(d[11],d[12])
+  enter_room(int(d[10]))
  pos=Vector2(d[2],d[3])
  yaw=d[4]
  hp=max(60,int(d[5]))
@@ -367,6 +441,12 @@ func restore():
  resume()
 
 func interact():
+ player.reach=1.0
+ if layer>=0: return interact_room()
+ if not beacon.mission:
+  var entry=nearest_portal()
+  if entry!=null and pos.distance_to(point(items[target()]))>1.65:
+   return open_portal(entry)
  var id=target()
  var t=items[id]
  if beacon.mission:
@@ -389,6 +469,7 @@ func interact():
     journal[name]=lore[i][2]
     if rescued: journal[name]+="\nThe traveller you saved recognised this seal on their boat."
     if (seed_id+i*17)%9==0: journal[name]+="\nHeld to the sky, the fibres show Iri asleep at the helm. The tide is running upwards."
+    if i>0: journal[name]+="\n"+rooms.reverse[i][2]
     clue.hide()
    save()
    return read(name,journal[name])
@@ -449,10 +530,16 @@ func finish(release):
 
 func sail():
  for h in hazards: h.hide()
+ weather.emitting=false
+ skiff.show()
+ crouch=false
+ alt=0
  voyage=.01
  wake=0
  terrain.hide()
  actor.hide()
+ player.hide()
+ for walker in pack: walker.hide()
  buoy.show()
  buoy.text="To · "+worlds[i+1].info[0]
  pos=Vector2(14,40)
@@ -470,7 +557,7 @@ func action(a):
  if a=="Map": page("","","map"); chart.queue_redraw()
  if a=="Use": interact()
  if a=="Low": crouch=not crouch
- if a=="Jump" and alt<=0: speed=4.3
+ if a=="Jump" and layer<0 and alt<=0: speed=4.3
  if a=="Heal" and meds>0 and hp<100: hp=min(100,hp+45); meds-=1; save()
 
 func look(delta):
@@ -536,6 +623,17 @@ func free_at(p):
 func camera():
  cam.position=Vector3(pos.x,(.88 if crouch else 1.49)+alt,pos.y)
  cam.rotation=Vector3(pitch,yaw,0)
+ player.position=Vector3(pos.x,alt,pos.y)
+ player.rotation.y=yaw
+ player.visible=false
+ if follow and voyage==0 and layer<0:
+  var arm=Vector2.DOWN.rotated(-yaw)
+  for k in range(1,16):
+   var sample=pos+arm*.15*k
+   if not free_at(sample): break
+   if k>=5:
+    player.visible=true
+    cam.position=Vector3(sample.x,1.63+alt,sample.y)
 
 func _process(dt):
  if mode not in ["play","sea"]: return
@@ -550,6 +648,7 @@ func _process(dt):
   elapsed=0
  clock+=dt
  var move=(stick+Vector2(int(keys.get(KEY_D,false))-int(keys.get(KEY_A,false)),int(keys.get(KEY_S,false))-int(keys.get(KEY_W,false)))).limit_length()
+ foley.tick(self,dt,move.length())
  if voyage>0:
   pos.x=clamp(pos.x+move.x*dt*6,7,21)
   var lane=14+4*sin(voyage*.22+i)
@@ -558,7 +657,10 @@ func _process(dt):
   buoy.position=Vector3(lane,1.6,pos.y-6)
   hud.text="Steer left / right toward the beacon · %d%%"%int(voyage*2.5)
   camera()
-  cam.position.y+=sin(clock*2)*.09
+  skiff.position=Vector3(pos.x,-.02+.055*sin(clock*2),pos.y-1.2)
+  skiff.rotation=Vector3(.028*sin(clock*2.1),-.1*move.x,.04*sin(clock*1.62)-.09*move.x)
+  cam.position.y=1.06+sin(clock*2)*.055
+  cam.rotation.x-=.14
   if voyage>=40:
    island(i+1)
    save()
@@ -575,7 +677,19 @@ func _process(dt):
  if free_at(pos+Vector2(0,step.y)): pos.y+=step.y
  if old!=Vector2i(pos): refresh()
  camera()
+ player.pose(dt,move.length()*(1.35 if run else .83),crouch,alt>.01)
+ if layer>=0:
+  hud.text="Below ground   /   "+items[target()].label+"   ·   Use ladder to leave"
+  return
  var wet=(sin(clock*.16+i)+1)*.5
+ weather.position=cam.position+Vector3.UP*4
+ weather.emitting=quality>0 and wet>.77 and not (i==0 and pos.x>7 and pos.x<22 and pos.y<15)
+ weather.amount_ratio=[0.0,.35,.7,1.0][quality]
+ env.fog_density=.022+.023*wet+(.014 if i==6 else 0.0)
+ env.ambient_light_energy=.77+.32*cos(clock*.035+i*.6)
+ for walker in pack:
+  if walker.visible: stalk(walker,dt)
+  if mode=="lost": return
  material.set_shader_parameter("wet",wet)
  sun.light_energy=1.1-.55*wet
  suspense=clamp(suspense+dt*(.018+.01*wet+.006*stage+(.012 if not lamp.visible else 0.0)),0,1)
@@ -587,8 +701,8 @@ func _process(dt):
   var route=nav.get_id_path(Vector2i(enemy),Vector2i(pos))
   var goal=Vector2(route[1])+Vector2(.5,.5) if route.size()>1 else pos
   enemy=enemy.move_toward(goal,dt*(1.55+i*.078))
-  actor.position=Vector3(enemy.x,abs(sin(clock*6))*.065,enemy.y)
-  actor.rotation.y=atan2(pos.x-enemy.x,pos.y-enemy.y)
+  actor.position=Vector3(enemy.x,0,enemy.y)
+  actor.rotation.y=PI+atan2(pos.x-enemy.x,pos.y-enemy.y)
   if distance<.85: injure(38)
  elif grace<=0 and clock>next_event and rng.randf()<dt*(.08+suspense*.19):
   next_event=clock+rng.randf_range(18,36)
@@ -598,6 +712,7 @@ func _process(dt):
   sounds.position=actor.position
   sounds.pitch_scale=.66+i*.051
   sounds.play()
+ actor.pose(dt,.95 if grace<=0 and (distance<8 or chase>0) else .0,false,false,i==2)
  if grace<=0 and alt<.2:
   for pit in worlds[i].pits:
    if pos.distance_to(Vector2(pit[0],pit[1]))<.42: injure(45); break
@@ -610,9 +725,12 @@ func _process(dt):
  else:
   for k in ["bandage","kit","camp","stranger","trace","log","chart","portrait","bed"]:
    if items.has(k) and pos.distance_to(point(items[k]))<=1.5: hint="Optional · Use "+items[k].label; break
+ var nearby=nearest_portal()
+ if nearby!=null and pos.distance_to(point(items[id]))>1.65: hint="Use · "+nearby.label
  hud.text="%02d   %s   /   %s\nHP %d     Stamina %d     Bandages %d   %s"%[i+1,worlds[i].info[0],hint,hp,int(stamina),meds,"Low" if crouch else ""]
 
 func injure(n):
+ player.hurt=1.0
  hp-=n
  grace=3
  sounds.stream=preload("res://ouch.wav")
@@ -642,14 +760,16 @@ func beacon_menu():
  button("Connect to server",func():
   var address=endpoint.text.strip_edges().trim_suffix("/")
   if address!=beacon.url:
+   beacon.joined=""
    beacon.url=address
    beacon.token=Crypto.new().generate_random_bytes(32).hex_encode()
    beacon.invitation=""
    beacon.store()
   net_call({"op":"profile"}))
- button("Join by code",func(): net_call({"op":"join","code":code.text.strip_edges().to_upper()}))
+ button("Join by code",func(): net_call({"op":"join","code":code.text.strip_edges().get_slice("#",1).to_upper() if "#" in code.text else code.text.strip_edges().to_upper()}))
  button("Find a public rescue",func(): net_call({"op":"find"}))
  if beacon.invitation!="": button("Check my request",poll)
+ if beacon.joined!="": button("Reconnect to mission",net_call.bind({"op":"join","code":beacon.joined}))
  button("Main menu",home)
 
 func poll():
@@ -665,13 +785,13 @@ func net_call(payload):
  var result=await beacon.send(payload)
  if result.has("error"):
   page("Rescue station",result.error,"network")
-  if before=="play": button("Try again",resume)
+  if before=="play": button("Sync mission",net_call.bind({"op":"join","code":payload.code}))
   if before=="lost": button("Recover solo",restore)
   button("Network settings",beacon_menu)
   return
  match payload.op:
   "profile":
-   page(result.title,"%d extractions · %d Bro bonds"%[result.wins,result.bros.size()],"network")
+   page(result.title,"%d extractions · %d Bro bonds · %d day streak"%[result.wins,result.bros.size(),result.get("streak",0)],"network")
    button("Return",beacon_menu)
   "open":
    beacon.invitation=result.code
@@ -685,6 +805,7 @@ func net_call(payload):
     button("Recover",restore)
    else:
     page("Invite · "+result.code,"Rescuer assigned" if result.assigned else "Waiting for a rescuer","network")
+    button("Copy invite for Discord",func(): DisplayServer.clipboard_set(beacon.url+"/invite#"+result.code))
     button("Copy code",func(): DisplayServer.clipboard_set(result.code))
     button("Refresh",poll)
     button("Cancel and recover",func(): net_call({"op":"cancel","code":result.code}))
@@ -696,6 +817,8 @@ func net_call(payload):
   "find": net_call({"op":"join","code":result.code})
   "join","step":
    if result.owner: return home()
+   beacon.joined="" if result.stage==3 else result.code
+   beacon.store()
    if result.stage==3:
     beacon.mission={}
     page("Rescue confirmed","The survivor reached the landing. Check your profile for the updated rank.","network")
@@ -712,3 +835,121 @@ func net_call(payload):
    items["extraction"]={"u":14.5,"v":19.5 if i==3 else 21.5,"label":"Extract at the landing"}
    items.camp.label="Collect rescue supplies"
    resume()
+
+func record_name(id):
+ return str(i+1)+" · "+items[id].label
+
+func update_portals():
+ portals.clear()
+ if not beacon.mission and voyage==0:
+  if layer>=0:
+   for t in items.values():
+    if t.id!=target() and not journal.has(record_name(t.id)): portals.append(t)
+  elif i==0:
+   portals=[items.cellar,items.attic]
+  elif journal.has(record_name("trace")):
+   var r=rooms.reverse[i]
+   if not journal.has(r[3]) and not journal.has(str(i+1)+" · "+r[3]):
+    var entry={"id":"descent","label":r[0],"u":r[1][0]+.5,"v":r[1][1]+.5}
+    if i in [2,3,5,7]: entry=rooms.levels[[2,3,5,7].find(i)+2].access
+    portals.append(entry)
+ for k in portalsigns.size():
+  var label=portalsigns[k]
+  label.visible=k<portals.size() and help!=2
+  if label.visible:
+   label.text="+ "+portals[k].label
+   label.position=Vector3(portals[k].u,1.02,portals[k].v)
+
+func nearest_portal():
+ var best=null
+ var radius=1.5
+ for t in portals:
+  var d=pos.distance_to(point(t))
+  if d<radius:
+   radius=d
+   best=t
+ return best
+
+func open_portal(t):
+ if i>0:
+  var r=rooms.reverse[i]
+  match r[5]:
+   "low":
+    if not crouch: return read(r[0],"Kneel to examine the mark.")
+   "dark":
+    if lamp.visible: return read(r[0],"The seam glows only in darkness.")
+   "light":
+    if not lamp.visible: return read(r[0],"Light the scar with your lamp.")
+   "charge":
+    if fmod(clock,8)>5: return read(r[0],"The cable is live. Wait for the charge to fall.")
+  if r[5]!="below":
+   journal[r[3]]=r[4]
+   save()
+   return read(r[3],r[4])
+ anchor=pos
+ enter_room((0 if t.id=="cellar" else 1) if i==0 else [2,3,5,7].find(i)+2)
+ save()
+
+func enter_room(number):
+ layer=number
+ var room=rooms.levels[layer]
+ nav=Coast.grid(room)
+ items.clear()
+ for t in room.things: items[t.id]=t
+ terrain.mesh=Coast.build(10+layer)
+ pos=point(items["return"])
+ yaw=0
+ pitch=0
+ alt=0
+ lamp.visible=true
+ actor.hide()
+ sea.hide()
+ weather.emitting=false
+ for w in pack: w.hide()
+ for h in hazards: h.hide()
+ camera()
+ refresh()
+
+func interact_room():
+ var nearest=null
+ var radius=1.5
+ for t in items.values():
+  var d=pos.distance_to(point(t))
+  if d<radius:
+   radius=d
+   nearest=t
+ if nearest==null: return
+ var id=nearest.id
+ if id in ["return","tunnel"]:
+  var current=stage
+  island(i)
+  stage=current
+  pos=anchor if id=="return" else Vector2(14.5,18.5)
+  refresh()
+  camera()
+  save()
+  return
+ var key=record_name(id)
+ if not journal.has(key):
+  if id=="kit": meds+=1
+  var lines={"kit":"Medical supplies recovered.","diary":"Mara sealed the voices in gold. The storm drain leads back to the dock.","negative":"The salt negative shows a child standing on the pier. Her ticket bears the number zero.","chart":"Follow the pale tree east. Under its roots the brass waits.","photo":"Two sisters. One name scratched out beneath the glass.","battery":"The charge brings the lantern back to life."}
+  journal[key]=rooms.reverse[i][4] if id=="relicPage" else lines.get(id,nearest.label)
+
+  if id=="battery": lamp.visible=true
+  refresh()
+  save()
+ read(nearest.label,journal[key])
+
+func stalk(walker,dt):
+ var here=Vector2(walker.position.x,walker.position.z)
+ var distance=pos.distance_to(here)
+ var moving=distance<6.5 and grace<=0
+ if moving:
+  var route=nav.get_id_path(Vector2i(here),Vector2i(pos))
+  var next=Vector2(route[1])+Vector2(.5,.5) if route.size()>1 else pos
+  var direction=next-here
+  walker.rotation.y=PI+atan2(direction.x,direction.y)
+  here=here.move_toward(next,dt*1.28)
+  walker.position=Vector3(here.x,0,here.y)
+  if distance<.77: injure(23)
+ walker.pose(dt,.84 if moving else 0.0,false,false,true)

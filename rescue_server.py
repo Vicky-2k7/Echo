@@ -29,7 +29,12 @@ def handle(body, token):
             wins=db.execute('select wins from profiles where id=?',(me,)).fetchone()[0]
             title=next(t for n,t in [(50,"Platinum"),(20,"Gold"),(5,"Silver"),(1,"Rescuer"),(0,"Explorer")] if wins>=n)
             bonds=db.execute('select substr(owner,1,10),count(*) from rescues where helper=? and stage=3 group by owner having count(*)>=3',(me,)).fetchall()
-            return dict(wins=wins,title=title,bros=dict(bonds))
+            days={r[0] for r in db.execute('select distinct cast(changed/86400 as integer) from rescues where helper=? and stage=3',(me,))}
+            day=now//86400
+            if day not in days: day-=1
+            streak=0
+            while day-streak in days: streak+=1
+            return dict(wins=wins,title=title,bros=dict(bonds),streak=streak)
         if op=='find':
             result=db.execute('select code from rescues where public=1 and helper is null and owner!=? order by changed limit 1',(me,)).fetchone()
             return dict(code=result[0]) if result else dict(error="No public requests")
@@ -43,6 +48,7 @@ def handle(body, token):
             db.execute('insert into rescues values(?,?,null,?,?,?,0,?,?,?)',(code,me,i,x,y,now+86400,int(body.get("public") is True),now))
             return dict(code=code)
         code=body["code"]
+        if op not in ('join','step','poll','cancel'): return dict(error="Unknown operation")
         row=db.execute('select * from rescues where code=?',(code,)).fetchone()
         if not row: return dict(error="Request expired")
         owner,helper,stage=row['owner'],row['helper'],row['stage']
@@ -55,7 +61,7 @@ def handle(body, token):
         if op=='step' and me==helper and stage<3:
             camp=next(t for t in WORLD[row['island']]['things'] if t['id']=='camp')
             expected=[(int(camp['u']),int(camp['v'])),(row['x'],row['y']),(14,19 if row['island']==3 else 21)][stage]
-            if body['stage']!=stage or (body['x'],body['y'])!=expected or now-row['changed']<1:
+            if type(body['stage'])!=int or any(type(body[k])!=int for k in ('x','y')) or body['stage']!=stage or (body['x'],body['y'])!=expected or now-row['changed']<1:
                 return dict(error="Check your position and try again")
             stage+=1
             db.execute('update rescues set stage=?,changed=? where code=?',(stage,now,code))
@@ -65,6 +71,19 @@ def handle(body, token):
         return dict(code=code,stage=stage,island=row['island'],x=row['x'],y=row['y'],assigned=helper is not None,owner=me==owner)
 
 class API(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path!="/invite": return self.send_error(404)
+        page=b"""<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>ECHO rescue</title><style>body{background:#102426;color:#eee;font:18px system-ui;margin:10%;max-width:38em}strong{color:#ffda94;font-size:1.6em}</style>
+        <h1>Rescue requested</h1><p>Open Echo Native and select Rescue network. Connect to the same trusted server as your friend. Paste this code and select Join by code.</p>
+        <strong id="code">Invalid invitation</strong>
+        <script>if(/^#[0-9A-F]{12}$/.test(location.hash))document.getElementById("code").textContent=location.hash.slice(1)</script>"""
+        self.send_response(200)
+        self.send_header('Content-Type','text/html; charset=utf-8')
+        self.send_header('Referrer-Policy','no-referrer')
+        self.send_header('Content-Length',str(len(page)))
+        self.end_headers()
+        self.wfile.write(page)
     def do_POST(self):
         try:
             n=int(self.headers.get("Content-Length",0))
