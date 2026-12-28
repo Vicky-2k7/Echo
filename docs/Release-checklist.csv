@@ -93,21 +93,21 @@ Request,Master prompt item,Relevant component or review location,Available evide
 9.9,"Player progression, achievements and rewards.","Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
 9.10,"Every menu, button, setting and interface.","Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
 9.11,All graphics presets and rendering effects.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.12,"Android installation, startup and sustained gameplay.","Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
+9.12,"Android installation, startup and sustained gameplay.","Native/check.gd, netcheck.gd, tools/input_check.gd",Android 15 x86_64 emulator installed and started a new voyage. Endurance testing pending.,Partial
 9.13,Different screen sizes and aspect ratios.,"Native/check.gd, netcheck.gd, tools/input_check.gd",Three synthetic viewport sizes pass button bounds. Hardware and cutouts untested.,Open for full acceptance
 9.14,Network interruptions and recovery.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
 9.15,"Memory leaks, crashes, overheating and performance degradation.","Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
 9.16,Regression testing of all previously working features.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-10.1,Build the latest Android APK.,".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
-10.2,"Verify that the APK installs, launches and runs correctly.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
-10.3,Ensure the APK contains the latest completed implementation.,".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
-10.4,Verify package integrity and signing.,".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
+10.1,Build the latest Android APK.,".github/workflows/native.yml, README.md",Built native Gradle APK for arm64-v8a and x86_64.,Verified for native preview
+10.2,"Verify that the APK installs, launches and runs correctly.",".github/workflows/native.yml, README.md",Android 15 emulator install and launch passed. Full playthrough pending.,Partial
+10.3,Ensure the APK contains the latest completed implementation.,".github/workflows/native.yml, README.md",APK package checks passed for current native preview. Full original feature parity pending.,Partial
+10.4,Verify package integrity and signing.,".github/workflows/native.yml, README.md",apksigner v2 passed and downloaded CI checksum matched. Development key only.,Verified for native preview
 10.5,"Push all source code, assets, configuration files and necessary documentation to GitHub.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
-10.6,"Update the README with accurate features, installation instructions and technical architecture.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
+10.6,"Update the README with accurate features, installation instructions and technical architecture.",".github/workflows/native.yml, README.md","README documents build, controls, private test service and limits.",Verified for native preview
 10.7,Include this development prompt in the repository.,".github/workflows/native.yml, README.md",docs/Development-request.md contains the supplied master prompt.,Included in source
-10.8,Publish a properly versioned GitHub release with the downloadable APK.,".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
-10.9,Provide a direct APK download link for mobile testing.,".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
-10.10,"Include gameplay screenshots, graphics comparisons and genuine performance results.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
+10.8,Publish a properly versioned GitHub release with the downloadable APK.,".github/workflows/native.yml, README.md",GitHub published v0.16-preview.11. Production release remains open.,Partial
+10.9,Provide a direct APK download link for mobile testing.,".github/workflows/native.yml, README.md",https://github.com/Vicky-2k7/Echo/releases/download/v0.16-preview.11/Echo-native.apk,Verified for native preview
+10.10,"Include gameplay screenshots, graphics comparisons and genuine performance results.",".github/workflows/native.yml, README.md",Menu and island screenshots attached. Device benchmark and comparative study still open.,Partial
 10.11,"Ensure no credentials, private keys or sensitive information are exposed.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
 11.1,Every original ECHO requirement.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance
 11.2,Every subsequent development prompt.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance

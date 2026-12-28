@@ -1,5 +1,12 @@
 # ECHO · native Android preview
 
+
+[Download Echo-native.apk](https://github.com/Vicky-2k7/Echo/releases/download/v0.16-preview.11/Echo-native.apk) · [Release and checksums](https://github.com/Vicky-2k7/Echo/releases/tag/v0.16-preview.11) · [Android test run](https://github.com/Vicky-2k7/Echo/actions/runs/52253040859)
+
+**0.16 preview 11** uses Godot 4.4.1 as an Android library with Gradle. Install the debug-signed APK on a 64-bit ARM device or x86_64 emulator. Android 8 or newer is configured. Only the Android 15 emulator was exercised. If upgrading from another differently signed native preview, preserve any saves before uninstalling.
+
+![Emulator capture of the first island](https://github.com/Vicky-2k7/Echo/releases/download/v0.16-preview.11/island.png)
+
 The [native Android workflow](https://github.com/Vicky-2k7/Echo/actions/workflows/native.yml) builds the Godot port. Check [prereleases](https://github.com/Vicky-2k7/Echo/releases) for successful builds. Read the [coverage and known gaps](docs/Native-audit.md) before testing. The native project has separate saves and a separate package, adventure.meridian.nativegame. A fresh CI signing key may require uninstalling an earlier native preview and losing that preview’s saves.
 
 Open Native/project.godot in Godot 4.4.1 or use Godot 4.8 locally. Import resources before running scripts. Use the left stick to move, drag right to look, tap Use at the gold marker and steer toward the beacon at sea. On desktop use WASD, Shift, mouse, E, F, M, C, H, Space and Escape. The menu opens the rescue network. Start rescue_server.py with Python 3 and put a rate-limited HTTPS proxy in front of localhost port 8787 for a private test. Connect both players to the same address. A downed player can share a code. A helper visits camp, finds the survivor and returns to the landing. Keep this experimental service private. Native profile credentials are stored locally. Changing servers resets the profile connection.

@@ -30,3 +30,9 @@ The table groups related requests. “Route” means the Godot headless runner t
 ## Additional headless checks
 
 Godot 4.8 ran tools/input_check.gd with seeds 0 and 1. Each run checked seven touch buttons at 1280×720, 2400×1080 and 1024×768, diagonal look with four sensitivities and four inversion states, two simultaneous injected touch IDs and the ten optional field records. Each record was opened at its position, the game clock was checked while paused, the return signal was triggered and the journal was reloaded. Both runs passed after excluding alternative sites within 1.8 cells of other objects. These are synthetic controls and scripted placements. Physical gestures, appearance and completion by an unfamiliar player are still unverified.
+
+## Native preview 11 release evidence
+
+[Run 52253040859](https://github.com/Vicky-2k7/Echo/actions/runs/52253040859) built the Godot resource pack, compiled the Android library, verified the APK v2 signature and checked the bundled scene, explorer and final island. The emulator installed the package, entered a new voyage, injected movement and look gestures and captured the resulting frame. Screenshots and checksums are attached to the [prerelease](https://github.com/Vicky-2k7/Echo/releases/tag/v0.16-preview.11). Android 15 x86_64 ran on software-rendered Mesa. No device frame rate or thermal claim follows from this run.
+
+The independently downloaded Actions artifact matched its included APK SHA-256 checksum `b4e208f1cd02779a88c46984f67b93c81bb5c6971f1de7b73372c9a7eb92523b`. See [the master prompt checklist](Release-checklist.csv) for outstanding requests. No complete physical or manual playthrough has been performed.
