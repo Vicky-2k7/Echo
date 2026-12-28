@@ -50,6 +50,23 @@ tap 1216 59
 button SETTINGS
 adb exec-out screencap -p > settings.png
 button BACK
+tap 1216 59
+button NEXT
+adb shell screenrecord --size 640x360 --time-limit 36 /sdcard/entry.mp4 &
+record=$!
+sleep 1
+tap 1134 59
+adb exec-out screencap -p > chart.png
+tap 640 330
+adb shell input swipe 176 540 176 330 4400
+sleep 2
+adb exec-out screencap -p > approach.png
+adb shell input swipe 176 540 176 310 3100
+sleep 3
+adb exec-out screencap -p > threshold.png
+wait "$record" || true
+adb pull /sdcard/entry.mp4 entry.mp4 || true
+adb exec-out screencap -p > inside.png
 adb shell pidof "$pkg"
 adb logcat -d > android.log
 if grep -E 'SCRIPT ERROR|SHADER ERROR|Program linking failed|FATAL EXCEPTION' android.log; then exit 1; fi
