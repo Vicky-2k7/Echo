@@ -18,6 +18,7 @@ var suspense=0.0
 var next_event=17.0
 var last_cell=Vector2i.ZERO
 var worlds=JSON.parse_string(FileAccess.get_file_as_string("res://worlds.json"))
+var beacon=preload("res://beacon.gd").new()
 var i=0
 var stage=0
 var pos=Vector2(14.5,21.5)
@@ -74,6 +75,7 @@ var buoy=Label3D.new()
 var rng=RandomNumberGenerator.new()
 
 func _ready():
+ add_child(beacon)
  rng.randomize()
  for node in [cam,sun,terrain,marker,sounds,sea,buoy,ui]: add_child(node)
  cam.add_child(lamp)
@@ -199,10 +201,12 @@ func page(title,body="",kind="page"):
  panel.reset_size()
 
 func home():
+ beacon.mission={}
  page("E C H O   /   UNDERTOW","Nine bearings lead to a chest of voices. Find Iri before the tide takes her last recording.","menu")
  if FileAccess.file_exists(checkpoint): button("Continue",restore)
  button("New voyage",start)
  button("Settings",settings)
+ button("Rescue network",beacon_menu)
 
 func start():
  seed_id=rng.randi_range(1,100000000)
@@ -272,7 +276,7 @@ func island(number):
  stage=0
  nav=Coast.grid(worlds[i])
  items.clear()
- for t in worlds[i].things: items[t.id]=t
+ for t in worlds[i].things: items[t.id]=t.duplicate()
  suspense=0
  next_event=clock+rng.randf_range(13,28)
  if items.has("trace"):
@@ -309,6 +313,7 @@ func island(number):
  camera()
 
 func target():
+ if beacon.mission: return ["camp","patient","extraction"][int(beacon.mission.stage)]
  return quests[i].split(" ")[stage]
 
 func point(t):
@@ -332,6 +337,7 @@ func refresh():
    a.rotation=Vector3(-PI/2,-atan2(d.y,d.x),0)
 
 func save():
+ if beacon.mission: return
  var f=FileAccess.open(checkpoint+".new",FileAccess.WRITE)
  if not f: return
  f.store_string(JSON.stringify([i,stage,pos.x,pos.y,yaw,hp,meds,journal,rescued,seed_id]))
@@ -339,6 +345,8 @@ func save():
  DirAccess.rename_absolute(ProjectSettings.globalize_path(checkpoint+".new"),ProjectSettings.globalize_path(checkpoint))
 
 func restore():
+ beacon.mission={}
+ if not FileAccess.file_exists(checkpoint): return home()
  var d=JSON.parse_string(FileAccess.get_file_as_string(checkpoint))
  if not d is Array or d.size()<9: return home()
  seed_id=int(d[9]) if d.size()>9 else 0
@@ -357,6 +365,10 @@ func restore():
 func interact():
  var id=target()
  var t=items[id]
+ if beacon.mission:
+  if pos.distance_to(point(t))<=1.45:
+   net_call({"op":"step","stage":int(beacon.mission.stage),"code":beacon.mission.code,"x":int(t.u),"y":int(t.v)})
+  return
  if pos.distance_to(point(t))>1.65:
   for k in ["bandage","kit","camp","stranger","trace","log","chart","portrait","bed"]:
    if not items.has(k) or pos.distance_to(point(items[k]))>1.5: continue
@@ -597,5 +609,94 @@ func injure(n):
  sounds.play()
  if hp<=0:
   page("Taken by the tide","Your last checkpoint is safe.","lost")
-  button("Recover",restore)
+  if not beacon.mission:
+   button("Recover",restore)
+   if beacon.url!="":
+    button("Ask a friend",request_help.bind(false))
+    button("Allow a stranger",request_help.bind(true))
+  else:
+   button("Retry rescue",net_call.bind({"op":"join","code":beacon.mission.code}))
   button("Main menu",home)
+
+func beacon_menu():
+ page("Rescue network","Use a shared HTTPS server. A private code works across devices. Share it only with your rescuer.","network")
+ var endpoint=LineEdit.new()
+ endpoint.placeholder_text="https://your-server"
+ endpoint.text=beacon.url
+ menu.add_child(endpoint)
+ var code=LineEdit.new()
+ code.placeholder_text="Rescue code"
+ menu.add_child(code)
+ button("Connect to server",func():
+  var address=endpoint.text.strip_edges().trim_suffix("/")
+  if address!=beacon.url:
+   beacon.url=address
+   beacon.token=Crypto.new().generate_random_bytes(32).hex_encode()
+   beacon.invitation=""
+   beacon.store()
+  net_call({"op":"profile"}))
+ button("Join by code",func(): net_call({"op":"join","code":code.text.strip_edges().to_upper()}))
+ button("Find a public rescue",func(): net_call({"op":"find"}))
+ if beacon.invitation!="": button("Check my request",poll)
+ button("Main menu",home)
+
+func poll():
+ net_call({"op":"poll","code":beacon.invitation})
+
+func request_help(public_request):
+ net_call({"op":"open","island":i,"x":int(pos.x),"y":int(pos.y),"public":public_request})
+
+func net_call(payload):
+ if beacon.pending: return
+ var before=mode
+ page("Contacting rescue station…","","network")
+ var result=await beacon.send(payload)
+ if result.has("error"):
+  page("Rescue station",result.error,"network")
+  if before=="play": button("Try again",resume)
+  if before=="lost": button("Recover solo",restore)
+  button("Network settings",beacon_menu)
+  return
+ match payload.op:
+  "profile":
+   page(result.title,"%d extractions · %d Bro bonds"%[result.wins,result.bros.size()],"network")
+   button("Return",beacon_menu)
+  "open":
+   beacon.invitation=result.code
+   beacon.store()
+   poll()
+  "poll":
+   if result.stage==3:
+    beacon.invitation=""
+    beacon.store()
+    page("Rescue successful","Your crew reached the landing.","network")
+    button("Recover",restore)
+   else:
+    page("Invite · "+result.code,"Rescuer assigned" if result.assigned else "Waiting for a rescuer","network")
+    button("Copy code",func(): DisplayServer.clipboard_set(result.code))
+    button("Refresh",poll)
+    button("Cancel and recover",func(): net_call({"op":"cancel","code":result.code}))
+   button("Main menu",home)
+  "cancel":
+   beacon.invitation=""
+   beacon.store()
+   restore()
+  "find": net_call({"op":"join","code":result.code})
+  "join","step":
+   if result.owner: return home()
+   if result.stage==3:
+    beacon.mission={}
+    page("Rescue confirmed","The survivor reached the landing. Check your profile for the updated rank.","network")
+    button("Main menu",home)
+    return
+   if payload.op=="join":
+    island(int(result.island))
+    hp=100
+    meds=1
+    journal={}
+    if i==0: nav.set_point_solid(Vector2i(12,9),false)
+   beacon.mission=result
+   items["patient"]={"u":result.x+.5,"v":result.y+.5,"label":"Recover the survivor"}
+   items["extraction"]={"u":14.5,"v":19.5 if i==3 else 21.5,"label":"Extract at the landing"}
+   items.camp.label="Collect rescue supplies"
+   resume()

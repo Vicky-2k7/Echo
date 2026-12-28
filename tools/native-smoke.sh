@@ -8,7 +8,7 @@ sleep 18
 adb exec-out screencap -p > menu.png
 adb logcat -d > android.log
 grep ECHO_MENU_READY android.log
-for y in 423 415 405 435 397 391 384 450; do
+for y in 391 403 380 415 370 425 360 450; do
   adb shell input tap 640 "$y"
   sleep 2
   adb logcat -d > android.log

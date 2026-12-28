@@ -30,7 +30,7 @@ jobs:
           unzip -q editor.zip
           sudo install Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
           mkdir -p ~/.local/share/godot/export_templates/4.4.1.stable
-          unzip -jq templates.zip 'templates/android*.apk' -d ~/.local/share/godot/export_templates/4.4.1.stable
+          unzip -jq templates.zip 'templates/android*' -d ~/.local/share/godot/export_templates/4.4.1.stable
           mkdir -p ~/.config/godot
           keytool -genkeypair -keystore "$RUNNER_TEMP/preview.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 3650 -dname "CN=Android Debug,O=Android,C=US"
           cat > ~/.config/godot/editor_settings-4.4.tres <<END
@@ -45,8 +45,9 @@ jobs:
           godot --headless --path Native --import
           timeout 45 godot --headless --path Native -s check.gd 2>&1 | tee routes.log
           grep ECHO_ROUTE_PASS routes.log
-          ! grep 'ERROR:' routes.log
-          godot --headless --path Native --export-debug Android "$PWD/Echo-native.apk"
+          if grep 'ERROR:' routes.log; then exit 1; fi
+          ls -lh ~/.local/share/godot/export_templates/4.4.1.stable
+          godot --verbose --headless --path Native --export-debug Android "$PWD/Echo-native.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Echo-native.apk
           sha256sum Echo-native.apk > SHA256SUMS
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

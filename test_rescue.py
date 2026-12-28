@@ -1,0 +1,26 @@
+from unittest.mock import patch
+import tempfile, unittest, secrets
+import rescue_server as server
+
+class Missions(unittest.TestCase):
+    def test_round_trip(self):
+        with tempfile.TemporaryDirectory() as folder,patch.object(server,'DB',folder+'/db'),patch.object(server.time,'time') as clock:
+            clock.return_value=100
+            a,b,c=[secrets.token_hex(32) for _ in range(3)]
+            def call(who,op,**payload):
+                return server.handle(dict(op=op,**payload),who)
+            for n in range(3):
+                code=call(a,'open',island=2,x=14,y=20,public=True)['code']
+                self.assertEqual(call(b,'find')['code'],code)
+                self.assertFalse(call(a,'join',code=code)['assigned'])
+                self.assertTrue(call(b,'join',code=code)['assigned'])
+                self.assertIn('error',call(c,'join',code=code))
+                self.assertIn('error',call(b,'step',stage=2,code=code,x=14,y=21))
+                for j,(x,y) in enumerate([(23,18),(14,20),(14,21)]):
+                    clock.return_value+=2
+                    self.assertEqual(call(b,'step',stage=j,code=code,x=x,y=y)['stage'],j+1)
+                    self.assertEqual(call(b,'join',code=code)['stage'],j+1)
+                call(b,'step',stage=2,code=code,x=14,y=21)
+                self.assertEqual(call(a,'poll',code=code)['stage'],3)
+                self.assertEqual(call(b,'profile')['wins'],n+1)
+            self.assertEqual(list(call(b,'profile')['bros'].values()),[3])
