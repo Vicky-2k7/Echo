@@ -68,7 +68,7 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -camera-back none -memory 2560 -skin 720x1280
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader -feature Vulkan -no-snapshot -camera-back none -memory 2560 -skin 720x1280
           script: bash tools/native-smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()

@@ -201,7 +201,8 @@ func home():
  beacon.mission={}
  page("E C H O   /   UNDERTOW","Nine bearings lead to a chest of voices. Find Iri before the tide takes her last recording.","menu")
  if FileAccess.file_exists(checkpoint): button("Continue",restore)
- button("New voyage",start)
+ var launch=button("New voyage",start)
+ if OS.is_debug_build(): trace_button(launch)
  button("Settings",settings)
  button("Rescue network",beacon_menu)
 
@@ -700,3 +701,10 @@ func net_call(payload):
    items["extraction"]={"u":14.5,"v":19.5 if i==3 else 21.5,"label":"Extract at the landing"}
    items.camp.label="Collect rescue supplies"
    resume()
+
+func trace_button(launch):
+ await get_tree().process_frame
+ await get_tree().process_frame
+ if is_instance_valid(launch):
+  var xy=launch.get_screen_transform()*(launch.size*.5)
+  print("ECHO_LAUNCH ",int(xy.x)," ",int(xy.y))
