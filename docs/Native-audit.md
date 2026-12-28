@@ -1,3 +1,18 @@
+# ECHO 0.17 · verification notes
+
+[Build 12](https://github.com/Vicky-2k7/Echo/actions/runs/52318901999) · APK SHA-256 `27ab74466f330d1c933f871a873e383c3f094138f33c1bd5248c4a899e5a527d`
+
+|Area|Evidence and remaining limits|
+|---|---|
+|Original geometry and clues|Native/10.bin through 15.bin, rooms.json and game.gd restore cellar, attic, service tunnel, graves, signal trench and dial. tools/rooms_test.gd exercises entry, discovery, save, reload and exit in each, plus five outdoor reverse clues. It uses direct position assignments.|
+|Animation and camera|rig.gd generates skin weights and a 13-joint skeleton for the original mesh. Joint count and bending checked. Godot applies procedural walking, crouching, airborne, reach and injury poses. No motion capture, terrain IK or full manual visual review.|
+|Environment and sound|ground.gdshader, stone.png, game.gd, skiff.gd and foley.gd supply procedural relief, dampness, rain, lighting changes, steering, wind, waves, steps, chains and street sounds. Sound balance and GPU cost remain unmeasured on hardware.|
+|Enemies|Pier Nine has three additional pursuing characters. Dedicated zombie anatomy, crowd avoidance and full island-specific AI remain open.|
+|Rescue|Server tests cover winning, same-pair rewards, UTC day streaks, expiration, registration of helpers and private listing. tools/rescue_flow.gd ran locally with a fresh XDG_DATA_HOME and fresh ECHO_DB. The helper returned to the menu after collecting supplies, rejoined, reached the survivor and extracted. The owner saw success and the helper's campaign file remained byte-identical. No WAN or two-phone sign-off. Client-reported positions and losses still require validation before a public rollout.|
+|Android|Debug APK installation, new voyage and swipe smoke test on an Android 15 emulator. Synthetic controls, route and two-client loopback tests are separate. Sustained physical performance, full manual playthrough and all historical requirements remain unverified.|
+
+## Archived notes for Preview 11
+
 # ECHO 0.16 preview · port audit
 
 The release request covers a native Android game with the entire v0.15 campaign, reference-quality rendering, full social rescue, sustained physical tests, verified packaging, public delivery and requirement-by-requirement evidence. This first migration keeps the original distribution and its documentation intact. Earlier design suggestions for hunger, thirst and rations were superseded by the explicit request to remove them.

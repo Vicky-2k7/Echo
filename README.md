@@ -1,4 +1,24 @@
-# ECHO · native Android preview
+# ECHO · 0.17 native playtest
+
+[Android APK](https://github.com/Vicky-2k7/Echo/releases/download/v0.17-preview.12/Echo-native.apk) · [Checksums](https://github.com/Vicky-2k7/Echo/releases/download/v0.17-preview.12/SHA256SUMS) · [Android CI](https://github.com/Vicky-2k7/Echo/actions/runs/52318901999) · [Known gaps](docs/Native-audit.md)
+
+Install **Echo 0.17** beside Echo Native 0.16. These debug builds have separate package IDs, profiles and local saves. The new app starts a fresh campaign. Keep the previous app installed to retain its progress. The Android package includes arm64-v8a and x86_64. Android 15 x86_64 was tested in an emulator.
+
+![First island on Android](https://github.com/Vicky-2k7/Echo/releases/download/v0.17-preview.12/island.png)
+
+### Things to try
+
+- Open Pause and switch between first person and third person. The explorer and pursuers now use a 13-joint procedural rig.
+- Search the bungalow for the cellar stairs and attic ladder. A hidden record on each subsequent island reveals a second mystery. Some open underground rooms. Others respond to your stance, the lantern or the storm.
+- At Pier Nine, listen for nearby pursuers. Move quickly after collecting keys. At sea, use left and right to keep the skiff aimed at the beacon.
+- For a private rescue test, start rescue_server.py, expose /rescue and /invite behind your own rate-limited HTTPS proxy and connect both clients to the same trusted URL. Copy the invitation after a loss and send it manually. The helper can paste the link in the code field. Reconnect through Rescue network after returning to the main menu. No shared public server or Discord bot is bundled.
+
+### Current build scope
+
+This development preview uses procedural character motion, tiled surface detail and generated sound effects. It does not provide photorealistic assets, competitive anti-cheat or production network infrastructure. The v0.16 material below is retained for reference.
+
+## Previous native playtest
+
 
 
 [Download Echo-native.apk](https://github.com/Vicky-2k7/Echo/releases/download/v0.16-preview.11/Echo-native.apk) · [Release and checksums](https://github.com/Vicky-2k7/Echo/releases/tag/v0.16-preview.11) · [Android test run](https://github.com/Vicky-2k7/Echo/actions/runs/52253040859)

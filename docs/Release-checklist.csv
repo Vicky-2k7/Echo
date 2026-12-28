@@ -11,7 +11,7 @@ Request,Master prompt item,Relevant component or review location,Available evide
 3.5,Prioritize Android development while maintaining compatibility with future PC releases.,"Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Open for full acceptance
 3.6,Avoid temporary architectural shortcuts that restrict future development.,"Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Open for full acceptance
 4.1,High-quality Blender assets and realistic 3D models.,"Native/ground.gdshader, water.gdshader, game.gd",Existing Explorer.glb and static island triangles. No new production assets.,Open for full acceptance
-4.2,Physically based rendering (PBR) materials.,"Native/ground.gdshader, water.gdshader, game.gd",Standard lighting and wet roughness response in custom spatial shader. PBR library pending.,Open for full acceptance
+4.2,Physically based rendering (PBR) materials.,"Native/ground.gdshader, water.gdshader, game.gd",Tiled relief and wet roughness in ground.gdshader. Full asset-specific PBR workflow pending.,Open for full acceptance
 4.3,"Detailed texture, normal, displacement and roughness mapping.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
 4.4,Image-based lighting and HDR environment lighting.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
 4.5,Global illumination and realistic indirect lighting.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
@@ -22,7 +22,7 @@ Request,Master prompt item,Relevant component or review location,Available evide
 4.10,"Realistic vegetation, forests and terrain.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
 4.11,Natural geographical formations and environmental transitions.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
 4.12,"Detailed buildings, interiors, abandoned settlements and ruins.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.13,"Realistic oceans, waves, shorelines and water interactions.","Native/ground.gdshader, water.gdshader, game.gd","Displaced sea mesh. Interaction, shoreline and reflection work pending.",Open for full acceptance
+4.13,"Realistic oceans, waves, shorelines and water interactions.","Native/ground.gdshader, water.gdshader, game.gd",Displaced sea and rocking skiff. No physical wake or buoyancy solver.,Open for full acceptance
 4.14,Fluid simulation and environmental wetness.,"Native/ground.gdshader, water.gdshader, game.gd",Shader roughness varies with wetness. No native fluid solver.,Open for full acceptance
 4.15,Dynamic weather and physically believable rainfall.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
 4.16,GPU particle simulation.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
@@ -33,18 +33,18 @@ Request,Master prompt item,Relevant component or review location,Available evide
 4.21,Continuous world streaming and seamless exploration.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
 4.22,"GPU instancing, level-of-detail systems and efficient asset loading.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
 5.1,Anatomically believable character models.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.2,"Natural walking, running, crouching, jumping and climbing.","Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
+5.2,"Natural walking, running, crouching, jumping and climbing.","Native/Explorer.glb, game.gd","Procedural joint motion. Climbing, gait quality and IK incomplete.",Open for full acceptance
 5.3,Smooth animation transitions.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
 5.4,Terrain-aware inverse kinematics.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
 5.5,Realistic foot placement and body movement.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
 5.6,Contextual interaction animations.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
 5.7,"Believable injury, exhaustion and recovery animations.","Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
 5.8,Natural enemy movement and environmental interactions.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.9,Immersive first-person and third-person camera behaviour.,"Native/Explorer.glb, game.gd",First-person camera vectors pass test. Third-person camera absent.,Open for full acceptance
+5.9,Immersive first-person and third-person camera behaviour.,"Native/Explorer.glb, game.gd",Pause toggles camera. Collision clearance uses navigation grid. Visual testing pending.,Open for full acceptance
 5.10,Cinematic character animations.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
 6.1,"Hidden diaries, letters, damaged photographs and historical records.","Native/game.gd, lore.json, worlds.json","Ten optional records pass open, pause, return and reload for two seeds.",Open for full acceptance
 6.2,"Mysterious symbols, cryptic messages and incomplete maps.","Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
-6.3,"Secret passages, underground chambers and hidden locations.","Native/game.gd, lore.json, worlds.json",Native side rooms absent. Existing browser rooms preserved.,Open for full acceptance
+6.3,"Secret passages, underground chambers and hidden locations.","Native/game.gd, lore.json, worlds.json",Six native interiors exercised by rooms_test.gd. Portal UX and manual traversal pending.,Open for full acceptance
 6.4,Interconnected mysteries spanning multiple islands.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
 6.5,"Environmental storytelling through abandoned settlements, belongings and geographical details.","Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
 6.6,Optional discoveries that meaningfully expand the storyline.,"Native/game.gd, lore.json, worlds.json",Ten field records retained and exercised by input_check.gd.,Open for full acceptance
@@ -54,18 +54,18 @@ Request,Master prompt item,Relevant component or review location,Available evide
 6.10,Meaningful exploration beyond mandatory objectives.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
 6.11,Multiple approaches to solving mysteries and completing objectives.,"Native/game.gd, lore.json, worlds.json",Native main route currently enforces fixed order.,Open for full acceptance
 6.12,Consequences for player decisions.,"Native/game.gd, lore.json, worlds.json",Two ending functions yield different journal entries. Survivor variant untested.,Open for full acceptance
-6.13,"Immersive spatial audio, environmental sounds and psychological horror effects.","Native/game.gd, lore.json, worlds.json",Positional voice and pain clips present. Sound mix unverified.,Open for full acceptance
+6.13,"Immersive spatial audio, environmental sounds and psychological horror effects.","Native/game.gd, lore.json, worlds.json",Generated surface and environmental audio plus voice clips. No hardware mix test.,Open for full acceptance
 6.14,Improved replayability through varied discoveries and encounters.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
 7.1,Secure online multiplayer infrastructure.,"Native/beacon.gd, rescue_server.py",Local HTTP test and server checks only. Hosted service and full social integration pending.,Open for full acceptance
 7.2,Friend invitations and rescue requests.,"Native/beacon.gd, rescue_server.py",Local HTTP test and server checks only. Hosted service and full social integration pending.,Open for full acceptance
-7.3,Shareable rescue codes and invitation links.,"Native/beacon.gd, rescue_server.py","HTTP code generated, joined and polled. No deep links.",Open for full acceptance
+7.3,Shareable rescue codes and invitation links.,"Native/beacon.gd, rescue_server.py",Pasteable invite URL and private code. Browser invite page tested on loopback. No OS deep link.,Open for full acceptance
 7.4,"Discord integration and community-based matchmaking, subject to applicable platform permissions.","Native/beacon.gd, rescue_server.py",Discord absent.,Open for full acceptance
 7.5,Optional stranger-assisted rescue missions.,"Native/beacon.gd, rescue_server.py",Local public lookup and private exclusion tested.,Open for full acceptance
 7.6,Rescue availability and mission status tracking.,"Native/beacon.gd, rescue_server.py","Availability, expiry and stage transitions passed locally.",Open for full acceptance
 7.7,"Silver, gold and other previously requested rescuer titles.","Native/beacon.gd, rescue_server.py",Thresholds implemented in profile. Full rank ladder untested.,Open for full acceptance
-7.8,"Rescuer progression, achievements and streaks.","Native/beacon.gd, rescue_server.py",Win counter checked. Achievements and streaks pending.,Open for full acceptance
+7.8,"Rescuer progression, achievements and streaks.","Native/beacon.gd, rescue_server.py",Win and streak tests pass locally. Full achievements pending.,Open for full acceptance
 7.9,Friend relationships and the previously requested “Bro” designation.,"Native/beacon.gd, rescue_server.py",Three same-owner wins produce one Bro bond in test_rescue.py. Friendship graph missing.,Open for full acceptance
-7.10,Reliable synchronization and reconnection handling.,"Native/beacon.gd, rescue_server.py",Rejoining after each step checked locally. No device disconnect tests.,Open for full acceptance
+7.10,Reliable synchronization and reconnection handling.,"Native/beacon.gd, rescue_server.py",Rescue flow test leaves and rejoins at stage 1. Real connection failure and phone handoff unverified.,Open for full acceptance
 7.11,"Protection against duplicate rewards, cheating and invalid mission completion.","Native/beacon.gd, rescue_server.py",Duplicate award and out-of-order steps rejected. Client-reported positions remain trusted.,Open for full acceptance
 7.12,Persistent player profiles and progression.,"Native/beacon.gd, rescue_server.py",SQLite profiles persist across calls. Device recovery untested.,Open for full acceptance
 8.1,"Low, Medium, High and Ultra graphics presets.","Native/game.gd, coast.gd",Four resolution presets and shadow toggles. Hardware verification pending.,Open for full acceptance
@@ -85,7 +85,7 @@ Request,Master prompt item,Relevant component or review location,Available evide
 9.1,Complete campaign testing from the opening cinematic to both endings.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
 9.2,Testing of all ten islands and nine boat crossings.,"Native/check.gd, netcheck.gd, tools/input_check.gd",All ten routes and nine simulated crossings pass scripted checks. No complete manual pass.,Open for full acceptance
 9.3,Every mandatory and optional puzzle.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.4,"Every hidden clue, secret passage and mystery.","Native/check.gd, netcheck.gd, tools/input_check.gd",Twenty field record interactions verified across two seeds. Other secrets incomplete.,Open for full acceptance
+9.4,"Every hidden clue, secret passage and mystery.","Native/check.gd, netcheck.gd, tools/input_check.gd","Two field-record seeds, six interiors and five outdoor reverse clues tested. Full manual run outstanding.",Open for full acceptance
 9.5,Enemy encounters and dynamic horror events.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
 9.6,All character animations and interactions.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
 9.7,"Save, load, restart and checkpoint recovery.","Native/check.gd, netcheck.gd, tools/input_check.gd","Native checkpoint, lethal damage and journal restoration covered.",Open for full acceptance
@@ -105,8 +105,8 @@ Request,Master prompt item,Relevant component or review location,Available evide
 10.5,"Push all source code, assets, configuration files and necessary documentation to GitHub.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
 10.6,"Update the README with accurate features, installation instructions and technical architecture.",".github/workflows/native.yml, README.md","README documents build, controls, private test service and limits.",Verified for native preview
 10.7,Include this development prompt in the repository.,".github/workflows/native.yml, README.md",docs/Development-request.md contains the supplied master prompt.,Included in source
-10.8,Publish a properly versioned GitHub release with the downloadable APK.,".github/workflows/native.yml, README.md",GitHub published v0.16-preview.11. Production release remains open.,Partial
-10.9,Provide a direct APK download link for mobile testing.,".github/workflows/native.yml, README.md",https://github.com/Vicky-2k7/Echo/releases/download/v0.16-preview.11/Echo-native.apk,Verified for native preview
+10.8,Publish a properly versioned GitHub release with the downloadable APK.,".github/workflows/native.yml, README.md",Published v0.17-preview.12. Development signing only.,Partial
+10.9,Provide a direct APK download link for mobile testing.,".github/workflows/native.yml, README.md",https://github.com/Vicky-2k7/Echo/releases/download/v0.17-preview.12/Echo-native.apk,Verified for native preview
 10.10,"Include gameplay screenshots, graphics comparisons and genuine performance results.",".github/workflows/native.yml, README.md",Menu and island screenshots attached. Device benchmark and comparative study still open.,Partial
 10.11,"Ensure no credentials, private keys or sensitive information are exposed.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
 11.1,Every original ECHO requirement.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance
