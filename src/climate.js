@@ -218,3 +218,113 @@ const swell=(()=>{
  }
  return {paint,step,height,at}
 })()
+
+// Short-lived contact responses live on the current collision map. They never
+// enter the objective or save data and cannot deal damage or obstruct a path.
+const impacts=(()=>{
+ let fragments=[],ripples=[],map=null
+ function reset(){
+  map=maze;fragments.length=ripples.length=0
+ }
+ function fracture(u,v,z,kind){
+  if(map!==maze)reset()
+  let gate=kind==='gate'
+  for(let i=0;i<(gate?22:12);i++){
+   let r=2.399*i,s=.31+.66*climate.noise(i,7)
+   fragments.push({u,v,z,dx:cos(r)*s,dy:sin(r)*s,dz:.53+s,bounces:0,age:0,spin:i,
+    size:gate?.045:kind==='quartz'?.055:.029,color:gate?i%3?0x7d6350:0xe9bc76:kind==='quartz'?0x77cce8:0xb8dfe6})
+  }
+  if(fragments.length>36)fragments.splice(0,fragments.length-36)
+ }
+ function step(surface){
+  if(map!==maze)reset()
+  if(surface!=='water'||P.layer)return
+  ripples.push([x,y,P.time])
+  if(ripples.length>6)ripples.shift()
+ }
+ function tick(dt){
+  if(map!==maze)return reset()
+  for(let i=fragments.length-1;i>=0;i--){
+   let f=fragments[i]
+   f.age+=dt;f.dz-=5.3*dt
+   if(!wall(f.u+f.dx*dt,f.v+f.dy*dt)){f.u+=f.dx*dt;f.v+=f.dy*dt}
+   else{f.dx*=-.24;f.dy*=-.24}
+   f.z+=f.dz*dt
+   if(f.z<.022){
+    f.z=.022;f.dz=f.bounces<2?-.29*f.dz:0;f.bounces++;f.dx*=.59;f.dy*=.59
+   }
+   if(f.age>2.2)fragments.splice(i,1)
+  }
+  while(ripples.length&&P.time-ripples[0][2]>1.45)ripples.shift()
+ }
+ function draw(tri){
+  if(map!==maze)return
+  for(let f of fragments){
+   let r=f.spin+.9*f.spin*min(.76,f.age),s=f.size*min(1,(2.2-f.age)*2),dx=s*cos(r),dy=s*sin(r)
+   tri([f.u-dx,f.v-dy,f.z],[f.u+dx,f.v+dy,f.z],[f.u+dy,f.v-dx,f.z+(f.bounces?0:s)],f.color,1.65)
+  }
+  for(let [u,v,t] of ripples){
+   let age=P.time-t,r=.08+.45*age,dr=.034*max(0,1-age/1.45)
+   for(let i=0;i<20;i++){
+    let a=pi*.1*i
+    tri([u+r*cos(a),v+r*sin(a),.028],[u+r*cos(a+.27),v+r*sin(a+.27),.028],[u+(r+dr)*cos(a),v+(r+dr)*sin(a),.028],0x96dbdd)
+   }
+  }
+ }
+ return {fracture,step,draw,tick,count:()=>map===maze?fragments.length+ripples.length:0}
+})()
+
+// A fixed-size set of rain ribbons. A single GPU draw advances every drop from
+// its seed. Hardware without instancing keeps the lighter Canvas streaks.
+function rainProgram(gl){
+ let ext=gl.getExtension('ANGLE_instanced_arrays')
+ if(!ext)return null
+ const program=gl.createProgram()
+ for(let [type,src] of [[gl.VERTEX_SHADER,`
+  attribute vec3 seed;
+  attribute vec2 corner;
+  uniform vec3 eye,right,up,dir;
+  uniform vec2 scale;
+  uniform float clock;
+  varying float density;
+  void main(){
+   float t=clock*(.58+.48*seed.z);
+   vec3 p=vec3(mod(seed.xy*12.-eye.xy+vec2(.62*t,-.31*t),12.)-6.,mod(seed.z*13.-t*6.,6.)-eye.z);
+   p+=right*corner.x*.0035+vec3(-.032,.016,.15)*corner.y;
+   float z=dot(p,dir);
+   density=(.13+.18*seed.x)*smoothstep(.21,1.4,z)*(1.-smoothstep(4.,7.,z));
+   gl_Position=vec4(dot(p,right)*scale.x,dot(p,up)*scale.y,z*1.002-.13,z);
+  }`],[gl.FRAGMENT_SHADER,`
+  precision mediump float;
+  varying float density;
+  void main(){gl_FragColor=vec4(.74,.87,.94,density);}
+ `]]){
+  let shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader)
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))return null
+  gl.attachShader(program,shader);gl.deleteShader(shader)
+ }
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
+ function buffer(name,data){
+  let buf=gl.createBuffer(),id=gl.getAttribLocation(program,name)
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+  return (size,divisor)=>{
+   gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(id)
+   gl.vertexAttribPointer(id,size,gl.FLOAT,false,0,0);ext.vertexAttribDivisorANGLE(id,divisor)
+   return id
+  }
+ }
+ let drops=buffer('seed',Float32Array.from({length:4608},(_,i)=>((i*1297%4603)*1567%4591)/4591))
+ let strip=buffer('corner',new Float32Array([-1,0,1,0,-1,1,1,1]))
+ let u={}
+ for(let k of ['clock','scale','eye','right','up','dir'])u[k]=gl.getUniformLocation(program,k)
+ return (w,h,focal,T,eye,right,up,dir)=>{
+  gl.useProgram(program);strip(2,0);let id=drops(3,1)
+  gl.uniform1f(u.clock,T%3600);gl.uniform2f(u.scale,2*focal/w,2*focal/h)
+  gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.right,right);gl.uniform3fv(u.up,up);gl.uniform3fv(u.dir,dir)
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+  gl.depthMask(false)
+  ext.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP,0,4,pref.quality===3?1536:960)
+  ext.vertexAttribDivisorANGLE(id,0);gl.depthMask(true);gl.disable(gl.BLEND)
+ }
+}

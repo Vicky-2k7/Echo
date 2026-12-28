@@ -20,7 +20,7 @@ function tickInjury(dt){
  soundscape(dt)
  if(P.i){P.bleed=0;return}
  if(!P.layer)for(let b of bite)if(!S[b.id]&&hypot(x-b.u,y-b.v)<.32&&air<.08&&hurt<=0){
-  S[b.id]=true;things=things.filter(t=>t.id!==b.id)
+  impacts.fracture(b.u,b.v,.09,b.id);S[b.id]=true;things=things.filter(t=>t.id!==b.id)
   spatial(3450,.28,.38,b.u,b.v,true);damage(12,'An untreated cut stopped you.');note('Ouch!  •  Cut foot   /   Bag → Bandage',4);save();break
  }
  if(P.bleed>0){

@@ -47,7 +47,7 @@ function landscape(t){
  for(let j=0;j<6;j++)oval(ctx,'#c5dbd112',u+sin(t*.13+j)*W*.24,v+j*H*.016,W*.36,H*.03)
  rainFX(t,90)
 }
-function rainFX(t,n){ctx.strokeStyle='#e3f3fa55';ctx.lineWidth=.7;ctx.beginPath();for(let j=0;j<n;j++){let u=(j*137-t*47+W*10000)%W,v=(j*311+t*310)%H;ctx.moveTo(u,v);ctx.lineTo(u-3,v+14)}ctx.stroke()}
+function rainFX(t,n){if(active&&coast.rain())return;ctx.strokeStyle='#e3f3fa55';ctx.lineWidth=.7;ctx.beginPath();for(let j=0;j<n;j++){let u=(j*137-t*47+W*10000)%W,v=(j*311+t*310)%H;ctx.moveTo(u,v);ctx.lineTo(u-3,v+14)}ctx.stroke()}
 const colors={grass:[72,98,58],sand:[181,146,100],wood:[108,76,50],stone:[99,97,89],water:[44,111,125],mud:[91,73,47]}
 function floorPixels(mid,f,ca,sa,tail,light){
  let n=0

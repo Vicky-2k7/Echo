@@ -661,3 +661,47 @@ try{
  ok(mode==='final'&&$('panel').textContent.includes('Three voices laugh'),'all passenger records change the epilogue')
  console.error('DIRECTOR TOTAL '+count)
 }catch(e){console.error('FAILED DIRECTOR '+e.stack)}
+
+// Rendering must be independent of game progress. Exercise the real settings,
+// scene changes, optional wetness and safety fallback, then leave a clean menu.
+try{
+ const restore=clone(pref)
+ replay(2);play();pauseGame();click('Settings')
+ for(let name of ['adaptive','stats','foliage','shafts','wet']){
+  let input=$('p-'+name),val=!!pref[name]
+  input.checked=!val;input.oninput()
+  ok(pref[name]===!val&&JSON.parse(localStorage.getItem(slot)).prefs[name]===!val,'saved graphics switch '+name)
+  input.checked=val;input.oninput()
+ }
+ click('Done')
+ pref.adaptive=true;pref.quality=2;pref.fps=30;layout()
+ let width=W
+ pacing.reset()
+ for(let j=0;j<50;j++)pacing.tick(1000+50*j,48)
+ ok(W===width&&pacing.scale()<1,'schedule smaller scene without clearing the displayed frame')
+ pacing.prepare();render()
+ ok(W<width&&$('paper').width===1080&&$('hud').clientWidth===innerWidth,'adaptive scene preserves map and touch extent')
+ for(let j=0;j<=700;j++)pacing.tick(4000+j*33.33,5)
+ pacing.prepare();ok(W===width,'recover resolution after sustained headroom')
+ pref.adaptive=false;pref.quality=3;layout();render()
+ ok(coast.diagnostics().vertices>0&&!coast.diagnostics().error&&climate.exposure()===1,'Ultra street geometry and surface exposure')
+ let wet=$('c').toDataURL();pref.wet=false;render()
+ ok(wet!==$('c').toDataURL(),'rain surface material affects final pixels')
+ pref.wet=true;pref.quality=2;layout();render()
+ S.medic=S.port=S.rx=true;at('gate')
+ ok(!maze[3][14]&&impacts.count()===22,'chains release and collision opens together')
+ for(let j=0;j<100;j++)impacts.tick(.025)
+ ok(!impacts.count()&&!maze[3][14],'gate fragments settle without blocking progression')
+ replay(8);play();pose(8.2,12.8);impacts.step(terrain(x,y));render()
+ ok(impacts.count()===1,'channel water takes a footprint')
+ replay(4);play();ok(!impacts.count(),'contact pool clears on island switch')
+ ok(campModels[0][0].length>campModels[1][0].length&&campModels[1][0].length>10,'two authored shelter LODs')
+ replay(1);play();render();let frame=$('c').toDataURL()
+ pref.foliage=false;render()
+ ok(frame!==$('c').toDataURL(),'foliage budget can change within a chapter')
+ S.box=true;sail(2);pilot(.05)
+ ok(Number.isFinite(sea.roll+sea.heave)&&sea.heave!==0&&sea.z===0,'idle skiff follows the waves without travelling')
+ stopSea();click('Return to shore')
+ Object.assign(pref,restore);layout();home()
+ console.error('PRESENTATION TOTAL '+count)
+}catch(e){console.error('FAILED PRESENTATION '+e.stack)}

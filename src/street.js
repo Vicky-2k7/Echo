@@ -56,7 +56,7 @@ function streetUse(t){
  if(t.id==='gate'){
   if(streetCount()<3){textPage('The gate is chained',streetGoal()[1]);return true}
   delete S.pin;S.box=true;for(let [id] of caches)delete P.bag[id]
-  give('key');collect(t);maze[3][14]=0;add('boat',14,1,'Escape by skiff','boat')
+  give('key');collect(t);maze[3][14]=0;impacts.fracture(14.5,3.93,.76,'gate');add('boat',14,1,'Escape by skiff','boat')
   award('Last ferry');raiseAlarm();save();note('Gate open · Run north to the skiff!',5);return true
  }
  const row=caches.find(r=>r[0]===t.id)

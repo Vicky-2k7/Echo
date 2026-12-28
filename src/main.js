@@ -61,7 +61,7 @@ function frame(now){
  // Anchor to the previous deadline so a 24/30 cap works on 60/90/120 Hz.
  nextFrame=(nextFrame&&now-nextFrame<period*.8?nextFrame:now)+period
  let dt=limit((now-last)/1000,0,.095);last=now;elapsed+=dt
- if(active){let start=performance.now();while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
+ if(active){let start=performance.now();pacing.prepare();while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
  render();if(now>uiClock){hud();uiClock=now+95}
  if(active)pacing.tick(now,performance.now()-start)}
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()

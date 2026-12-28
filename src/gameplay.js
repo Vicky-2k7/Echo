@@ -48,7 +48,7 @@ function interact(){
  if(id==='negative'){give('kit');collect(t);if(reverseCount()===10)award('The missing passenger');return journal('The missing passenger','In the negative, the girl on the dock has two shadows. One boards the skiff without her. A sealed medical kit lies under the frame.')}
  if(P.i===2&&streetUse(t))return
  if(P.i>=3&&chapterUse(t))return
- if(t.kind=='hazard'){collect(t);note('Sharp debris cleared');return}
+ if(t.kind=='hazard'){impacts.fracture(t.u,t.v,.08,t.id);collect(t);note('Sharp debris cleared');return}
  if(id=='fallen'){if(!P.bag.bandage&&!P.bag.kit)return note('A bandage or kit is needed. Search the west beach.')
  give(P.bag.bandage?'bandage':'kit',-1);rescue.carry=true;collect(t);panic=40;return note('Carry them back to the skiff.')}
  if(id=='boat'){

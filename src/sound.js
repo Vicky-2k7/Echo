@@ -14,6 +14,7 @@ function sound(hz,dur=.25,vol=.1,end=40,pan=0,rustle=false){
  o.start(n);o.stop(n+dur)
 }
 function footstep(surface){
+ impacts.step(surface)
  if(!P.i&&master){
  let side=stepIndex%2?1:-1
  sound(1260+Math.random()*1050,.114,.057,70,side*.27,true)

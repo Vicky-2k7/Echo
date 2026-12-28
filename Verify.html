@@ -84,7 +84,7 @@ if(!pref.camera)pref.camera=208
 if(pref.follow===undefined)pref.follow=true
 let P,x,y,a,pitch=0,g,active=false,mode='launch',air=0,stun=0,cool=0,pace=0,walk=0,side=0,forward=0,blink=0,low=false,grace=0,torch=false,noise=0,toast='',ttl=0,stamp=0,fade=0,gesture=0,actionName='',storm=0,panic=0,rescue=null,busy=false
 function fresh(i=0){return {i,x:14.5,y:21.5,a:-pi/2,layer:0,health:100,stamina:100,injury:0,battery:85,bag:{bandage:1},worlds:{},time:35,unlocked:i,read:[],checkpoint:[14.5,21.5,0],seed:Math.random()*9999}}
-function store(){try{let s=JSON.stringify(db);localStorage.setItem(slot,s);localStorage.setItem(slot+'.bak',s);stored=true}catch{stored=false;note('Storage blocked • keep this page open')}}
+function store(){try{db.prefs=pref;let s=JSON.stringify(db);localStorage.setItem(slot,s);localStorage.setItem(slot+'.bak',s);stored=true}catch{stored=false;note('Storage blocked • keep this page open')}}
 function save(){if(P&&!rescue&&db.run===P){Object.assign(P,{x,y,a});store()}}
 function award(n){if(P?.practice)return;if(!db.awards.includes(n)){db.awards.push(n);store()}}
 function note(s,d=3){toast=s;ttl=d}
@@ -1323,7 +1323,7 @@ function chapterUse(t){
  case 'log':milestone(t,'Survey notes','“Keep low. The Listener only hears impacts. Our picks rang like bells until the glass answered in my mother’s voice.”');break
  case 'face':if(P.bag.rope&&P.stamina>=30)climb(t);else wait();break
  case 'seam':if(!S.face)wait();else{bellAt(21.5,5.5,.3);milestone(t,'Resonance','A second seam answers in the east ravine. Mara taught the stone to remember each voice. Walk softly.')};break
- case 'quartz':if(!S.seam)wait();else passage(t,'An echo trapped in the quartz speaks Iri’s call sign. Her last camp is across the channel.');break
+ case 'quartz':if(!S.seam)wait();else{impacts.fracture(t.u,t.v,.73,'quartz');passage(t,'An echo trapped in the quartz speaks Iri’s call sign. Her last camp is across the channel.')}break
  case 'spare':milestone(t,'Ceramic fuse','The fuse fits the field radio in the west tent. The drone follows anyone it sees in the open.');break
  case 'radio':if(!S.spare)wait();else receiver(t);break
  case 'source':if(!S.radio)wait();else passage(t,'A recorder under the tarp is still running. Iri saw a second figure in her photograph and sent the negative to the next island.');break
@@ -2140,6 +2140,7 @@ function sound(hz,dur=.25,vol=.1,end=40,pan=0,rustle=false){
  o.start(n);o.stop(n+dur)
 }
 function footstep(surface){
+ impacts.step(surface)
  if(!P.i&&master){
  let side=stepIndex%2?1:-1
  sound(1260+Math.random()*1050,.114,.057,70,side*.27,true)
@@ -2546,11 +2547,121 @@ const swell=(()=>{
  return {paint,step,height,at}
 })()
 
+// Short-lived contact responses live on the current collision map. They never
+// enter the objective or save data and cannot deal damage or obstruct a path.
+const impacts=(()=>{
+ let fragments=[],ripples=[],map=null
+ function reset(){
+  map=maze;fragments.length=ripples.length=0
+ }
+ function fracture(u,v,z,kind){
+  if(map!==maze)reset()
+  let gate=kind==='gate'
+  for(let i=0;i<(gate?22:12);i++){
+   let r=2.399*i,s=.31+.66*climate.noise(i,7)
+   fragments.push({u,v,z,dx:cos(r)*s,dy:sin(r)*s,dz:.53+s,bounces:0,age:0,spin:i,
+    size:gate?.045:kind==='quartz'?.055:.029,color:gate?i%3?0x7d6350:0xe9bc76:kind==='quartz'?0x77cce8:0xb8dfe6})
+  }
+  if(fragments.length>36)fragments.splice(0,fragments.length-36)
+ }
+ function step(surface){
+  if(map!==maze)reset()
+  if(surface!=='water'||P.layer)return
+  ripples.push([x,y,P.time])
+  if(ripples.length>6)ripples.shift()
+ }
+ function tick(dt){
+  if(map!==maze)return reset()
+  for(let i=fragments.length-1;i>=0;i--){
+   let f=fragments[i]
+   f.age+=dt;f.dz-=5.3*dt
+   if(!wall(f.u+f.dx*dt,f.v+f.dy*dt)){f.u+=f.dx*dt;f.v+=f.dy*dt}
+   else{f.dx*=-.24;f.dy*=-.24}
+   f.z+=f.dz*dt
+   if(f.z<.022){
+    f.z=.022;f.dz=f.bounces<2?-.29*f.dz:0;f.bounces++;f.dx*=.59;f.dy*=.59
+   }
+   if(f.age>2.2)fragments.splice(i,1)
+  }
+  while(ripples.length&&P.time-ripples[0][2]>1.45)ripples.shift()
+ }
+ function draw(tri){
+  if(map!==maze)return
+  for(let f of fragments){
+   let r=f.spin+.9*f.spin*min(.76,f.age),s=f.size*min(1,(2.2-f.age)*2),dx=s*cos(r),dy=s*sin(r)
+   tri([f.u-dx,f.v-dy,f.z],[f.u+dx,f.v+dy,f.z],[f.u+dy,f.v-dx,f.z+(f.bounces?0:s)],f.color,1.65)
+  }
+  for(let [u,v,t] of ripples){
+   let age=P.time-t,r=.08+.45*age,dr=.034*max(0,1-age/1.45)
+   for(let i=0;i<20;i++){
+    let a=pi*.1*i
+    tri([u+r*cos(a),v+r*sin(a),.028],[u+r*cos(a+.27),v+r*sin(a+.27),.028],[u+(r+dr)*cos(a),v+(r+dr)*sin(a),.028],0x96dbdd)
+   }
+  }
+ }
+ return {fracture,step,draw,tick,count:()=>map===maze?fragments.length+ripples.length:0}
+})()
+
+// A fixed-size set of rain ribbons. A single GPU draw advances every drop from
+// its seed. Hardware without instancing keeps the lighter Canvas streaks.
+function rainProgram(gl){
+ let ext=gl.getExtension('ANGLE_instanced_arrays')
+ if(!ext)return null
+ const program=gl.createProgram()
+ for(let [type,src] of [[gl.VERTEX_SHADER,`
+  attribute vec3 seed;
+  attribute vec2 corner;
+  uniform vec3 eye,right,up,dir;
+  uniform vec2 scale;
+  uniform float clock;
+  varying float density;
+  void main(){
+   float t=clock*(.58+.48*seed.z);
+   vec3 p=vec3(mod(seed.xy*12.-eye.xy+vec2(.62*t,-.31*t),12.)-6.,mod(seed.z*13.-t*6.,6.)-eye.z);
+   p+=right*corner.x*.0035+vec3(-.032,.016,.15)*corner.y;
+   float z=dot(p,dir);
+   density=(.13+.18*seed.x)*smoothstep(.21,1.4,z)*(1.-smoothstep(4.,7.,z));
+   gl_Position=vec4(dot(p,right)*scale.x,dot(p,up)*scale.y,z*1.002-.13,z);
+  }`],[gl.FRAGMENT_SHADER,`
+  precision mediump float;
+  varying float density;
+  void main(){gl_FragColor=vec4(.74,.87,.94,density);}
+ `]]){
+  let shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader)
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))return null
+  gl.attachShader(program,shader);gl.deleteShader(shader)
+ }
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
+ function buffer(name,data){
+  let buf=gl.createBuffer(),id=gl.getAttribLocation(program,name)
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+  return (size,divisor)=>{
+   gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(id)
+   gl.vertexAttribPointer(id,size,gl.FLOAT,false,0,0);ext.vertexAttribDivisorANGLE(id,divisor)
+   return id
+  }
+ }
+ let drops=buffer('seed',Float32Array.from({length:4608},(_,i)=>((i*1297%4603)*1567%4591)/4591))
+ let strip=buffer('corner',new Float32Array([-1,0,1,0,-1,1,1,1]))
+ let u={}
+ for(let k of ['clock','scale','eye','right','up','dir'])u[k]=gl.getUniformLocation(program,k)
+ return (w,h,focal,T,eye,right,up,dir)=>{
+  gl.useProgram(program);strip(2,0);let id=drops(3,1)
+  gl.uniform1f(u.clock,T%3600);gl.uniform2f(u.scale,2*focal/w,2*focal/h)
+  gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.right,right);gl.uniform3fv(u.up,up);gl.uniform3fv(u.dir,dir)
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+  gl.depthMask(false)
+  ext.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP,0,4,pref.quality===3?1536:960)
+  ext.vertexAttribDivisorANGLE(id,0);gl.depthMask(true);gl.disable(gl.BLEND)
+ }
+}
+
 // pacing
 // Adjust pixel count at a frame boundary. Simulation, touch coordinates, DOM and
 // the high-resolution field journal never use the internal render scale.
 const pacing=(()=>{
- let quality=-1,goal=0,scale=1,count=0,clock=0,sum=0,over=0,under=0
+ let pending=false,quality=-1,goal=0,scale=1,count=0,clock=0,sum=0,over=0,under=0
  let lastWidth=0,lastHeight=0,rate=0,node
  function reset(){
   count=sum=over=under=clock=0
@@ -2584,9 +2695,11 @@ const pacing=(()=>{
   let lo=[.78,.64,.54,.51][quality],next=scale
   if(over>=2)next=max(lo,scale-(spent>budget*1.35?.18:.09))
   if(under>=5)next=min(1,scale+.075)
-  if(abs(next-scale)>.01){scale=next;over=under=0;resize()}
+  if(abs(next-scale)>.01){scale=next;over=under=0;pending=true}
  }
- return {tick,width,reset,scale:()=>scale,rate:()=>rate}
+ // Clearing a canvas after drawing it causes a black refresh on a scale change.
+ function prepare(){if(pending){pending=false;resize()}}
+ return {tick,width,reset,prepare,scale:()=>scale,rate:()=>rate}
 })()
 
 // render
@@ -2639,7 +2752,7 @@ function landscape(t){
  for(let j=0;j<6;j++)oval(ctx,'#c5dbd112',u+sin(t*.13+j)*W*.24,v+j*H*.016,W*.36,H*.03)
  rainFX(t,90)
 }
-function rainFX(t,n){ctx.strokeStyle='#e3f3fa55';ctx.lineWidth=.7;ctx.beginPath();for(let j=0;j<n;j++){let u=(j*137-t*47+W*10000)%W,v=(j*311+t*310)%H;ctx.moveTo(u,v);ctx.lineTo(u-3,v+14)}ctx.stroke()}
+function rainFX(t,n){if(active&&coast.rain())return;ctx.strokeStyle='#e3f3fa55';ctx.lineWidth=.7;ctx.beginPath();for(let j=0;j<n;j++){let u=(j*137-t*47+W*10000)%W,v=(j*311+t*310)%H;ctx.moveTo(u,v);ctx.lineTo(u-3,v+14)}ctx.stroke()}
 const colors={grass:[72,98,58],sand:[181,146,100],wood:[108,76,50],stone:[99,97,89],water:[44,111,125],mud:[91,73,47]}
 function floorPixels(mid,f,ca,sa,tail,light){
  let n=0
@@ -3617,7 +3730,7 @@ function tileScene(){
  for(let c of cells){
  let n=c.count*6
  c.data=scene.subarray(c.first*6,c.offset)
- if(!gpu&&(P.i>=3||P.layer===3)){
+ if(!gpu&&(!fast||pref.quality<2)&&(P.i>=3||P.layer===3)){
   const heat=new Float32Array(n/18)
   for(let t=0;t<n;t+=18)for(let [u,v,z] of sites.lamps){
    let dx=c.data[t]-u,dy=c.data[t+1]-v,dz=c.data[t+2]-z
@@ -3953,7 +4066,7 @@ function setupGPU(){
  }
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('link')
  locations={};attrs=['pos','col'].map(n=>gl.getAttribLocation(prog,n));capacity=0;shadowTex=grainTex=normalTex=irradiance=reflection=null
- gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);stat=gl.createBuffer();dyn=gl.createBuffer();program=prog;gpu=gl
+ gpuWeather=rainProgram(gl);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);stat=gl.createBuffer();dyn=gl.createBuffer();program=prog;gpu=gl
  }catch(e){console.warn(e)}
 }
 // Store the local light field in one texture at floor, lamp and roof height.
@@ -4039,8 +4152,12 @@ function drawGPU(moving,rebuild){
   try{pass(true,false)}finally{eye[2]*=-1;dir[2]*=-1;up[2]*=-1}
  }
  pass(false,!!showMirror)
+ let outdoors=!P.layer&&!inside()&&(P.i<3||echo.indoors<.25)
+ raining=!!(gpuWeather&&pref.quality>=2&&mode!=='outfit'&&outdoors&&
+  (P.i===2?(x>9&&x<20||y>11&&y<13):P.i===8||rain()||during('squall')))
+ if(raining){gpuWeather(w,h,focal,T,eye,right,up,dir);gl.useProgram(program)}
 }
-let urban,arch
+let urban,arch,gpuWeather=null,raining=false
 function glowWorld(u,v,z,size,color){
  let delta=sub([u,v,z],eye),d=dot(delta,dir)
  if(d<.32||!watcher.clear(x,y,u,v))return
@@ -4078,9 +4195,11 @@ function draw(){
 
  let rebuild=false,studio=mode==="outfit"
  if(!canvas){canvas=document.createElement('canvas');setupGPU();if(!gpu){canvas=document.createElement('canvas');context=canvas.getContext('2d')}}
- if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=new Float32Array(w*h);surfaceIDs=new Uint32Array(w*h)}}
+ if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=surfaceIDs=null}}
  let style=pref.quality+4*Number(pref.foliage)
- if(layer!==maze||meshKey!==style){meshKey=style;batch=[];seed=164;if(below)roomStone(box,rand);else if(town)urban.still();else if(forest)arch.grove();else if(far)arch.still();else terrainMesh();landforms(tri,box,quad,ellipse,rand);scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
+ if(layer!==maze||meshKey!==style){meshKey=style;batch=[]
+ if(fast)fast.scene=null
+ seed=164;if(below)roomStone(box,rand);else if(town)urban.still();else if(forest)arch.grove();else if(far)arch.still();else terrainMesh();landforms(tri,box,quad,ellipse,rand);scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
  wetness=pref.wet&&!studio?climate.exposure():0
  T=P.time;light=.28+.77*day();haze=(rain()?.039:.019)*(inside()?.65:1)
  if(below){light=.89;haze=.041}
@@ -4125,10 +4244,12 @@ function draw(){
  rect(ctx,grad,0,0,w,h);focal=h*.93
  }
  batch=[];if(below)roomRecord(box);else if(!studio)storyMeshes(box,T,quad);if(town)urban.moving(T);else if(forest){arch.forestMotion(T);if(panic>0)keeper()}else if(far)arch.moving(T);else if(!studio&&!below)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
+ if(!studio)impacts.draw(tri)
  if(gpu&&!gpu.isContextLost())drawGPU(movingVertices(),rebuild)
  else if(context){
   usingWasm=accelerate()
   if(!usingWasm){
+  if(!zbuf){zbuf=new Float32Array(w*h);surfaceIDs=new Uint32Array(w*h)}
   if(pref.quality<2)image.data.fill(0)
   faceCount=0;zbuf.fill(0);drawTiles();drawSoftware(movingVertices())
   if(pref.quality>=2)resolveLight()
@@ -4179,7 +4300,7 @@ function draw(){
  if(!studio&&!inside()&&!town&&!(far&&echo.indoors>.5)){
   let az=-1.27-a,px=far?w/2+focal*Math.tan(az):w*.72
   let py=far?h/2+focal*(Math.tan(tilt)-.19):(.5*h+focal*Math.tan(tilt))*.69
-  if(cos(az)>.24)climate.shafts(ctx,w,h,px,py,(1-climate.exposure()*.78)*(far?P.i===7?.82:.33:.53*day()),T)
+  if(cos(az)>.24)climate.shafts(ctx,w,h,far?px:w*(.5+.48*sin(-1.13-a)),py,(1-climate.exposure()*.78)*(far?P.i===7?.82:.33:.53*day()),T)
  }
  if(!studio){if(!below)storyFX();worldTrail((u,v,z)=>{let q=sub([u,v,z],eye),d=dot(q,dir);return [w*.5+focal*dot(q,right)/d,h*.5-focal*dot(q,up)/d,d]})}
  let vignette=ctx.createRadialGradient(w*.5,h*.49,h*.22,w*.5,h*.49,w*.58)
@@ -4192,7 +4313,7 @@ function asset(){
  let before=batch;batch=[];explorer(0,0,pi/2,true)
  let raw=batch;batch=before;return raw
 }
-return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok,arena:fast?.api.memory.buffer.byteLength||0}),mode:()=>gpu?'webgl':usingWasm?'wasm':'software'}
+return {draw,asset,rain:()=>!!gpu&&raining,diagnostics:()=>({error:gpu?gpu.getError():0,rain:!!gpu&&raining,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok,arena:fast?.api.memory.buffer.byteLength||0}),mode:()=>gpu?'webgl':usingWasm?'wasm':'software'}
 })()
 
 // injury
@@ -4218,7 +4339,7 @@ function tickInjury(dt){
  soundscape(dt)
  if(P.i){P.bleed=0;return}
  if(!P.layer)for(let b of bite)if(!S[b.id]&&hypot(x-b.u,y-b.v)<.32&&air<.08&&hurt<=0){
-  S[b.id]=true;things=things.filter(t=>t.id!==b.id)
+  impacts.fracture(b.u,b.v,.09,b.id);S[b.id]=true;things=things.filter(t=>t.id!==b.id)
   spatial(3450,.28,.38,b.u,b.v,true);damage(12,'An untreated cut stopped you.');note('Ouch!  •  Cut foot   /   Bag → Bandage',4);save();break
  }
  if(P.bleed>0){
@@ -4376,7 +4497,7 @@ function damage(d,why){
 function update(dt){
  if(innerWidth<innerHeight)return pauseGame()
  easeLook(dt)
- P.time+=dt;let below=P.layer===3;if(!below)directEvents(dt);stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
+ P.time+=dt;impacts.tick(dt);let below=P.layer===3;if(!below)directEvents(dt);stun-=dt;grace-=dt;cool-=dt;gesture-=dt;ttl-=dt;hurt-=dt;blink-=dt;eventIn-=dt;panic-=dt;huntIn-=dt
  if(!below&&P.i<2&&eventIn<=0){eventIn=2+Math.random()*6;ambience()}
  if(P.i>=2){if(P.i===2)panic=0;huntIn=20}
  else if(!P.i&&huntIn<0&&grace<=0)watcher.wake()
@@ -4482,7 +4603,7 @@ function streetUse(t){
  if(t.id==='gate'){
   if(streetCount()<3){textPage('The gate is chained',streetGoal()[1]);return true}
   delete S.pin;S.box=true;for(let [id] of caches)delete P.bag[id]
-  give('key');collect(t);maze[3][14]=0;add('boat',14,1,'Escape by skiff','boat')
+  give('key');collect(t);maze[3][14]=0;impacts.fracture(14.5,3.93,.76,'gate');add('boat',14,1,'Escape by skiff','boat')
   award('Last ferry');raiseAlarm();save();note('Gate open · Run north to the skiff!',5);return true
  }
  const row=caches.find(r=>r[0]===t.id)
@@ -4689,7 +4810,7 @@ function interact(){
  if(id==='negative'){give('kit');collect(t);if(reverseCount()===10)award('The missing passenger');return journal('The missing passenger','In the negative, the girl on the dock has two shadows. One boards the skiff without her. A sealed medical kit lies under the frame.')}
  if(P.i===2&&streetUse(t))return
  if(P.i>=3&&chapterUse(t))return
- if(t.kind=='hazard'){collect(t);note('Sharp debris cleared');return}
+ if(t.kind=='hazard'){impacts.fracture(t.u,t.v,.08,t.id);collect(t);note('Sharp debris cleared');return}
  if(id=='fallen'){if(!P.bag.bandage&&!P.bag.kit)return note('A bandage or kit is needed. Search the west beach.')
  give(P.bag.bandage?'bandage':'kit',-1);rescue.carry=true;collect(t);panic=40;return note('Carry them back to the skiff.')}
  if(id=='boat'){
@@ -5283,7 +5404,7 @@ function frame(now){
  // Anchor to the previous deadline so a 24/30 cap works on 60/90/120 Hz.
  nextFrame=(nextFrame&&now-nextFrame<period*.8?nextFrame:now)+period
  let dt=limit((now-last)/1000,0,.095);last=now;elapsed+=dt
- if(active){let start=performance.now();while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
+ if(active){let start=performance.now();pacing.prepare();while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
  render();if(now>uiClock){hud();uiClock=now+95}
  if(active)pacing.tick(now,performance.now()-start)}
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()
@@ -5967,5 +6088,49 @@ try{
  ok(mode==='final'&&$('panel').textContent.includes('Three voices laugh'),'all passenger records change the epilogue')
  console.error('DIRECTOR TOTAL '+count)
 }catch(e){console.error('FAILED DIRECTOR '+e.stack)}
+
+// Rendering must be independent of game progress. Exercise the real settings,
+// scene changes, optional wetness and safety fallback, then leave a clean menu.
+try{
+ const restore=clone(pref)
+ replay(2);play();pauseGame();click('Settings')
+ for(let name of ['adaptive','stats','foliage','shafts','wet']){
+  let input=$('p-'+name),val=!!pref[name]
+  input.checked=!val;input.oninput()
+  ok(pref[name]===!val&&JSON.parse(localStorage.getItem(slot)).prefs[name]===!val,'saved graphics switch '+name)
+  input.checked=val;input.oninput()
+ }
+ click('Done')
+ pref.adaptive=true;pref.quality=2;pref.fps=30;layout()
+ let width=W
+ pacing.reset()
+ for(let j=0;j<50;j++)pacing.tick(1000+50*j,48)
+ ok(W===width&&pacing.scale()<1,'schedule smaller scene without clearing the displayed frame')
+ pacing.prepare();render()
+ ok(W<width&&$('paper').width===1080&&$('hud').clientWidth===innerWidth,'adaptive scene preserves map and touch extent')
+ for(let j=0;j<=700;j++)pacing.tick(4000+j*33.33,5)
+ pacing.prepare();ok(W===width,'recover resolution after sustained headroom')
+ pref.adaptive=false;pref.quality=3;layout();render()
+ ok(coast.diagnostics().vertices>0&&!coast.diagnostics().error&&climate.exposure()===1,'Ultra street geometry and surface exposure')
+ let wet=$('c').toDataURL();pref.wet=false;render()
+ ok(wet!==$('c').toDataURL(),'rain surface material affects final pixels')
+ pref.wet=true;pref.quality=2;layout();render()
+ S.medic=S.port=S.rx=true;at('gate')
+ ok(!maze[3][14]&&impacts.count()===22,'chains release and collision opens together')
+ for(let j=0;j<100;j++)impacts.tick(.025)
+ ok(!impacts.count()&&!maze[3][14],'gate fragments settle without blocking progression')
+ replay(8);play();pose(8.2,12.8);impacts.step(terrain(x,y));render()
+ ok(impacts.count()===1,'channel water takes a footprint')
+ replay(4);play();ok(!impacts.count(),'contact pool clears on island switch')
+ ok(campModels[0][0].length>campModels[1][0].length&&campModels[1][0].length>10,'two authored shelter LODs')
+ replay(1);play();render();let frame=$('c').toDataURL()
+ pref.foliage=false;render()
+ ok(frame!==$('c').toDataURL(),'foliage budget can change within a chapter')
+ S.box=true;sail(2);pilot(.05)
+ ok(Number.isFinite(sea.roll+sea.heave)&&sea.heave!==0&&sea.z===0,'idle skiff follows the waves without travelling')
+ stopSea();click('Return to shore')
+ Object.assign(pref,restore);layout();home()
+ console.error('PRESENTATION TOTAL '+count)
+}catch(e){console.error('FAILED PRESENTATION '+e.stack)}
 
 </script></html>

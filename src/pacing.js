@@ -1,7 +1,7 @@
 // Adjust pixel count at a frame boundary. Simulation, touch coordinates, DOM and
 // the high-resolution field journal never use the internal render scale.
 const pacing=(()=>{
- let quality=-1,goal=0,scale=1,count=0,clock=0,sum=0,over=0,under=0
+ let pending=false,quality=-1,goal=0,scale=1,count=0,clock=0,sum=0,over=0,under=0
  let lastWidth=0,lastHeight=0,rate=0,node
  function reset(){
   count=sum=over=under=clock=0
@@ -35,7 +35,9 @@ const pacing=(()=>{
   let lo=[.78,.64,.54,.51][quality],next=scale
   if(over>=2)next=max(lo,scale-(spent>budget*1.35?.18:.09))
   if(under>=5)next=min(1,scale+.075)
-  if(abs(next-scale)>.01){scale=next;over=under=0;resize()}
+  if(abs(next-scale)>.01){scale=next;over=under=0;pending=true}
  }
- return {tick,width,reset,scale:()=>scale,rate:()=>rate}
+ // Clearing a canvas after drawing it causes a black refresh on a scale change.
+ function prepare(){if(pending){pending=false;resize()}}
+ return {tick,width,reset,prepare,scale:()=>scale,rate:()=>rate}
 })()

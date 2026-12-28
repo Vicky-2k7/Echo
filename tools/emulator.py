@@ -14,9 +14,9 @@ def connect():
     adb("forward","tcp:9222","localabstract:webview_devtools_remote_"+pid)
     for _ in range(60):
         try:
-            target=json.load(urllib.request.urlopen("http://127.0.0.1:9222/json",timeout=2))[0]
-            if target.get("url","") in ("","about:blank"): raise RuntimeError("Waiting for main document")
-            print("Connected",target.get("title"),target.get("url","")[:60])
+            targets=json.load(urllib.request.urlopen("http://127.0.0.1:9222/json",timeout=2))
+            target=next((item for item in targets if item.get('title')=='Undertow'), targets[0])
+            print("Connected to WebView",target.get("title"))
             return websocket.create_connection(target["webSocketDebuggerUrl"], suppress_origin=True, timeout=45)
         except Exception as error:
             fail = error
@@ -58,6 +58,7 @@ def run():
     assert "emulator-" in adb("get-serialno").decode()
     adb("shell","settings","put","system","screen_off_timeout", "1800000")
     adb("shell","settings","put","system","accelerometer_rotation","0")
+    adb("shell","settings","put","secure","immersive_mode_confirmations","confirmed")
     adb("shell","settings","put","system","user_rotation","1")
     adb("shell","wm","density","280")
     adb("shell","input","keyevent","KEYCODE_WAKEUP")

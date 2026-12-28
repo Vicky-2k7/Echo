@@ -75,7 +75,7 @@ function chapterUse(t){
  case 'log':milestone(t,'Survey notes','“Keep low. The Listener only hears impacts. Our picks rang like bells until the glass answered in my mother’s voice.”');break
  case 'face':if(P.bag.rope&&P.stamina>=30)climb(t);else wait();break
  case 'seam':if(!S.face)wait();else{bellAt(21.5,5.5,.3);milestone(t,'Resonance','A second seam answers in the east ravine. Mara taught the stone to remember each voice. Walk softly.')};break
- case 'quartz':if(!S.seam)wait();else passage(t,'An echo trapped in the quartz speaks Iri’s call sign. Her last camp is across the channel.');break
+ case 'quartz':if(!S.seam)wait();else{impacts.fracture(t.u,t.v,.73,'quartz');passage(t,'An echo trapped in the quartz speaks Iri’s call sign. Her last camp is across the channel.')}break
  case 'spare':milestone(t,'Ceramic fuse','The fuse fits the field radio in the west tent. The drone follows anyone it sees in the open.');break
  case 'radio':if(!S.spare)wait();else receiver(t);break
  case 'source':if(!S.radio)wait();else passage(t,'A recorder under the tarp is still running. Iri saw a second figure in her photograph and sent the negative to the next island.');break

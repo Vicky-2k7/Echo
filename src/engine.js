@@ -635,7 +635,7 @@ function tileScene(){
  for(let c of cells){
  let n=c.count*6
  c.data=scene.subarray(c.first*6,c.offset)
- if(!gpu&&(P.i>=3||P.layer===3)){
+ if(!gpu&&(!fast||pref.quality<2)&&(P.i>=3||P.layer===3)){
   const heat=new Float32Array(n/18)
   for(let t=0;t<n;t+=18)for(let [u,v,z] of sites.lamps){
    let dx=c.data[t]-u,dy=c.data[t+1]-v,dz=c.data[t+2]-z
@@ -971,7 +971,7 @@ function setupGPU(){
  }
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('link')
  locations={};attrs=['pos','col'].map(n=>gl.getAttribLocation(prog,n));capacity=0;shadowTex=grainTex=normalTex=irradiance=reflection=null
- gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);stat=gl.createBuffer();dyn=gl.createBuffer();program=prog;gpu=gl
+ gpuWeather=rainProgram(gl);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);stat=gl.createBuffer();dyn=gl.createBuffer();program=prog;gpu=gl
  }catch(e){console.warn(e)}
 }
 // Store the local light field in one texture at floor, lamp and roof height.
@@ -1057,8 +1057,12 @@ function drawGPU(moving,rebuild){
   try{pass(true,false)}finally{eye[2]*=-1;dir[2]*=-1;up[2]*=-1}
  }
  pass(false,!!showMirror)
+ let outdoors=!P.layer&&!inside()&&(P.i<3||echo.indoors<.25)
+ raining=!!(gpuWeather&&pref.quality>=2&&mode!=='outfit'&&outdoors&&
+  (P.i===2?(x>9&&x<20||y>11&&y<13):P.i===8||rain()||during('squall')))
+ if(raining){gpuWeather(w,h,focal,T,eye,right,up,dir);gl.useProgram(program)}
 }
-let urban,arch
+let urban,arch,gpuWeather=null,raining=false
 function glowWorld(u,v,z,size,color){
  let delta=sub([u,v,z],eye),d=dot(delta,dir)
  if(d<.32||!watcher.clear(x,y,u,v))return
@@ -1096,9 +1100,11 @@ function draw(){
 
  let rebuild=false,studio=mode==="outfit"
  if(!canvas){canvas=document.createElement('canvas');setupGPU();if(!gpu){canvas=document.createElement('canvas');context=canvas.getContext('2d')}}
- if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=new Float32Array(w*h);surfaceIDs=new Uint32Array(w*h)}}
+ if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=surfaceIDs=null}}
  let style=pref.quality+4*Number(pref.foliage)
- if(layer!==maze||meshKey!==style){meshKey=style;batch=[];seed=164;if(below)roomStone(box,rand);else if(town)urban.still();else if(forest)arch.grove();else if(far)arch.still();else terrainMesh();landforms(tri,box,quad,ellipse,rand);scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
+ if(layer!==maze||meshKey!==style){meshKey=style;batch=[]
+ if(fast)fast.scene=null
+ seed=164;if(below)roomStone(box,rand);else if(town)urban.still();else if(forest)arch.grove();else if(far)arch.still();else terrainMesh();landforms(tri,box,quad,ellipse,rand);scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
  wetness=pref.wet&&!studio?climate.exposure():0
  T=P.time;light=.28+.77*day();haze=(rain()?.039:.019)*(inside()?.65:1)
  if(below){light=.89;haze=.041}
@@ -1143,10 +1149,12 @@ function draw(){
  rect(ctx,grad,0,0,w,h);focal=h*.93
  }
  batch=[];if(below)roomRecord(box);else if(!studio)storyMeshes(box,T,quad);if(town)urban.moving(T);else if(forest){arch.forestMotion(T);if(panic>0)keeper()}else if(far)arch.moving(T);else if(!studio&&!below)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
+ if(!studio)impacts.draw(tri)
  if(gpu&&!gpu.isContextLost())drawGPU(movingVertices(),rebuild)
  else if(context){
   usingWasm=accelerate()
   if(!usingWasm){
+  if(!zbuf){zbuf=new Float32Array(w*h);surfaceIDs=new Uint32Array(w*h)}
   if(pref.quality<2)image.data.fill(0)
   faceCount=0;zbuf.fill(0);drawTiles();drawSoftware(movingVertices())
   if(pref.quality>=2)resolveLight()
@@ -1197,7 +1205,7 @@ function draw(){
  if(!studio&&!inside()&&!town&&!(far&&echo.indoors>.5)){
   let az=-1.27-a,px=far?w/2+focal*Math.tan(az):w*.72
   let py=far?h/2+focal*(Math.tan(tilt)-.19):(.5*h+focal*Math.tan(tilt))*.69
-  if(cos(az)>.24)climate.shafts(ctx,w,h,px,py,(1-climate.exposure()*.78)*(far?P.i===7?.82:.33:.53*day()),T)
+  if(cos(az)>.24)climate.shafts(ctx,w,h,far?px:w*(.5+.48*sin(-1.13-a)),py,(1-climate.exposure()*.78)*(far?P.i===7?.82:.33:.53*day()),T)
  }
  if(!studio){if(!below)storyFX();worldTrail((u,v,z)=>{let q=sub([u,v,z],eye),d=dot(q,dir);return [w*.5+focal*dot(q,right)/d,h*.5-focal*dot(q,up)/d,d]})}
  let vignette=ctx.createRadialGradient(w*.5,h*.49,h*.22,w*.5,h*.49,w*.58)
@@ -1210,5 +1218,5 @@ function asset(){
  let before=batch;batch=[];explorer(0,0,pi/2,true)
  let raw=batch;batch=before;return raw
 }
-return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok,arena:fast?.api.memory.buffer.byteLength||0}),mode:()=>gpu?'webgl':usingWasm?'wasm':'software'}
+return {draw,asset,rain:()=>!!gpu&&raining,diagnostics:()=>({error:gpu?gpu.getError():0,rain:!!gpu&&raining,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok,arena:fast?.api.memory.buffer.byteLength||0}),mode:()=>gpu?'webgl':usingWasm?'wasm':'software'}
 })()
