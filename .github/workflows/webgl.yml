@@ -1,0 +1,25 @@
+name: WebGL scene checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['Undertow.html', 'tools/webgl.py', '.github/workflows/webgl.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install --disable-pip-version-check websocket-client==1.8.0
+          python3 -u tools/webgl.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Echo-WebGL
+          path: webgl-check/
+          retention-days: 7
