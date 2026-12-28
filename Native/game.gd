@@ -202,7 +202,7 @@ func home():
  page("E C H O   /   UNDERTOW","Nine bearings lead to a chest of voices. Find Iri before the tide takes her last recording.","menu")
  if FileAccess.file_exists(checkpoint): button("Continue",restore)
  var launch=button("New voyage",start)
- if OS.is_debug_build(): trace_button(launch)
+ trace_button(launch)
  button("Settings",settings)
  button("Rescue network",beacon_menu)
 
