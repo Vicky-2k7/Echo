@@ -1,3 +1,23 @@
+# ECHO · Android 0.18 preview 15
+
+[Get Echo-native.apk](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/Echo-native.apk) · [SHA-256](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/SHA256SUMS) · [Build evidence](https://github.com/Vicky-2k7/Echo/actions/runs/52325532594) · [Acceptance gaps](docs/Native-audit.md)
+
+Install **Echo 0.18** alongside 0.17 on Android 8 or later, arm64-v8a or x86_64. This debug-signed playtest uses its own app ID and starts with a fresh save. Keep the earlier app installed to keep its progress. This build targets Android first.
+
+Choose **New voyage** for Iri's story. Tap to skip the arrival. Drag on the left to move, push to the outer ring to sprint, drag on the right to look and use the large **Use** button at a clue. **Low** crouches. Tap the map again to return. Steer left or right at sea to follow the beacon.
+
+For a quick test choose **Island practice** and pick a destination. Pause → Next island cycles through the ten starting areas. Practice saves nothing to your campaign. Pause → Settings → Touch layout and camera adjusts reach, size, handedness, view angle, gyro and vibration. Sensitivity, navigation and graphics are on the first settings screen.
+
+The native Godot project is in Native/ and Gradle packaging is in NativeAndroid/. See .github/workflows/native.yml for the export, asset checks, signing verification, emulator setup and publication commands. Rescue network requires a trusted server running rescue_server.py behind HTTPS. Public matchmaking and final visual acceptance are still open.
+
+[Android street frame](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/practice-2.png) · [Forest](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/practice-1.png) · [Settings](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/settings.png) · [Before the street label fix](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.14/practice-2.png)
+
+![Forgotten Island Android emulator](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/island.png)
+
+Android 15 software emulator samples ranged from 4.1 to 9.0 game updates per second. No physical GPU test was performed. The performance and visual targets are still open.
+
+## Archived 0.17 instructions
+
 # ECHO · 0.17 native playtest
 
 [Android APK](https://github.com/Vicky-2k7/Echo/releases/download/v0.17-preview.12/Echo-native.apk) · [Checksums](https://github.com/Vicky-2k7/Echo/releases/download/v0.17-preview.12/SHA256SUMS) · [Android CI](https://github.com/Vicky-2k7/Echo/actions/runs/52318901999) · [Known gaps](docs/Native-audit.md)

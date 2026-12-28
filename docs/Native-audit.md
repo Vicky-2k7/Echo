@@ -1,3 +1,68 @@
+# ECHO 0.18 · Android playtest evidence
+
+[Build 15](https://github.com/Vicky-2k7/Echo/actions/runs/52325532594) · [Source](https://github.com/Vicky-2k7/Echo/commit/4a6678361c0f9a4ae41f4b7577de43339eb66cee)
+
+## What changed after phone feedback
+
+The native player was using metre-like dimensions in a smaller grid. A 1.49 eye line could clear the wall mask while entering a lintel at 1.41. Mobile.EYES is now 0.97, about 1.53 m at the chosen grid scale. The actor uses 0.635 units per metre. Movement checks a circular footprint of radius 0.155 in short steps and allows sideways correction only towards an open lane. The camera keeps horizontal FOV across aspect ratios. No full vertical capsule or arbitrary slope solver is implied.
+
+Touch layout uses a floating analogue stick, an 11.5% dead zone, independent look finger, circular actions, left-handed mirror, reach and scale presets, optional gyro and vibration. The default horizontal view is 92 degrees. Move to the outer ring for sprint. Use Low for crouch. Pause to change view, open the journal or tune settings.
+
+The new surfaces.jpg is an original generated atlas of wood, moss and two fictional creature faces. Native/visage.gd attaches a sculpted surface to the neck joint. The shader moves the jaw and lights the eyes. Native/palms.gd adds multimesh leaf crowns at the first approach. The ten skies and sun angles vary. Existing island meshes, procedural rigs and audio remain in use. Three supplied clip timelines were sampled for composition, reflections, lighting and material targets. The identity of the requested pair remains uncertain. The internal concept sheet is art direction only.
+
+## Executed checks
+
+From the repository root use a disposable user data directory. The Godot scripts below were exercised locally with Godot 4.8 headless. The Android build uses 4.4.1.
+
+|Script after godot --headless --path Native -s|Result and scope|
+|---|---|
+|../tools/voyage_test.gd|Repeated passes from arrival to the last choice through ten maps and nine crossings. Feeds analogue vectors and known puzzle answers, no teleport or enemy suppression. Survivors had 24 health in these runs. Does not test unaided puzzle discovery.|
+|../tools/practice_test.gd|Synthetic taps through pause and ten rehearsals at 1280 × 664. Checkpoint contents identical after saves, restored campaign, changed all four presets and checked shadow switch.|
+|../tools/walk_test.gd|60 crossings at 15 doorway lines, both directions and 30/60 updates per second, plus initial lock check. Grid neighbours checked across ten islands. Layout checked at 32 size, reach and handedness combinations.|
+|check.gd|Both endings, loss and recovery, direct position route checks and camera axes passed.|
+|../tools/menu_test.gd and ../tools/input_check.gd|Rotation, map, pause, simultaneous synthetic move/look, four sensitivities and inversion combinations at three sizes, optional record read and reload at two seeds passed.|
+|../tools/rooms_test.gd|Six room transitions and optional discoveries passed with position setup.|
+|../tools/access_test.gd|All six room approaches, record pickups and returns passed via movement input starting at island spawn. Discovery requirements were preset.|
+|../tools/rescue_flow.gd|With a temporary SQLite database, ECHO_ISOLATED_TEST=1 and isolated XDG_DATA_HOME, walked to supplies, rejoined the mission, reached the downed player and extracted. The other client saw stage three and the campaign file stayed identical. The request came from a test client.|
+|../tools/panel_test.gd|Eight pages including the largest rescue menu at three viewport sizes passed bounds checks on Godot 4.8.|
+|netcheck.gd|Local rescue server passed. Python unittest and test_relay.py also passed including concurrent credit and offline polling.|
+|python -m unittest test_rescue|Two tests passed, including 50 consecutive rescue completions in a private temporary database with a controlled clock. Confirmed Explorer, Rescuer, Silver, Gold and Platinum thresholds, Bro recognition after three rescues and no second win on a repeated final step.|
+
+## Acceptance limits
+
+No personal playthrough on Android or physical phone test. No sustained battery, heat, presented frame rate, frame pacing or sensor measurements. No full collision-to-render survey, face close-up approval, motion capture, terrain IK, photorealistic architecture, fluid solver, seamless streaming, full tactile map, complete legacy inventory or public Discord service. Real rescue requires a trusted server, with no two-phone or public matchmaking certification. Do not rely on client-reported mission positions for competitive rewards. See Release-checklist.csv for the historical checklist and current mobile rows.
+
+## Emulator regressions
+
+[Run 13](https://github.com/Vicky-2k7/Echo/actions/runs/52322823057) reached gameplay but the fixed practice tap sequence reached Settings. Its background covered just the title. Page sizing now measures all controls after adding actions, and the test taps measured button centres and requires an entry log per island.
+
+[Run 14](https://github.com/Vicky-2k7/Echo/actions/runs/52324004213) captured each island and a complete Settings panel. The Pier Nine notice obscured the street. The next change sizes labels by camera depth, switches nearby targets to a plus sign and keeps the full action in the HUD. Boughs now follow the baked conifer positions in the forest. The ridge displacement on islands 5 and 9 starts above 1.6 grid units to preserve walking clearance.
+
+## Run 15 · Android 15 x86_64
+
+The workflow built and installed 166,525,412 bytes with APK v2 signing. SHA-256 of the downloaded build artifact matched the generated manifest. Archive integrity and packaged face, atlas and bough resources checked.
+
+`c1a6cf9547a594e171e38cb74b1a920bd86445d710511c43b3fc540272862ca3`
+
+ADB launched New voyage, tapped during arrival, swiped move and look, paused, returned home, entered practice on each island and opened Settings. The first movement changed Z from 21.5 to 20.54 and yaw from zero to –0.407 radians. The ten practice entries were each confirmed in logcat. Reviewed all ten starting frames and Settings. The street now stays visible and the Settings panel encloses the actions. The distant trees and cliffs still show angular silhouettes. These are automated emulator captures, not a personal playthrough.
+
+High preset, adaptive resolution, x86_64 software Mesa rendering. Two opening samples measured 21 updates in 5165 ms and 22 in 5252 ms. One approximately five-second sample per practice island follows. Short process-loop counts include renderer overhead. These cannot establish presented FPS, sustained stability, battery drain or phone GPU performance. The 30/60 targets remain open.
+
+|Island|Updates|Milliseconds|3D scale at sample end|
+|---|---:|---:|---:|
+|1|23|5247|0.78|
+|2|27|5063|0.66|
+|3|25|5087|0.60|
+|4|31|5015|0.55|
+|5|39|5098|0.55|
+|6|38|5055|0.55|
+|7|35|5079|0.55|
+|8|45|5005|0.55|
+|9|44|5089|0.55|
+|10|35|5050|0.55|
+
+## Archived preview 12
+
 # ECHO 0.17 · verification notes
 
 [Build 12](https://github.com/Vicky-2k7/Echo/actions/runs/52318901999) · APK SHA-256 `27ab74466f330d1c933f871a873e383c3f094138f33c1bd5248c4a899e5a527d`

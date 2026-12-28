@@ -1,131 +1,131 @@
 Request,Master prompt item,Relevant component or review location,Available evidence and bounds,Acceptance
-2.1,"Review all five previously supplied reference videos in their entirety, including the two that were not previously accessible.","docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Open for full acceptance
-2.2,"Analyse their modelling, rendering, lighting, environmental design, physics, animation and optimization techniques.","docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Open for full acceptance
-2.3,Treat their final graphical quality as the intended visual benchmark.,"docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Open for full acceptance
-2.4,Implement the relevant techniques rather than merely imitating their appearance through filters.,"docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Open for full acceptance
-2.5,Recover and reconcile every requirement from the previous graphics and gameplay master prompts.,"docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Open for full acceptance
-3.1,"Evaluate the limitations of the existing HTML, JavaScript, WebGL, WebAssembly and Android WebView architecture.","Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Open for full acceptance
-3.2,"Establish a native Godot-based 3D architecture capable of supporting the intended graphical quality, gameplay complexity and mobile performance.","Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Open for full acceptance
-3.3,"Migrate existing functionality without losing storylines, progression, puzzles, controls, saves, environments or gameplay mechanics.","Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Open for full acceptance
-3.4,"Implement scalable, modular and maintainable systems.","Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Open for full acceptance
-3.5,Prioritize Android development while maintaining compatibility with future PC releases.,"Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Open for full acceptance
-3.6,Avoid temporary architectural shortcuts that restrict future development.,"Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Open for full acceptance
-4.1,High-quality Blender assets and realistic 3D models.,"Native/ground.gdshader, water.gdshader, game.gd",Existing Explorer.glb and static island triangles. No new production assets.,Open for full acceptance
-4.2,Physically based rendering (PBR) materials.,"Native/ground.gdshader, water.gdshader, game.gd",Tiled relief and wet roughness in ground.gdshader. Full asset-specific PBR workflow pending.,Open for full acceptance
-4.3,"Detailed texture, normal, displacement and roughness mapping.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.4,Image-based lighting and HDR environment lighting.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.5,Global illumination and realistic indirect lighting.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.6,Accurate shadows and contact shadows.,"Native/ground.gdshader, water.gdshader, game.gd",Directional shadow option implemented. Contact shadows pending.,Open for full acceptance
-4.7,Screen-space and planar reflections.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.8,"Volumetric clouds, fog, smoke and lighting.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.9,Ray-marched atmospheric effects.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.10,"Realistic vegetation, forests and terrain.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.11,Natural geographical formations and environmental transitions.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.12,"Detailed buildings, interiors, abandoned settlements and ruins.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.13,"Realistic oceans, waves, shorelines and water interactions.","Native/ground.gdshader, water.gdshader, game.gd",Displaced sea and rocking skiff. No physical wake or buoyancy solver.,Open for full acceptance
-4.14,Fluid simulation and environmental wetness.,"Native/ground.gdshader, water.gdshader, game.gd",Shader roughness varies with wetness. No native fluid solver.,Open for full acceptance
-4.15,Dynamic weather and physically believable rainfall.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.16,GPU particle simulation.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.17,Realistic environmental destruction and debris physics.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.18,"HDR bloom, cinematic color grading and exposure.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.19,Anamorphic lens effects and configurable motion blur.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.20,Cinematic camera movements and transitions.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.21,Continuous world streaming and seamless exploration.,"Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-4.22,"GPU instancing, level-of-detail systems and efficient asset loading.","Native/ground.gdshader, water.gdshader, game.gd",Geometry load exercised. Rendering and reference fidelity unverified.,Open for full acceptance
-5.1,Anatomically believable character models.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.2,"Natural walking, running, crouching, jumping and climbing.","Native/Explorer.glb, game.gd","Procedural joint motion. Climbing, gait quality and IK incomplete.",Open for full acceptance
-5.3,Smooth animation transitions.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.4,Terrain-aware inverse kinematics.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.5,Realistic foot placement and body movement.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.6,Contextual interaction animations.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.7,"Believable injury, exhaustion and recovery animations.","Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.8,Natural enemy movement and environmental interactions.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-5.9,Immersive first-person and third-person camera behaviour.,"Native/Explorer.glb, game.gd",Pause toggles camera. Collision clearance uses navigation grid. Visual testing pending.,Open for full acceptance
-5.10,Cinematic character animations.,"Native/Explorer.glb, game.gd",Static mesh imported. Animation and rig pending.,Open for full acceptance
-6.1,"Hidden diaries, letters, damaged photographs and historical records.","Native/game.gd, lore.json, worlds.json","Ten optional records pass open, pause, return and reload for two seeds.",Open for full acceptance
-6.2,"Mysterious symbols, cryptic messages and incomplete maps.","Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
-6.3,"Secret passages, underground chambers and hidden locations.","Native/game.gd, lore.json, worlds.json",Six native interiors exercised by rooms_test.gd. Portal UX and manual traversal pending.,Open for full acceptance
-6.4,Interconnected mysteries spanning multiple islands.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
-6.5,"Environmental storytelling through abandoned settlements, belongings and geographical details.","Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
-6.6,Optional discoveries that meaningfully expand the storyline.,"Native/game.gd, lore.json, worlds.json",Ten field records retained and exercised by input_check.gd.,Open for full acceptance
-6.7,"Dynamic horror events influenced by player behaviour, location, weather and previous decisions.","Native/game.gd, lore.json, worlds.json","Suspense uses lantern, time, stage and wetness. Event pacing unverified.",Open for full acceptance
-6.8,Unpredictable encounters that prevent repetitive gameplay.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
-6.9,Intelligent enemy behaviour and believable environmental reactions.,"Native/game.gd, lore.json, worlds.json",One pursuer uses grid routing. Crowd and unique enemy AI outstanding.,Open for full acceptance
-6.10,Meaningful exploration beyond mandatory objectives.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
-6.11,Multiple approaches to solving mysteries and completing objectives.,"Native/game.gd, lore.json, worlds.json",Native main route currently enforces fixed order.,Open for full acceptance
-6.12,Consequences for player decisions.,"Native/game.gd, lore.json, worlds.json",Two ending functions yield different journal entries. Survivor variant untested.,Open for full acceptance
-6.13,"Immersive spatial audio, environmental sounds and psychological horror effects.","Native/game.gd, lore.json, worlds.json",Generated surface and environmental audio plus voice clips. No hardware mix test.,Open for full acceptance
-6.14,Improved replayability through varied discoveries and encounters.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Open for full acceptance
-7.1,Secure online multiplayer infrastructure.,"Native/beacon.gd, rescue_server.py",Local HTTP test and server checks only. Hosted service and full social integration pending.,Open for full acceptance
-7.2,Friend invitations and rescue requests.,"Native/beacon.gd, rescue_server.py",Local HTTP test and server checks only. Hosted service and full social integration pending.,Open for full acceptance
-7.3,Shareable rescue codes and invitation links.,"Native/beacon.gd, rescue_server.py",Pasteable invite URL and private code. Browser invite page tested on loopback. No OS deep link.,Open for full acceptance
-7.4,"Discord integration and community-based matchmaking, subject to applicable platform permissions.","Native/beacon.gd, rescue_server.py",Discord absent.,Open for full acceptance
-7.5,Optional stranger-assisted rescue missions.,"Native/beacon.gd, rescue_server.py",Local public lookup and private exclusion tested.,Open for full acceptance
-7.6,Rescue availability and mission status tracking.,"Native/beacon.gd, rescue_server.py","Availability, expiry and stage transitions passed locally.",Open for full acceptance
-7.7,"Silver, gold and other previously requested rescuer titles.","Native/beacon.gd, rescue_server.py",Thresholds implemented in profile. Full rank ladder untested.,Open for full acceptance
-7.8,"Rescuer progression, achievements and streaks.","Native/beacon.gd, rescue_server.py",Win and streak tests pass locally. Full achievements pending.,Open for full acceptance
-7.9,Friend relationships and the previously requested “Bro” designation.,"Native/beacon.gd, rescue_server.py",Three same-owner wins produce one Bro bond in test_rescue.py. Friendship graph missing.,Open for full acceptance
-7.10,Reliable synchronization and reconnection handling.,"Native/beacon.gd, rescue_server.py",Rescue flow test leaves and rejoins at stage 1. Real connection failure and phone handoff unverified.,Open for full acceptance
-7.11,"Protection against duplicate rewards, cheating and invalid mission completion.","Native/beacon.gd, rescue_server.py",Duplicate award and out-of-order steps rejected. Client-reported positions remain trusted.,Open for full acceptance
-7.12,Persistent player profiles and progression.,"Native/beacon.gd, rescue_server.py",SQLite profiles persist across calls. Device recovery untested.,Open for full acceptance
-8.1,"Low, Medium, High and Ultra graphics presets.","Native/game.gd, coast.gd",Four resolution presets and shadow toggles. Hardware verification pending.,Open for full acceptance
-8.2,Adaptive resolution and dynamic quality scaling.,"Native/game.gd, coast.gd",Two-second frame sampling adjusts viewport scale. Device profiling pending.,Open for full acceptance
-8.3,GPU instancing and geometry batching.,"Native/game.gd, coast.gd",One mesh surface per island checked. No native foliage instancing.,Open for full acceptance
-8.4,Frustum and occlusion culling.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Open for full acceptance
-8.5,Level-of-detail management.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Open for full acceptance
-8.6,Asynchronous asset loading.,"Native/game.gd, coast.gd",Synchronous loads only.,Open for full acceptance
-8.7,World and texture streaming.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Open for full acceptance
-8.8,Efficient memory allocation and resource cleanup.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Open for full acceptance
-8.9,Shader optimization.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Open for full acceptance
-8.10,Reduced loading times and frame-time spikes.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Open for full acceptance
-8.11,Thermal and battery efficiency.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Open for full acceptance
-8.12,Responsive touch controls.,"Native/game.gd, coast.gd",Synthetic stick and look touch IDs passed together.,Open for full acceptance
-8.13,Stable camera movement and input latency.,"Native/game.gd, coast.gd",Cardinal directions and diagonal responses passed. Latency unmeasured.,Open for full acceptance
-8.14,Performance monitoring and diagnostic tools.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Open for full acceptance
-9.1,Complete campaign testing from the opening cinematic to both endings.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.2,Testing of all ten islands and nine boat crossings.,"Native/check.gd, netcheck.gd, tools/input_check.gd",All ten routes and nine simulated crossings pass scripted checks. No complete manual pass.,Open for full acceptance
-9.3,Every mandatory and optional puzzle.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.4,"Every hidden clue, secret passage and mystery.","Native/check.gd, netcheck.gd, tools/input_check.gd","Two field-record seeds, six interiors and five outdoor reverse clues tested. Full manual run outstanding.",Open for full acceptance
-9.5,Enemy encounters and dynamic horror events.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.6,All character animations and interactions.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.7,"Save, load, restart and checkpoint recovery.","Native/check.gd, netcheck.gd, tools/input_check.gd","Native checkpoint, lethal damage and journal restoration covered.",Open for full acceptance
-9.8,Multiplayer rescue and matchmaking.,"Native/check.gd, netcheck.gd, tools/input_check.gd",Two HTTP clients completed a local rescue. Hosted matchmaking unverified.,Open for full acceptance
-9.9,"Player progression, achievements and rewards.","Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.10,"Every menu, button, setting and interface.","Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.11,All graphics presets and rendering effects.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.12,"Android installation, startup and sustained gameplay.","Native/check.gd, netcheck.gd, tools/input_check.gd",Android 15 x86_64 emulator installed and started a new voyage. Endurance testing pending.,Partial
-9.13,Different screen sizes and aspect ratios.,"Native/check.gd, netcheck.gd, tools/input_check.gd",Three synthetic viewport sizes pass button bounds. Hardware and cutouts untested.,Open for full acceptance
-9.14,Network interruptions and recovery.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.15,"Memory leaks, crashes, overheating and performance degradation.","Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-9.16,Regression testing of all previously working features.,"Native/check.gd, netcheck.gd, tools/input_check.gd",See grouped audit for test boundaries.,Open for full acceptance
-10.1,Build the latest Android APK.,".github/workflows/native.yml, README.md",Built native Gradle APK for arm64-v8a and x86_64.,Verified for native preview
-10.2,"Verify that the APK installs, launches and runs correctly.",".github/workflows/native.yml, README.md",Android 15 emulator install and launch passed. Full playthrough pending.,Partial
-10.3,Ensure the APK contains the latest completed implementation.,".github/workflows/native.yml, README.md",APK package checks passed for current native preview. Full original feature parity pending.,Partial
-10.4,Verify package integrity and signing.,".github/workflows/native.yml, README.md",apksigner v2 passed and downloaded CI checksum matched. Development key only.,Verified for native preview
-10.5,"Push all source code, assets, configuration files and necessary documentation to GitHub.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
-10.6,"Update the README with accurate features, installation instructions and technical architecture.",".github/workflows/native.yml, README.md","README documents build, controls, private test service and limits.",Verified for native preview
-10.7,Include this development prompt in the repository.,".github/workflows/native.yml, README.md",docs/Development-request.md contains the supplied master prompt.,Included in source
-10.8,Publish a properly versioned GitHub release with the downloadable APK.,".github/workflows/native.yml, README.md",Published v0.17-preview.12. Development signing only.,Partial
-10.9,Provide a direct APK download link for mobile testing.,".github/workflows/native.yml, README.md",https://github.com/Vicky-2k7/Echo/releases/download/v0.17-preview.12/Echo-native.apk,Verified for native preview
-10.10,"Include gameplay screenshots, graphics comparisons and genuine performance results.",".github/workflows/native.yml, README.md",Menu and island screenshots attached. Device benchmark and comparative study still open.,Partial
-10.11,"Ensure no credentials, private keys or sensitive information are exposed.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Open for full acceptance
-11.1,Every original ECHO requirement.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance
-11.2,Every subsequent development prompt.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance
-11.3,Every graphics reference requirement.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance
-11.4,Every gameplay improvement.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance
-11.5,Every previously reported limitation.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance
-11.6,Every item in this prompt.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Open for full acceptance
-12.1,Do not stop after completing only the easiest requirements.,docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.2,"Do not stop at planning, architectural proposals or partial implementation.",docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.3,Do not leave unfinished features for another development session when they can be completed now.,docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.4,"Do not silently exclude, downgrade or reinterpret requirements.",docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.5,Do not replace genuine functionality with simulated demonstrations.,docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.6,Do not remove existing features to make testing easier.,docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.7,Do not repeatedly ask for approval on routine technical decisions.,docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.8,Independently investigate and resolve technical problems.,docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.9,"Continue implementing, testing, debugging and optimizing until every actionable requirement is fulfilled.",docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.10,Do not claim that development is complete while known defects or unfinished requirements remain.,docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
-12.11,"If an unavoidable external dependency prevents completion, exhaust available alternatives and explicitly identify the exact dependency and affected requirement.",docs/Native-audit.md,Open work recorded in grouped audit.,Open for full acceptance
+2.1,"Review all five previously supplied reference videos in their entirety, including the two that were not previously accessible.","docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Partially implemented
+2.2,"Analyse their modelling, rendering, lighting, environmental design, physics, animation and optimization techniques.","docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Partially implemented
+2.3,Treat their final graphical quality as the intended visual benchmark.,"docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Partially implemented
+2.4,Implement the relevant techniques rather than merely imitating their appearance through filters.,"docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Partially implemented
+2.5,Recover and reconcile every requirement from the previous graphics and gameplay master prompts.,"docs/Native-audit.md, docs/Rendering.md",Three timelines sampled. Two unavailable.,Partially implemented
+3.1,"Evaluate the limitations of the existing HTML, JavaScript, WebGL, WebAssembly and Android WebView architecture.","Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Partially implemented
+3.2,"Establish a native Godot-based 3D architecture capable of supporting the intended graphical quality, gameplay complexity and mobile performance.","Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Partially implemented
+3.3,"Migrate existing functionality without losing storylines, progression, puzzles, controls, saves, environments or gameplay mechanics.","Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Partially implemented
+3.4,"Implement scalable, modular and maintainable systems.","Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Partially implemented
+3.5,Prioritize Android development while maintaining compatibility with future PC releases.,"Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Partially implemented
+3.6,Avoid temporary architectural shortcuts that restrict future development.,"Native/project.godot, Native/coast.gd, Native/game.gd",Godot campaign state and routes exercised. Feature parity pending.,Partially implemented
+4.1,High-quality Blender assets and realistic 3D models.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.2,Physically based rendering (PBR) materials.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.3,"Detailed texture, normal, displacement and roughness mapping.","Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.4,Image-based lighting and HDR environment lighting.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.5,Global illumination and realistic indirect lighting.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader",No full native implementation found for this effect or subsystem.,Not implemented
+4.6,Accurate shadows and contact shadows.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.7,Screen-space and planar reflections.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader",No full native implementation found for this effect or subsystem.,Not implemented
+4.8,"Volumetric clouds, fog, smoke and lighting.","Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.9,Ray-marched atmospheric effects.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader",No full native implementation found for this effect or subsystem.,Not implemented
+4.10,"Realistic vegetation, forests and terrain.","Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.11,Natural geographical formations and environmental transitions.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.12,"Detailed buildings, interiors, abandoned settlements and ruins.","Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.13,"Realistic oceans, waves, shorelines and water interactions.","Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.14,Fluid simulation and environmental wetness.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.15,Dynamic weather and physically believable rainfall.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.16,GPU particle simulation.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader",Native weather particles configured. No dedicated GPU capture.,Implemented but not verified
+4.17,Realistic environmental destruction and debris physics.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader",No full native implementation found for this effect or subsystem.,Not implemented
+4.18,"HDR bloom, cinematic color grading and exposure.","Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.19,Anamorphic lens effects and configurable motion blur.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader",No full native implementation found for this effect or subsystem.,Not implemented
+4.20,Cinematic camera movements and transitions.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+4.21,Continuous world streaming and seamless exploration.,"Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader",No full native implementation found for this effect or subsystem.,Not implemented
+4.22,"GPU instancing, level-of-detail systems and efficient asset loading.","Native/ground.gdshader, coast.gd, game.gd, palms.gd, boughs.gd, water.gdshader","See rendering limits in Native-audit.md. Batched triangles, wet surfaces, foliage and weather. Reference parity pending.",Partially implemented
+5.1,Anatomically believable character models.,"Native/rig.gd, visage.gd, game.gd",13-joint procedural poses and neck-mounted face. Joint checks only. No film-quality animation sign-off.,Partially implemented
+5.2,"Natural walking, running, crouching, jumping and climbing.","Native/rig.gd, visage.gd, game.gd",13-joint procedural poses and neck-mounted face. Joint checks only. No film-quality animation sign-off.,Partially implemented
+5.3,Smooth animation transitions.,"Native/rig.gd, visage.gd, game.gd",13-joint procedural poses and neck-mounted face. Joint checks only. No film-quality animation sign-off.,Partially implemented
+5.4,Terrain-aware inverse kinematics.,"Native/rig.gd, visage.gd, game.gd",No full native implementation found for this effect or subsystem.,Not implemented
+5.5,Realistic foot placement and body movement.,"Native/rig.gd, visage.gd, game.gd",13-joint procedural poses and neck-mounted face. Joint checks only. No film-quality animation sign-off.,Partially implemented
+5.6,Contextual interaction animations.,"Native/rig.gd, visage.gd, game.gd",13-joint procedural poses and neck-mounted face. Joint checks only. No film-quality animation sign-off.,Partially implemented
+5.7,"Believable injury, exhaustion and recovery animations.","Native/rig.gd, visage.gd, game.gd",13-joint procedural poses and neck-mounted face. Joint checks only. No film-quality animation sign-off.,Partially implemented
+5.8,Natural enemy movement and environmental interactions.,"Native/rig.gd, visage.gd, game.gd",13-joint procedural poses and neck-mounted face. Joint checks only. No film-quality animation sign-off.,Partially implemented
+5.9,Immersive first-person and third-person camera behaviour.,"Native/rig.gd, visage.gd, game.gd",13-joint procedural poses and neck-mounted face. Joint checks only. No film-quality animation sign-off.,Partially implemented
+5.10,Cinematic character animations.,"Native/rig.gd, visage.gd, game.gd",No full native implementation found for this effect or subsystem.,Not implemented
+6.1,"Hidden diaries, letters, damaged photographs and historical records.","Native/game.gd, lore.json, worlds.json","Ten optional records pass open, pause, return and reload for two seeds.",Partially implemented
+6.2,"Mysterious symbols, cryptic messages and incomplete maps.","Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Partially implemented
+6.3,"Secret passages, underground chambers and hidden locations.","Native/game.gd, lore.json, worlds.json",Six native interiors exercised by rooms_test.gd. Portal UX and manual traversal pending.,Partially implemented
+6.4,Interconnected mysteries spanning multiple islands.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Partially implemented
+6.5,"Environmental storytelling through abandoned settlements, belongings and geographical details.","Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Partially implemented
+6.6,Optional discoveries that meaningfully expand the storyline.,"Native/game.gd, lore.json, worlds.json",Ten field records retained and exercised by input_check.gd.,Partially implemented
+6.7,"Dynamic horror events influenced by player behaviour, location, weather and previous decisions.","Native/game.gd, lore.json, worlds.json","Suspense uses lantern, time, stage and wetness. Event pacing unverified.",Partially implemented
+6.8,Unpredictable encounters that prevent repetitive gameplay.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Partially implemented
+6.9,Intelligent enemy behaviour and believable environmental reactions.,"Native/game.gd, lore.json, worlds.json",One pursuer uses grid routing. Crowd and unique enemy AI outstanding.,Partially implemented
+6.10,Meaningful exploration beyond mandatory objectives.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Partially implemented
+6.11,Multiple approaches to solving mysteries and completing objectives.,"Native/game.gd, lore.json, worlds.json",Native main route currently enforces fixed order.,Partially implemented
+6.12,Consequences for player decisions.,"Native/game.gd, lore.json, worlds.json",Two ending functions yield different journal entries. Survivor variant untested.,Partially implemented
+6.13,"Immersive spatial audio, environmental sounds and psychological horror effects.","Native/game.gd, lore.json, worlds.json",Generated surface and environmental audio plus voice clips. No hardware mix test.,Partially implemented
+6.14,Improved replayability through varied discoveries and encounters.,"Native/game.gd, lore.json, worlds.json",Quest path and records tested. Additional content and player experience unverified.,Partially implemented
+7.1,Secure online multiplayer infrastructure.,"Native/beacon.gd, rescue_server.py",Local HTTP test and server checks only. Hosted service and full social integration pending.,Partially implemented
+7.2,Friend invitations and rescue requests.,"Native/beacon.gd, rescue_server.py",Local HTTP test and server checks only. Hosted service and full social integration pending.,Partially implemented
+7.3,Shareable rescue codes and invitation links.,"Native/beacon.gd, rescue_server.py",Pasteable invite URL and private code. Browser invite page tested on loopback. No OS deep link.,Partially implemented
+7.4,"Discord integration and community-based matchmaking, subject to applicable platform permissions.","Native/beacon.gd, rescue_server.py",Discord absent.,Partially implemented
+7.5,Optional stranger-assisted rescue missions.,"Native/beacon.gd, rescue_server.py",Local public lookup and private exclusion tested.,Partially implemented
+7.6,Rescue availability and mission status tracking.,"Native/beacon.gd, rescue_server.py","Availability, expiry and stage transitions passed locally.",Partially implemented
+7.7,"Silver, gold and other previously requested rescuer titles.","rescue_server.py, test_rescue.py",Server profile title verified after each of 50 private database extractions with simulated time and duplicate completion attempts. Client UI certification separate.,Implemented and verified
+7.8,"Rescuer progression, achievements and streaks.","Native/beacon.gd, rescue_server.py",Win and streak tests pass locally. Full achievements pending.,Partially implemented
+7.9,Friend relationships and the previously requested “Bro” designation.,"Native/beacon.gd, rescue_server.py",Three same-owner wins produce one Bro bond in test_rescue.py. Friendship graph missing.,Partially implemented
+7.10,Reliable synchronization and reconnection handling.,"Native/beacon.gd, rescue_server.py",Rescue flow test leaves and rejoins at stage 1. Real connection failure and phone handoff unverified.,Partially implemented
+7.11,"Protection against duplicate rewards, cheating and invalid mission completion.","Native/beacon.gd, rescue_server.py",Duplicate award and out-of-order steps rejected. Client-reported positions remain trusted.,Partially implemented
+7.12,Persistent player profiles and progression.,"Native/beacon.gd, rescue_server.py",SQLite profiles persist across calls. Device recovery untested.,Partially implemented
+8.1,"Low, Medium, High and Ultra graphics presets.","Native/game.gd, coast.gd",All four settings switched in practice_test.gd. Hardware impact unmeasured.,Implemented but not verified
+8.2,Adaptive resolution and dynamic quality scaling.,"Native/game.gd, coast.gd",Two-second frame sampling adjusts viewport scale. Device profiling pending.,Partially implemented
+8.3,GPU instancing and geometry batching.,"Native/game.gd, coast.gd",One mesh surface per island checked. No native foliage instancing.,Partially implemented
+8.4,Frustum and occlusion culling.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Partially implemented
+8.5,Level-of-detail management.,"Native/game.gd, coast.gd",No full native implementation found for this effect or subsystem.,Not implemented
+8.6,Asynchronous asset loading.,"Native/game.gd, coast.gd",No full native implementation found for this effect or subsystem.,Not implemented
+8.7,World and texture streaming.,"Native/game.gd, coast.gd",No full native implementation found for this effect or subsystem.,Not implemented
+8.8,Efficient memory allocation and resource cleanup.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Partially implemented
+8.9,Shader optimization.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Partially implemented
+8.10,Reduced loading times and frame-time spikes.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Partially implemented
+8.11,Thermal and battery efficiency.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Partially implemented
+8.12,Responsive touch controls.,"Native/game.gd, coast.gd",Synthetic stick and look touch IDs passed together.,Partially implemented
+8.13,Stable camera movement and input latency.,"Native/game.gd, coast.gd",Cardinal directions and diagonal responses passed. Latency unmeasured.,Partially implemented
+8.14,Performance monitoring and diagnostic tools.,"Native/game.gd, coast.gd",Headless checks only. Sustained device profiling pending.,Partially implemented
+9.1,Complete campaign testing from the opening cinematic to both endings.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+9.2,Testing of all ten islands and nine boat crossings.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",All ten routes and nine simulated crossings pass scripted checks. No complete manual pass.,Partially implemented
+9.3,Every mandatory and optional puzzle.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+9.4,"Every hidden clue, secret passage and mystery.","tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd","Two field-record seeds, six interiors and five outdoor reverse clues tested. Full manual run outstanding.",Partially implemented
+9.5,Enemy encounters and dynamic horror events.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+9.6,All character animations and interactions.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+9.7,"Save, load, restart and checkpoint recovery.","tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd","Native checkpoint, lethal damage and journal restoration covered.",Partially implemented
+9.8,Multiplayer rescue and matchmaking.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",Two HTTP clients completed a local rescue. Hosted matchmaking unverified.,Partially implemented
+9.9,"Player progression, achievements and rewards.","tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+9.10,"Every menu, button, setting and interface.","tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+9.11,All graphics presets and rendering effects.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+9.12,"Android installation, startup and sustained gameplay.","tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",Android 15 x86_64 emulator installed and started a new voyage. Endurance testing pending.,Partially implemented
+9.13,Different screen sizes and aspect ratios.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",Three synthetic viewport sizes pass button bounds. Hardware and cutouts untested.,Partially implemented
+9.14,Network interruptions and recovery.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+9.15,"Memory leaks, crashes, overheating and performance degradation.","tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",Physical device and profiler not connected. Emulator smoke tests only.,Blocked by a genuine technical limitation
+9.16,Regression testing of all previously working features.,"tools/*_test.gd, tools/input_check.gd, tools/native-smoke.sh, Native/check.gd",See grouped audit for test boundaries.,Partially implemented
+10.1,Build the latest Android APK.,".github/workflows/native.yml, README.md",Built native Gradle APK for arm64-v8a and x86_64.,Implemented and verified
+10.2,"Verify that the APK installs, launches and runs correctly.",".github/workflows/native.yml, README.md",Android 15 emulator install and launch passed. Full playthrough pending.,Partially implemented
+10.3,Ensure the APK contains the latest completed implementation.,".github/workflows/native.yml, README.md",APK package checks passed for current native preview. Full original feature parity pending.,Partially implemented
+10.4,Verify package integrity and signing.,".github/workflows/native.yml, README.md",apksigner v2 passed and downloaded CI checksum matched. Development key only.,Implemented and verified
+10.5,"Push all source code, assets, configuration files and necessary documentation to GitHub.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Partially implemented
+10.6,"Update the README with accurate features, installation instructions and technical architecture.",".github/workflows/native.yml, README.md","README documents build, controls, private test service and limits.",Implemented and verified
+10.7,Include this development prompt in the repository.,".github/workflows/native.yml, README.md",docs/Development-request.md contains the supplied master prompt.,Implemented and verified
+10.8,Publish a properly versioned GitHub release with the downloadable APK.,".github/workflows/native.yml, README.md",Android prerelease v0.18-preview.15. Debug signing only.,Implemented and verified
+10.9,Provide a direct APK download link for mobile testing.,".github/workflows/native.yml, README.md",https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/Echo-native.apk,Implemented and verified
+10.10,"Include gameplay screenshots, graphics comparisons and genuine performance results.",".github/workflows/native.yml, README.md",Menu and island screenshots attached. Device benchmark and comparative study still open.,Partially implemented
+10.11,"Ensure no credentials, private keys or sensitive information are exposed.",".github/workflows/native.yml, README.md","See native workflow for signing, installation and release evidence.",Partially implemented
+11.1,Every original ECHO requirement.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Partially implemented
+11.2,Every subsequent development prompt.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Partially implemented
+11.3,Every graphics reference requirement.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Partially implemented
+11.4,Every gameplay improvement.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Partially implemented
+11.5,Every previously reported limitation.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Partially implemented
+11.6,Every item in this prompt.,docs/Native-audit.md,Historical coverage grouped. Full item verification pending.,Partially implemented
+12.1,Do not stop after completing only the easiest requirements.,docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.2,"Do not stop at planning, architectural proposals or partial implementation.",docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.3,Do not leave unfinished features for another development session when they can be completed now.,docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.4,"Do not silently exclude, downgrade or reinterpret requirements.",docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.5,Do not replace genuine functionality with simulated demonstrations.,docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.6,Do not remove existing features to make testing easier.,docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.7,Do not repeatedly ask for approval on routine technical decisions.,docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.8,Independently investigate and resolve technical problems.,docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.9,"Continue implementing, testing, debugging and optimizing until every actionable requirement is fulfilled.",docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.10,Do not claim that development is complete while known defects or unfinished requirements remain.,docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
+12.11,"If an unavoidable external dependency prevents completion, exhaust available alternatives and explicitly identify the exact dependency and affected requirement.",docs/Native-audit.md,Open work recorded in grouped audit.,Partially implemented
 Mobile-1.1,History and test reports,docs/Native-audit.md,Three video timelines sampled. Full correspondence of uploads unconfirmed.,Partially implemented
 Mobile-1.2,PC and Android comparison,docs/Native-audit.md,Three video timelines sampled. Full correspondence of uploads unconfirmed.,Partially implemented
 Mobile-1.3,Full reference review,docs/Native-audit.md,Three video timelines sampled. Full correspondence of uploads unconfirmed.,Partially implemented
