@@ -121,11 +121,8 @@ func _ready():
  sea.material_override=water
  sea.position=Vector3(14,-.22,15)
  for k in 9:
-  var arrow=Label3D.new()
+  var arrow=preload("res://guide.gd").new()
   add_child(arrow)
-  arrow.text="➜"
-  arrow.font_size=100
-  arrow.modulate=Color.GREEN_YELLOW
   arrow.rotation.x=-PI/2
   arrows.append(arrow)
  for signpost in [marker,buoy]:
@@ -157,7 +154,7 @@ func _ready():
   var b=button(buttons[k],action.bind(buttons[k]),controls)
   b.anchor_left=1
   b.anchor_top=1
-  b.position=Vector2(-110-(k%3)*101,-66-floor(k/3.0)*62)
+  b.position=controls.size+Vector2(-110-(k%3)*101,-66-floor(k/3.0)*62)
   b.size=Vector2(97,56)
  load_options()
  island(0)

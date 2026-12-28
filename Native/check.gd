@@ -6,6 +6,10 @@ func test():
  root.add_child(game)
  game.checkpoint="user://qa.json"
  game.start()
+ await process_frame
+ print("Touch ",game.controls.size," ",game.controls.get_child(0).get_global_rect())
+ for b in game.controls.get_children():
+  if not game.controls.get_global_rect().encloses(b.get_global_rect()): quit(8); return
  for d in [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN]:
   game.yaw=0
   game.pitch=0
