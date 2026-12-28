@@ -52,4 +52,7 @@ func test():
  if game.mode!="lost": quit(7); return
  game.restore()
  print("ECHO_ROUTE_PASS")
+ game.queue_free()
+ await process_frame
+ await process_frame
  quit()

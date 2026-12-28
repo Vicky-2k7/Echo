@@ -8,9 +8,6 @@ sleep 25
 adb exec-out screencap -p > menu.png
 adb logcat -d > android.log
 grep ECHO_MENU_READY android.log
-grep ECHO_LAUNCH android.log || true
-coords=$(awk '/ECHO_LAUNCH / {print $(NF-1),$NF}' android.log | tail -1 | tr -d "\r")
-if [[ "$coords" =~ ^[0-9]+[[:space:]][0-9]+$ ]]; then adb shell input tap $coords; sleep 4; fi
 for y in 369 391 403 380 415 370 425 360 450; do
   adb logcat -d > android.log
   if grep -q ECHO_VOYAGE_STARTED android.log; then break; fi

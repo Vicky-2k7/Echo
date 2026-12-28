@@ -52,4 +52,7 @@ func test():
   game.restore()
   if not game.journal.has(str(i+1)+" · "+t.label): print("wrong record ",i,t,game.journal.keys()); quit(7); return
  print("INPUT_AND_RECORDS_PASS")
+ game.queue_free()
+ await process_frame
+ await process_frame
  quit()

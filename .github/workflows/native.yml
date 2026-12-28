@@ -40,6 +40,8 @@ jobs:
             ECHO_TEST_SEED=$seed timeout 45 godot --headless --path Native -s ../tools/input_check.gd 2>&1 | tee "input-$seed.log"
             grep INPUT_AND_RECORDS_PASS "input-$seed.log"
           done
+          timeout 30 godot --headless --path Native -s ../tools/menu_test.gd | tee menu.log
+          grep ROTATION_MENU_PASS menu.log
           python3 -m unittest test_rescue
           python3 test_relay.py
           ECHO_DB="$RUNNER_TEMP/test.sqlite" python3 rescue_server.py &
