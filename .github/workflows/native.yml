@@ -1,0 +1,83 @@
+name: Native Android preview
+on:
+  push:
+    branches: [main]
+    paths: ['Native/**', '.github/workflows/native.yml', 'tools/native-smoke.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Install Godot and export templates
+        run: |
+          set -eo pipefail
+          base=https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable
+          curl -fLsS --retry 3 "${base}_linux.x86_64.zip" -o editor.zip
+          curl -fLsS --retry 3 "${base}_export_templates.tpz" -o templates.zip
+          unzip -q editor.zip
+          sudo install Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+          unzip -jq templates.zip 'templates/android*.apk' -d ~/.local/share/godot/export_templates/4.4.1.stable
+          mkdir -p ~/.config/godot
+          keytool -genkeypair -keystore "$RUNNER_TEMP/preview.keystore" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 3650 -dname "CN=Android Debug,O=Android,C=US"
+          cat > ~/.config/godot/editor_settings-4.4.tres <<END
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/preview.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          END
+          godot --headless --path Native --import
+          timeout 45 godot --headless --path Native -s check.gd 2>&1 | tee routes.log
+          grep ECHO_ROUTE_PASS routes.log
+          ! grep 'ERROR:' routes.log
+          godot --headless --path Native --export-debug Android "$PWD/Echo-native.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Echo-native.apk
+          sha256sum Echo-native.apk > SHA256SUMS
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -camera-back none -memory 2560 -skin 720x1280
+          script: bash tools/native-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-preview
+          path: |
+            Echo-native.apk
+            SHA256SUMS
+            *.png
+            *.log
+  publish:
+    needs: apk
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-preview
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v0.16-preview.${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "ECHO 0.16 · Native preview ${GITHUB_RUN_NUMBER}" --notes "Godot Android test build. Separate saves, debug signature. Partial campaign port. Legacy rescue and full graphical parity pending. See the README for scope." Echo-native.apk SHA256SUMS *.png routes.log
