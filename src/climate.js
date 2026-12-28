@@ -161,3 +161,60 @@ function landforms(tri,box,quad,ellipse,rand){
   }
  }
 }
+
+// Directional swell and capillary ripples. Reuse the same height function for
+// water, the spring-supported hull, foam and the displacement of anchored rocks.
+const swell=(()=>{
+ const sine=Float32Array.from({length:4096},(_,i)=>sin(i*pi/2048)),rad=2048/pi
+ let tile,pixels,pen
+ function height(x,z,t){
+  return .16*sin(x*.73+z*.46-t*2.91)+.088*sin(z*1.41-x*.51-t*3.83)+.031*sin(z*3.9+x*1.9-t*6.53)
+ }
+ function at(s){
+  let storm=s.n===6||s.n===8?1.66:1
+  return storm*height(s.u,s.z,s.t)
+ }
+ function step(s,dt){
+  s.heaveV+=((at(s)-s.heave)*78-s.heaveV*13)*dt
+  s.heave+=s.heaveV*dt
+  let roll=.15*(height(s.u+1,s.z,s.t)-height(s.u-1,s.z,s.t))+s.turn*.026
+  s.roll+=(roll-s.roll)*(1-Math.exp(-dt*6))
+ }
+ function paint(b,w,h,line,t,s=null){
+  if(line>=h-1)return
+  let wide=min(w,[168,256,396,568][pref.quality]),rows=max(2,Math.round(wide*(h-line)/w))
+  if(!tile||tile.width!==wide||tile.height!==rows){
+   tile=art(wide,rows,()=>{});pen=tile.getContext('2d');pixels=pen.createImageData(wide,rows)
+  }
+  let bits=pixels.data,storm=s&&(s.n===6||s.n===8),o=s?s.u:0,z=s?s.z:0
+  let t0=t*2.91*rad,t1=t*3.83*rad,t2=t*6.53*rad,speed=s?s.v/9:0
+  for(let j=0,p=0;j<rows;j++){
+   let v=(j+.5)/rows,inv=1/(v+.027),d=5.75*inv-8,dist=(d+z)*rad,spacing=(3.42*inv/(h-line))*w/wide
+   let u=o-spacing*wide*.5
+   for(let i=0;i<wide;i++,u+=spacing,p+=4){
+    let pos=u*rad
+    let A=sine[(pos*.73+dist*.46-t0+1024)&4095]
+    let B=sine[(dist*1.41-pos*.51-t1+1024)&4095]
+    let C=sine[(dist*3.9+pos*1.9-t2+1024)&4095]
+    let D=sine[(dist*10.1-pos*4.7+5090*t+168*C)&4095]
+    let slope=.36*A+.29*B+.22*C+.14*D
+    let surface=limit(.44+slope*(storm?1.37:1.02),0,1)
+    let sun=(i/wide-.72+.084*(A-B)+.04*C)*10
+    let glitter=limit((slope-.093)*3.5,0,1)*208/(1+sun*sun*2.5)
+    let foam=max(0,(abs(slope)-.675)*3)
+    if(s&&v>.61){
+     let side=abs(u-o+.073*s.turn*d)
+     let wake=abs(side-(1.04+.66*(1.4-d))-.26*D)
+     if(d<1.42)foam+=speed*max(0,1-wake*1.45)*(.74+.27*C)
+    }
+    let f=1-v,crest=foam*168
+    bits[p]=10+surface*22+f*43+crest+glitter
+    bits[p+1]=38+surface*48+f*47+crest+glitter*.77
+    bits[p+2]=50+surface*45+f*42+crest+glitter*.39
+    bits[p+3]=255
+   }
+  }
+  pen.putImageData(pixels,0,0);b.drawImage(tile,0,line,w,h-line)
+ }
+ return {paint,step,height,at}
+})()

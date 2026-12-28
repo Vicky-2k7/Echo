@@ -645,7 +645,7 @@ function tileScene(){
  }
  }
 }
-function drawTiles(gl=null){
+function drawTiles(gl=null,submit=null){
  if(mode==="outfit")return
  let tanX=w/(2*focal),tanY=h/(2*focal),first=-1,end=0
  if(!gl){
@@ -659,7 +659,7 @@ function drawTiles(gl=null){
   if(far<.065||abs(dx*right[0]+dy*right[1])>far*tanX+c.r)continue
   let vert=dx*up[0]+dy*up[1]+dz*up[2]
   if(abs(vert)>tanY*far+c.half+c.r*abs(dir[2]))continue
-  if(!gl){drawSoftware(c.data);continue}
+  if(!gl){if(submit)submit(c);else drawSoftware(c.data);continue}
   // Merge adjacent visible ranges to reduce driver traffic.
   if(first<0)first=c.first
   else if(end!==c.first){gl.drawArrays(gl.TRIANGLES,first,end-first);first=c.first}
@@ -821,6 +821,53 @@ function movingVertices(){
  if(batch.length>stream.length)stream=new Float32Array(2**Math.ceil(Math.log2(batch.length)))
  stream.set(batch)
  return stream.subarray(0,batch.length)
+}
+// WebAssembly is used only for High/Ultra without WebGL. Older WebViews can
+// refuse instantiation, so the JavaScript path stays complete and independent.
+let fast=null,blocked=false,usingWasm=false
+if(typeof WebAssembly==='object'){
+ const payload=Uint8Array.from(atob('__RASTER__'),c=>c.charCodeAt(0))
+ WebAssembly.instantiate(payload,{}).then(({instance})=>{
+  const api=instance.exports
+  fast={api,base:api.__heap_base.value}
+ }).catch(()=>{blocked=true})
+}
+function accelerate(){
+ if(pref.quality<2||blocked||!fast)return false
+ try{
+  const {api,base}=fast,n=w*h
+  // The static input and texture offsets are independent of dynamic scale.
+  const shadowAt=base+512,grainAt=shadowAt+shadow.length,mapAt=grainAt+grain.length
+  const sceneAt=mapAt+climate.surface.length,motionAt=sceneAt+scene.byteLength
+  const depthAt=motionAt+batch.length*4,idAt=depthAt+n*4
+  const target=idAt+n*4,paint=target+n*4
+  const bytes=paint+(scene.length+batch.length)/18*16
+  if(bytes>48*1024*1024||!Number.isInteger(bytes))return false
+  let pages=Math.ceil((bytes-api.memory.buffer.byteLength)/65536)
+  if(pages>0)api.memory.grow(pages+3)
+  let mem=api.memory.buffer
+  if(fast.scene!==scene){
+   let raw=new Uint8Array(mem)
+   raw.set(shadow,shadowAt);raw.set(grain,grainAt);raw.set(climate.surface,mapAt)
+   new Float32Array(mem,sceneAt,scene.length).set(scene)
+   fast.scene=scene
+  }
+  let lamps=P.layer===3||P.i>=3?sites.lamps:P.i===2?fires:[]
+  if(lamps.length>16)return false
+  let config=new Float32Array(mem,base,128)
+  config.set([...eye,...dir,right[0],right[1],...up,focal,light,haze,+torch,pref.shadowRange,
+   wetness,x,y,(T*25|0)&65535,P.i,P.layer,+!!S.fuse,+(panic>0),+(mode==='outfit'),lamps.length])
+  for(let i=0;i<lamps.length;i++)config.set(lamps[i],26+i*3)
+  new Float32Array(mem,motionAt,batch.length).set(batch)
+  api.begin(base,w,h,depthAt,idAt,paint)
+  drawTiles(null,c=>api.raster(sceneAt+c.first*24,c.count/3,0))
+  api.raster(motionAt,batch.length/18,1)
+  api.resolve(target,shadowAt,grainAt,mapAt)
+  image.data.set(new Uint8ClampedArray(mem,target,4*n))
+  return true
+ }catch(error){
+  console.warn('Using JavaScript rasterizer',error);blocked=true;fast=null;return false
+ }
 }
 function setupGPU(){
  try{
@@ -1097,9 +1144,13 @@ function draw(){
  }
  batch=[];if(below)roomRecord(box);else if(!studio)storyMeshes(box,T,quad);if(town)urban.moving(T);else if(forest){arch.forestMotion(T);if(panic>0)keeper()}else if(far)arch.moving(T);else if(!studio&&!below)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
  if(gpu&&!gpu.isContextLost())drawGPU(movingVertices(),rebuild)
- else if(context){if(pref.quality<2)image.data.fill(0)
+ else if(context){
+  usingWasm=accelerate()
+  if(!usingWasm){
+  if(pref.quality<2)image.data.fill(0)
   faceCount=0;zbuf.fill(0);drawTiles();drawSoftware(movingVertices())
   if(pref.quality>=2)resolveLight()
+  }
   context.putImageData(image,0,0)}
  else {canvas=null;layer=null;gpu=null;w=0;return}
  ctx.drawImage(canvas,0,0)
@@ -1159,5 +1210,5 @@ function asset(){
  let before=batch;batch=[];explorer(0,0,pi/2,true)
  let raw=batch;batch=before;return raw
 }
-return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok}),mode:()=>gpu?'webgl':'software'}
+return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok,arena:fast?.api.memory.buffer.byteLength||0}),mode:()=>gpu?'webgl':usingWasm?'wasm':'software'}
 })()

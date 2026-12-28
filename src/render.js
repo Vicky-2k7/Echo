@@ -11,10 +11,29 @@ function resize(){
 function vista(b,w,h,t,level=.56,dusk=.76){
  let z=h*level,sky=b.createLinearGradient(0,0,0,max(1,z))
  sky.addColorStop(0,'#102637');sky.addColorStop(.63,'#587579');sky.addColorStop(1,'#e2a066');rect(b,sky,0,0,w,h)
- oval(b,'#ffe4aa',w*.72,z*.69,h*.061,h*.061)
- for(let j=0;j<3;j++){b.beginPath();b.moveTo(0,z);for(let k=0;k<=w;k+=3){let r=(k/w)*12+j*6+t*.002;b.lineTo(k,z-h*(.11-j*.025)*abs(sin(r)+.3*cos(3*r)+.15*sin(21*r)))}b.lineTo(w,z);b.fillStyle=['#676d68','#485856','#1c393c'][j];b.fill()}
- rect(b,'#24474e',0,z,w,h)
- for(let j=0;j<160;j++){let u=(.5+.5*sin(31*j+t*.11))*w,v=z+(h-z)*j/160;rect(b,j%3?'#82b1a757':'#0e252e88',u,v,w*.11,1+j/180);rect(b,'#ffd68c68',w*.72+sin(t+j)*w*.04,v,w*.05*sin(j),1)}
+ let sailing=mode==='sea',outside=active||mode==='sequence',heading=outside?a:0
+ climate.clouds(b,w,h,z,t,sailing&&(sea.n===6||sea.n===8)?.95:.35,heading)
+ let cx=w*.72
+ if(outside)cx=w*(.5+.48*sin(-1.13-heading))
+ let halo=b.createRadialGradient(cx,z*.69,0,cx,z*.69,h*.28)
+ halo.addColorStop(0,'#ffebafe3');halo.addColorStop(.25,'#f8b67368');halo.addColorStop(1,'#ff915000')
+ rect(b,halo,0,0,w,z)
+ oval(b,'#ffe4aa',cx,z*.69,h*.049,h*.049)
+ for(let j=0;j<3;j++){
+  b.beginPath();b.moveTo(0,z)
+  for(let k=0;k<=w+4;k+=4){
+   let r=k/w*7+j*7+heading*2
+   let mass=climate.ridge(r,.65+j)
+   b.lineTo(k,z-h*(.152-j*.049)*(.25+mass))
+  }
+  b.lineTo(w,z);b.fillStyle=['#766763','#475353','#17363b'][j];b.fill()
+ }
+ if(outside){
+  // Sky is painted behind the terrain. Avoid a readback or ocean grid when
+  // facing land. The sailing pass and title use the full spectral surface.
+  rect(b,'#20434c',0,z,w,h)
+  for(let i=0;i<55;i++)rect(b,i%3?'#82b1a757':'#0e252e88',(.5+.5*sin(21*i+t*.24))*w,z+(h-z)*i/55,w*.07,1)
+ }else swell.paint(b,w,h,z,t,sailing?sea:null)
  if(dusk<1)rect(b,'rgba(3,14,29,'+((1-dusk)*.78)+')',0,0,w,h)
 }
 function landscape(t){

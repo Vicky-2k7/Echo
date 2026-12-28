@@ -2489,6 +2489,63 @@ function landforms(tri,box,quad,ellipse,rand){
  }
 }
 
+// Directional swell and capillary ripples. Reuse the same height function for
+// water, the spring-supported hull, foam and the displacement of anchored rocks.
+const swell=(()=>{
+ const sine=Float32Array.from({length:4096},(_,i)=>sin(i*pi/2048)),rad=2048/pi
+ let tile,pixels,pen
+ function height(x,z,t){
+  return .16*sin(x*.73+z*.46-t*2.91)+.088*sin(z*1.41-x*.51-t*3.83)+.031*sin(z*3.9+x*1.9-t*6.53)
+ }
+ function at(s){
+  let storm=s.n===6||s.n===8?1.66:1
+  return storm*height(s.u,s.z,s.t)
+ }
+ function step(s,dt){
+  s.heaveV+=((at(s)-s.heave)*78-s.heaveV*13)*dt
+  s.heave+=s.heaveV*dt
+  let roll=.15*(height(s.u+1,s.z,s.t)-height(s.u-1,s.z,s.t))+s.turn*.026
+  s.roll+=(roll-s.roll)*(1-Math.exp(-dt*6))
+ }
+ function paint(b,w,h,line,t,s=null){
+  if(line>=h-1)return
+  let wide=min(w,[168,256,396,568][pref.quality]),rows=max(2,Math.round(wide*(h-line)/w))
+  if(!tile||tile.width!==wide||tile.height!==rows){
+   tile=art(wide,rows,()=>{});pen=tile.getContext('2d');pixels=pen.createImageData(wide,rows)
+  }
+  let bits=pixels.data,storm=s&&(s.n===6||s.n===8),o=s?s.u:0,z=s?s.z:0
+  let t0=t*2.91*rad,t1=t*3.83*rad,t2=t*6.53*rad,speed=s?s.v/9:0
+  for(let j=0,p=0;j<rows;j++){
+   let v=(j+.5)/rows,inv=1/(v+.027),d=5.75*inv-8,dist=(d+z)*rad,spacing=(3.42*inv/(h-line))*w/wide
+   let u=o-spacing*wide*.5
+   for(let i=0;i<wide;i++,u+=spacing,p+=4){
+    let pos=u*rad
+    let A=sine[(pos*.73+dist*.46-t0+1024)&4095]
+    let B=sine[(dist*1.41-pos*.51-t1+1024)&4095]
+    let C=sine[(dist*3.9+pos*1.9-t2+1024)&4095]
+    let D=sine[(dist*10.1-pos*4.7+5090*t+168*C)&4095]
+    let slope=.36*A+.29*B+.22*C+.14*D
+    let surface=limit(.44+slope*(storm?1.37:1.02),0,1)
+    let sun=(i/wide-.72+.084*(A-B)+.04*C)*10
+    let glitter=limit((slope-.093)*3.5,0,1)*208/(1+sun*sun*2.5)
+    let foam=max(0,(abs(slope)-.675)*3)
+    if(s&&v>.61){
+     let side=abs(u-o+.073*s.turn*d)
+     let wake=abs(side-(1.04+.66*(1.4-d))-.26*D)
+     if(d<1.42)foam+=speed*max(0,1-wake*1.45)*(.74+.27*C)
+    }
+    let f=1-v,crest=foam*168
+    bits[p]=10+surface*22+f*43+crest+glitter
+    bits[p+1]=38+surface*48+f*47+crest+glitter*.77
+    bits[p+2]=50+surface*45+f*42+crest+glitter*.39
+    bits[p+3]=255
+   }
+  }
+  pen.putImageData(pixels,0,0);b.drawImage(tile,0,line,w,h-line)
+ }
+ return {paint,step,height,at}
+})()
+
 // pacing
 // Adjust pixel count at a frame boundary. Simulation, touch coordinates, DOM and
 // the high-resolution field journal never use the internal render scale.
@@ -2546,10 +2603,29 @@ function resize(){
 function vista(b,w,h,t,level=.56,dusk=.76){
  let z=h*level,sky=b.createLinearGradient(0,0,0,max(1,z))
  sky.addColorStop(0,'#102637');sky.addColorStop(.63,'#587579');sky.addColorStop(1,'#e2a066');rect(b,sky,0,0,w,h)
- oval(b,'#ffe4aa',w*.72,z*.69,h*.061,h*.061)
- for(let j=0;j<3;j++){b.beginPath();b.moveTo(0,z);for(let k=0;k<=w;k+=3){let r=(k/w)*12+j*6+t*.002;b.lineTo(k,z-h*(.11-j*.025)*abs(sin(r)+.3*cos(3*r)+.15*sin(21*r)))}b.lineTo(w,z);b.fillStyle=['#676d68','#485856','#1c393c'][j];b.fill()}
- rect(b,'#24474e',0,z,w,h)
- for(let j=0;j<160;j++){let u=(.5+.5*sin(31*j+t*.11))*w,v=z+(h-z)*j/160;rect(b,j%3?'#82b1a757':'#0e252e88',u,v,w*.11,1+j/180);rect(b,'#ffd68c68',w*.72+sin(t+j)*w*.04,v,w*.05*sin(j),1)}
+ let sailing=mode==='sea',outside=active||mode==='sequence',heading=outside?a:0
+ climate.clouds(b,w,h,z,t,sailing&&(sea.n===6||sea.n===8)?.95:.35,heading)
+ let cx=w*.72
+ if(outside)cx=w*(.5+.48*sin(-1.13-heading))
+ let halo=b.createRadialGradient(cx,z*.69,0,cx,z*.69,h*.28)
+ halo.addColorStop(0,'#ffebafe3');halo.addColorStop(.25,'#f8b67368');halo.addColorStop(1,'#ff915000')
+ rect(b,halo,0,0,w,z)
+ oval(b,'#ffe4aa',cx,z*.69,h*.049,h*.049)
+ for(let j=0;j<3;j++){
+  b.beginPath();b.moveTo(0,z)
+  for(let k=0;k<=w+4;k+=4){
+   let r=k/w*7+j*7+heading*2
+   let mass=climate.ridge(r,.65+j)
+   b.lineTo(k,z-h*(.152-j*.049)*(.25+mass))
+  }
+  b.lineTo(w,z);b.fillStyle=['#766763','#475353','#17363b'][j];b.fill()
+ }
+ if(outside){
+  // Sky is painted behind the terrain. Avoid a readback or ocean grid when
+  // facing land. The sailing pass and title use the full spectral surface.
+  rect(b,'#20434c',0,z,w,h)
+  for(let i=0;i<55;i++)rect(b,i%3?'#82b1a757':'#0e252e88',(.5+.5*sin(21*i+t*.24))*w,z+(h-z)*i/55,w*.07,1)
+ }else swell.paint(b,w,h,z,t,sailing?sea:null)
  if(dusk<1)rect(b,'rgba(3,14,29,'+((1-dusk)*.78)+')',0,0,w,h)
 }
 function landscape(t){
@@ -3551,7 +3627,7 @@ function tileScene(){
  }
  }
 }
-function drawTiles(gl=null){
+function drawTiles(gl=null,submit=null){
  if(mode==="outfit")return
  let tanX=w/(2*focal),tanY=h/(2*focal),first=-1,end=0
  if(!gl){
@@ -3565,7 +3641,7 @@ function drawTiles(gl=null){
   if(far<.065||abs(dx*right[0]+dy*right[1])>far*tanX+c.r)continue
   let vert=dx*up[0]+dy*up[1]+dz*up[2]
   if(abs(vert)>tanY*far+c.half+c.r*abs(dir[2]))continue
-  if(!gl){drawSoftware(c.data);continue}
+  if(!gl){if(submit)submit(c);else drawSoftware(c.data);continue}
   // Merge adjacent visible ranges to reduce driver traffic.
   if(first<0)first=c.first
   else if(end!==c.first){gl.drawArrays(gl.TRIANGLES,first,end-first);first=c.first}
@@ -3727,6 +3803,53 @@ function movingVertices(){
  if(batch.length>stream.length)stream=new Float32Array(2**Math.ceil(Math.log2(batch.length)))
  stream.set(batch)
  return stream.subarray(0,batch.length)
+}
+// WebAssembly is used only for High/Ultra without WebGL. Older WebViews can
+// refuse instantiation, so the JavaScript path stays complete and independent.
+let fast=null,blocked=false,usingWasm=false
+if(typeof WebAssembly==='object'){
+ const payload=Uint8Array.from(atob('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'),c=>c.charCodeAt(0))
+ WebAssembly.instantiate(payload,{}).then(({instance})=>{
+  const api=instance.exports
+  fast={api,base:api.__heap_base.value}
+ }).catch(()=>{blocked=true})
+}
+function accelerate(){
+ if(pref.quality<2||blocked||!fast)return false
+ try{
+  const {api,base}=fast,n=w*h
+  // The static input and texture offsets are independent of dynamic scale.
+  const shadowAt=base+512,grainAt=shadowAt+shadow.length,mapAt=grainAt+grain.length
+  const sceneAt=mapAt+climate.surface.length,motionAt=sceneAt+scene.byteLength
+  const depthAt=motionAt+batch.length*4,idAt=depthAt+n*4
+  const target=idAt+n*4,paint=target+n*4
+  const bytes=paint+(scene.length+batch.length)/18*16
+  if(bytes>48*1024*1024||!Number.isInteger(bytes))return false
+  let pages=Math.ceil((bytes-api.memory.buffer.byteLength)/65536)
+  if(pages>0)api.memory.grow(pages+3)
+  let mem=api.memory.buffer
+  if(fast.scene!==scene){
+   let raw=new Uint8Array(mem)
+   raw.set(shadow,shadowAt);raw.set(grain,grainAt);raw.set(climate.surface,mapAt)
+   new Float32Array(mem,sceneAt,scene.length).set(scene)
+   fast.scene=scene
+  }
+  let lamps=P.layer===3||P.i>=3?sites.lamps:P.i===2?fires:[]
+  if(lamps.length>16)return false
+  let config=new Float32Array(mem,base,128)
+  config.set([...eye,...dir,right[0],right[1],...up,focal,light,haze,+torch,pref.shadowRange,
+   wetness,x,y,(T*25|0)&65535,P.i,P.layer,+!!S.fuse,+(panic>0),+(mode==='outfit'),lamps.length])
+  for(let i=0;i<lamps.length;i++)config.set(lamps[i],26+i*3)
+  new Float32Array(mem,motionAt,batch.length).set(batch)
+  api.begin(base,w,h,depthAt,idAt,paint)
+  drawTiles(null,c=>api.raster(sceneAt+c.first*24,c.count/3,0))
+  api.raster(motionAt,batch.length/18,1)
+  api.resolve(target,shadowAt,grainAt,mapAt)
+  image.data.set(new Uint8ClampedArray(mem,target,4*n))
+  return true
+ }catch(error){
+  console.warn('Using JavaScript rasterizer',error);blocked=true;fast=null;return false
+ }
 }
 function setupGPU(){
  try{
@@ -4003,9 +4126,13 @@ function draw(){
  }
  batch=[];if(below)roomRecord(box);else if(!studio)storyMeshes(box,T,quad);if(town)urban.moving(T);else if(forest){arch.forestMotion(T);if(panic>0)keeper()}else if(far)arch.moving(T);else if(!studio&&!below)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
  if(gpu&&!gpu.isContextLost())drawGPU(movingVertices(),rebuild)
- else if(context){if(pref.quality<2)image.data.fill(0)
+ else if(context){
+  usingWasm=accelerate()
+  if(!usingWasm){
+  if(pref.quality<2)image.data.fill(0)
   faceCount=0;zbuf.fill(0);drawTiles();drawSoftware(movingVertices())
   if(pref.quality>=2)resolveLight()
+  }
   context.putImageData(image,0,0)}
  else {canvas=null;layer=null;gpu=null;w=0;return}
  ctx.drawImage(canvas,0,0)
@@ -4065,7 +4192,7 @@ function asset(){
  let before=batch;batch=[];explorer(0,0,pi/2,true)
  let raw=batch;batch=before;return raw
 }
-return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok}),mode:()=>gpu?'webgl':'software'}
+return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6,mirror:!!reflection?.ok,arena:fast?.api.memory.buffer.byteLength||0}),mode:()=>gpu?'webgl':usingWasm?'wasm':'software'}
 })()
 
 // injury
@@ -4969,7 +5096,7 @@ function sail(n){
  if(rescue||!S.box||n!==P.i+1||!islands[n])return
  release();helm.clear();active=false;mode='sea';save()
  let sign=(n+P.i)%2?1:-1
- sea={n,u:0,z:0,v:0,turn:0,t:0,length:108+min(4,abs(n-P.i))*12,dock:sign*6,
+ sea={n,heave:0,heaveV:0,roll:0,u:0,z:0,v:0,turn:0,t:0,length:108+min(4,abs(n-P.i))*12,dock:sign*6,
  rocks:[[0,35],[-sign*9,60],[sign*8,87]],hit:0,wash:0}
  $('menu').hidden=$('hud').hidden=true;$('helm').hidden=false
  $('helm').classList.toggle('port',!!pref.lefty)
@@ -4997,6 +5124,7 @@ function pilot(dt){
  for(let [u,z] of s.rocks)if(hypot(u-s.u,z-s.z)<2.7){
   s.z=z-3;s.v=0;s.hit=1.8;buzz(36);sound(139,.39,.18,38)
  }
+ swell.step(s,dt)
  if(s.wash<=0)wakeWash(s,drift)
  if(s.z>=s.length-1&&abs(s.dock-s.u)<2.6){
   if(s.v>2){s.v=max(0,s.v-dt*11);return drawSea()}
@@ -5009,11 +5137,11 @@ function pilot(dt){
  drawSea()
 }
 function drawSea(){
- let s=sea,b=ctx,t=s.t,h=H*.34,r=s.length-s.z
+ let s=sea,b=ctx,t=s.t,h=H*(.34-(pref.shake?s.heave*.024:0)),r=s.length-s.z
  vista(b,W,H,t,h/H,.94)
  function proj(u,z){
   let f=H*1.11/(z-s.z+8)
-  return [W*.5+(u-s.u)*f,h+3.42*f,f]
+  return [W*.5+(u-s.u)*f,h+(3.42-.39*swell.height(u,z,t))*f,f]
  }
  let [dx,dy,k]=proj(s.dock,s.length)
  b.save();b.translate(dx,dy);b.scale(k,k)
@@ -5042,29 +5170,45 @@ function drawSea(){
  path(b,'#885d40',-2,-.65,2,-.65,2.6,0,-2.6,0)
  for(let j of [-1,1]){rect(b,'#422f28',j*2.45-.14,-2,.28,2);oval(b,'#ffcf67',j*2.45,-2,.26,.31)}
  b.restore()
- for(let j=110;j>0;j--){
-  let z=s.z+((j*5.7-s.z%60+60)%60);if(z>s.length)continue
-  let [u,v,f]=proj(s.u+sin(j*83)*24,z)
-  rect(b,j%3?'#98ddd45c':'#132e3c88',u,v+sin(j+t*2)*2,f*1.9,1.4)
+ // Broken dock-light reflections ride the same incoming swell.
+ for(let i=0;i<15;i++)for(let sign of [-1,1]){
+  let f=i/15,glint=swell.height(sign*2+i*.3,s.z,t)
+  rect(b,'#ffd17d55',dx+(sign*2.4+glint*2)*k,dy+f*k*2.4,k*(.08+.24*f),1.1)
  }
  for(let [u,z] of s.rocks.slice().reverse()){
   if(z<s.z-3)continue
   let [cx,cy,f]=proj(u,z)
   b.save();b.translate(cx,cy);b.scale(f,f)
   oval(b,'#d8ecea99',0,0,2.4+.18*sin(t*4),.29)
-  path(b,'#18262a',-2,0,-1,-1.4,.4,-1.8,1.4,-1,2,0)
+  for(let j=0;j<10;j++){
+   let d=j*.395-2,v=-1.64*(1-d*d*.226)+.19*sin(j*95+u)
+   path(b,j%3===0?'#344945':j%2?'#253333':'#23312e',d,0,d,v,d+.4,v+.06,d+.42,0)
+   path(b,'#808579',d,v,d+.3,v+.05,d+.29,v+.11)
+  }
   path(b,'#556363',-2,0,-1,-1.4,.4,-1.8,-.25,-.66)
   rect(b,'#ff8354',-.08,-2.75,.16,1.1);oval(b,'#ffc396',0,-2.75,.19,.19)
   b.restore()
  }
- b.save();b.translate(W/2,H*.81+sin(t*3)*2);b.rotate(s.turn*.025+sin(t*2)*.017);b.scale(H/330,H/330)
+ b.save();b.translate(W/2,H*(.81-.085*s.heave));b.rotate(s.roll);b.scale(H/330,H/330)
  for(let i=-1;i<=1;i+=2)for(let j=0;j<24;j++){
   let d=(t*64+j*7)%93
   oval(b,'#dcffff66',i*(33+d*.48+sin(j*8)*8),d-7,1+s.v*.46,s.v*.45)
  }
+ for(let i of [-1,1])for(let j=0;j<4;j++){
+  let d=j*2
+  path(b,j%2?'#673d23':'#442920',i*(43-d),19+d,i*(32-d),-27,0,-72,0,-65,i*(32-d),-22,i*(43-d),29+d)
+ }
  path(b,'#341f1a',-43,18,-32,-28,0,-71,32,-28,43,18,34,38,-34,38)
  path(b,'#c38a51',-43,18,-32,-28,0,-71,32,-28,43,18)
  path(b,'#573a2c',-36,14,-26,-27,0,-62,26,-27,36,14)
+ for(let j=0;j<9;j++){
+  let z=-49+j*7,width=12+j*2.7
+  rect(b,j%2?'#76492d':'#513121',-width,z,2*width,6)
+ }
+ for(let i of [-1,1]){
+  path(b,'#f5c886',i*43,18,i*32,-28,0,-71,i*30,-27)
+  for(let j=0;j<6;j++)oval(b,'#242529',i*(20+j*3),-40+j*9,1,1.4)
+ }
  for(let j=0;j<3;j++)rect(b,'#ae7649',-18-j*6,-37+j*21,36+j*12,6)
  rect(b,'#14252a',-13,13,26,31);rect(b,'#9f4730',-11,18,22,4);b.restore()
  let diff=s.dock-s.u,near=s.rocks.find(([u,z])=>z>s.z&&z-s.z<25&&abs(s.u-u)<3.4)

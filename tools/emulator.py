@@ -8,12 +8,15 @@ PKG = "adventure.meridian"
 def adb(*args):
     return subprocess.check_output(["adb", *map(str,args)],timeout=30)
 def connect():
-    adb("shell","am","start","-W","-n",PKG+"/.Adventure")
+    print(adb("shell","am","start","-W","-n",PKG+"/.Adventure").decode())
+    time.sleep(4)
     pid = adb("shell","pidof",PKG).decode().strip()
     adb("forward","tcp:9222","localabstract:webview_devtools_remote_"+pid)
     for _ in range(60):
         try:
             target=json.load(urllib.request.urlopen("http://127.0.0.1:9222/json",timeout=2))[0]
+            if target.get("url","") in ("","about:blank"): raise RuntimeError("Waiting for main document")
+            print("Connected",target.get("title"),target.get("url","")[:60])
             return websocket.create_connection(target["webSocketDebuggerUrl"], suppress_origin=True, timeout=45)
         except Exception as error:
             fail = error
@@ -38,12 +41,30 @@ def wait(expr):
 def snap(name):
     time.sleep(.65)
     (OUT/(name+".png")).write_bytes(adb("exec-out","screencap","-p"))
+def launch():
+    global socket
+    for i in range(3):
+        try:
+            socket=connect()
+            print("Viewport",js("[document.visibilityState,innerWidth,innerHeight,typeof mode]"))
+            wait('typeof mode!=="undefined" && mode==="home"')
+            return
+        except websocket.WebSocketConnectionClosedException:
+            print("Activity restarted during boot, reattaching")
+            time.sleep(2)
+    raise RuntimeError("The activity disconnected repeatedly")
 def run():
     global socket
     assert "emulator-" in adb("get-serialno").decode()
+    adb("shell","settings","put","system","screen_off_timeout", "1800000")
+    adb("shell","settings","put","system","accelerometer_rotation","0")
+    adb("shell","settings","put","system","user_rotation","1")
+    adb("shell","wm","density","280")
+    adb("shell","input","keyevent","KEYCODE_WAKEUP")
+    adb("shell","wm","dismiss-keyguard")
+    time.sleep(16)
     print(adb("install","-r","Echo-playtest.apk").decode())
-    socket=connect()
-    wait('typeof mode!=="undefined" && mode==="home"')
+    launch()
     print("WebView",js("[navigator.userAgent,innerWidth,innerHeight,devicePixelRatio]"))
     assert js("nativeShell&&innerWidth>innerHeight")
     snap("menu")
@@ -57,14 +78,14 @@ def run():
     wait("mode==='intro'")
     js("paper.click()")
     wait("active && P.i===0 && !!db.run")
+    wait("performance.now()-last<1000 && coast.diagnostics().vertices>0")
     snap("arrival")
     assert js("pref.quality===2")
     js("pauseGame()")
     time.sleep(.6)
     socket.close()
     adb("shell","am","force-stop",PKG)
-    socket=connect()
-    wait('typeof mode!=="undefined" && mode==="home"')
+    launch()
     button("Continue Adventure")
     wait("active && db.run && P.i===0 && pref.quality===2")
     js("pauseGame()")
@@ -75,8 +96,11 @@ def run():
     xy = js("(()=>{const r=$('pad').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.height*.4].map(v=>Math.round(v*devicePixelRatio))})()")
     start=js("y")
     adb("shell","input","swipe",xy[0],xy[1],xy[0],xy[1]-xy[2],850)
-    time.sleep(.5)
+    time.sleep(1.3)
     print("Joystick",xy,start,js("y"))
+    if js("y")>=start:
+        # A missed frame on the software emulator can swallow a short swipe.
+        adb("shell","input","swipe",xy[0],xy[1],xy[0],xy[1]-xy[2],2400)
     assert js("y")<start
     snap("street")
     print("Graphics",js("[coast.mode(),$('meter').textContent,coast.diagnostics()]"))
@@ -91,5 +115,6 @@ if __name__=="__main__":
     try: run()
     except Exception:
         snap("failure")
+        print(adb("shell","dumpsys","activity","top").decode(errors="replace")[:550])
         print(adb("logcat","-d","-t","3000","AndroidRuntime:E","chromium:I","Echo:E","*:S").decode(errors="replace")[-1100:])
         raise

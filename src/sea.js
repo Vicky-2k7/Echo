@@ -5,7 +5,7 @@ function sail(n){
  if(rescue||!S.box||n!==P.i+1||!islands[n])return
  release();helm.clear();active=false;mode='sea';save()
  let sign=(n+P.i)%2?1:-1
- sea={n,u:0,z:0,v:0,turn:0,t:0,length:108+min(4,abs(n-P.i))*12,dock:sign*6,
+ sea={n,heave:0,heaveV:0,roll:0,u:0,z:0,v:0,turn:0,t:0,length:108+min(4,abs(n-P.i))*12,dock:sign*6,
  rocks:[[0,35],[-sign*9,60],[sign*8,87]],hit:0,wash:0}
  $('menu').hidden=$('hud').hidden=true;$('helm').hidden=false
  $('helm').classList.toggle('port',!!pref.lefty)
@@ -33,6 +33,7 @@ function pilot(dt){
  for(let [u,z] of s.rocks)if(hypot(u-s.u,z-s.z)<2.7){
   s.z=z-3;s.v=0;s.hit=1.8;buzz(36);sound(139,.39,.18,38)
  }
+ swell.step(s,dt)
  if(s.wash<=0)wakeWash(s,drift)
  if(s.z>=s.length-1&&abs(s.dock-s.u)<2.6){
   if(s.v>2){s.v=max(0,s.v-dt*11);return drawSea()}
@@ -45,11 +46,11 @@ function pilot(dt){
  drawSea()
 }
 function drawSea(){
- let s=sea,b=ctx,t=s.t,h=H*.34,r=s.length-s.z
+ let s=sea,b=ctx,t=s.t,h=H*(.34-(pref.shake?s.heave*.024:0)),r=s.length-s.z
  vista(b,W,H,t,h/H,.94)
  function proj(u,z){
   let f=H*1.11/(z-s.z+8)
-  return [W*.5+(u-s.u)*f,h+3.42*f,f]
+  return [W*.5+(u-s.u)*f,h+(3.42-.39*swell.height(u,z,t))*f,f]
  }
  let [dx,dy,k]=proj(s.dock,s.length)
  b.save();b.translate(dx,dy);b.scale(k,k)
@@ -78,29 +79,45 @@ function drawSea(){
  path(b,'#885d40',-2,-.65,2,-.65,2.6,0,-2.6,0)
  for(let j of [-1,1]){rect(b,'#422f28',j*2.45-.14,-2,.28,2);oval(b,'#ffcf67',j*2.45,-2,.26,.31)}
  b.restore()
- for(let j=110;j>0;j--){
-  let z=s.z+((j*5.7-s.z%60+60)%60);if(z>s.length)continue
-  let [u,v,f]=proj(s.u+sin(j*83)*24,z)
-  rect(b,j%3?'#98ddd45c':'#132e3c88',u,v+sin(j+t*2)*2,f*1.9,1.4)
+ // Broken dock-light reflections ride the same incoming swell.
+ for(let i=0;i<15;i++)for(let sign of [-1,1]){
+  let f=i/15,glint=swell.height(sign*2+i*.3,s.z,t)
+  rect(b,'#ffd17d55',dx+(sign*2.4+glint*2)*k,dy+f*k*2.4,k*(.08+.24*f),1.1)
  }
  for(let [u,z] of s.rocks.slice().reverse()){
   if(z<s.z-3)continue
   let [cx,cy,f]=proj(u,z)
   b.save();b.translate(cx,cy);b.scale(f,f)
   oval(b,'#d8ecea99',0,0,2.4+.18*sin(t*4),.29)
-  path(b,'#18262a',-2,0,-1,-1.4,.4,-1.8,1.4,-1,2,0)
+  for(let j=0;j<10;j++){
+   let d=j*.395-2,v=-1.64*(1-d*d*.226)+.19*sin(j*95+u)
+   path(b,j%3===0?'#344945':j%2?'#253333':'#23312e',d,0,d,v,d+.4,v+.06,d+.42,0)
+   path(b,'#808579',d,v,d+.3,v+.05,d+.29,v+.11)
+  }
   path(b,'#556363',-2,0,-1,-1.4,.4,-1.8,-.25,-.66)
   rect(b,'#ff8354',-.08,-2.75,.16,1.1);oval(b,'#ffc396',0,-2.75,.19,.19)
   b.restore()
  }
- b.save();b.translate(W/2,H*.81+sin(t*3)*2);b.rotate(s.turn*.025+sin(t*2)*.017);b.scale(H/330,H/330)
+ b.save();b.translate(W/2,H*(.81-.085*s.heave));b.rotate(s.roll);b.scale(H/330,H/330)
  for(let i=-1;i<=1;i+=2)for(let j=0;j<24;j++){
   let d=(t*64+j*7)%93
   oval(b,'#dcffff66',i*(33+d*.48+sin(j*8)*8),d-7,1+s.v*.46,s.v*.45)
  }
+ for(let i of [-1,1])for(let j=0;j<4;j++){
+  let d=j*2
+  path(b,j%2?'#673d23':'#442920',i*(43-d),19+d,i*(32-d),-27,0,-72,0,-65,i*(32-d),-22,i*(43-d),29+d)
+ }
  path(b,'#341f1a',-43,18,-32,-28,0,-71,32,-28,43,18,34,38,-34,38)
  path(b,'#c38a51',-43,18,-32,-28,0,-71,32,-28,43,18)
  path(b,'#573a2c',-36,14,-26,-27,0,-62,26,-27,36,14)
+ for(let j=0;j<9;j++){
+  let z=-49+j*7,width=12+j*2.7
+  rect(b,j%2?'#76492d':'#513121',-width,z,2*width,6)
+ }
+ for(let i of [-1,1]){
+  path(b,'#f5c886',i*43,18,i*32,-28,0,-71,i*30,-27)
+  for(let j=0;j<6;j++)oval(b,'#242529',i*(20+j*3),-40+j*9,1,1.4)
+ }
  for(let j=0;j<3;j++)rect(b,'#ae7649',-18-j*6,-37+j*21,36+j*12,6)
  rect(b,'#14252a',-13,13,26,31);rect(b,'#9f4730',-11,18,22,4);b.restore()
  let diff=s.dock-s.u,near=s.rocks.find(([u,z])=>z>s.z&&z-s.z<25&&abs(s.u-u)<3.4)
