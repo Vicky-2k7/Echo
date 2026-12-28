@@ -9,6 +9,14 @@ const puzzles={
  "dawn":["Send the second beam to the northern seal.","North","East North West"],
  "vault":["First landing, last transmission, then storm.","Bungalow Expedition Forbidden","Forbidden Expedition Bungalow"]}
 const notes={"page":"The well swallowed the names of our children. Take my lamp. Read the field and the grave by lantern light.","loom":"I wrapped the missing in thread. The miller left the bread beside my loom.","oven":"Bread follows the harvest. Take the first loaf to the weaver.","furrow":"Dawn · a seed cut into the plough.","tomb":"Midnight · only ash remains.","well":"A brass key rises on a chain. The Mourner knows your name. Run to the south arch.","rope":"Use this rope at the central face.","source":"Iri recorded the names twice. In the second take someone answered.","plate":"Use the lens during the eclipse. Develop the plate with your lamp off.","drawer":"Fit the brass latch in the west bedroom lock.","door":"The west bedroom is open. The three bells guard the skiff key.","box":"Skiff key recovered. Follow the pier south.","task":"You found the skiff key underneath the white roots.","rx":"Green key · the pharmacy fridge is still cold.","port":"Blue key · the dispatcher never made the last ferry.","medic":"Red key · there are teeth marks on the latch."}
+var lore=JSON.parse_string(FileAccess.get_file_as_string("res://lore.json"))
+var seed_id=0
+var clue=Label3D.new()
+var hazards=[]
+var evidence=[]
+var suspense=0.0
+var next_event=17.0
+var last_cell=Vector2i.ZERO
 var worlds=JSON.parse_string(FileAccess.get_file_as_string("res://worlds.json"))
 var i=0
 var stage=0
@@ -89,6 +97,17 @@ func _ready():
  terrain.material_override=material
  actor=preload("res://Explorer.glb").instantiate()
  add_child(actor)
+ add_child(clue)
+ clue.text="✧  Field record"
+ clue.modulate=Color.SKY_BLUE
+ clue.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+ for k in 8:
+  var warning=Label3D.new()
+  add_child(warning)
+  warning.text="!  DROP"
+  warning.modulate=Color.ORANGE_RED
+  warning.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+  hazards.append(warning)
  sounds.stream=preload("res://ouch.wav")
  sounds.max_distance=14
  sea.mesh=PlaneMesh.new()
@@ -186,6 +205,7 @@ func home():
  button("Settings",settings)
 
 func start():
+ seed_id=rng.randi_range(1,100000000)
  journal.clear()
  rescued=0
  meds=1
@@ -201,6 +221,7 @@ func resume():
  chart.hide()
  controls.show()
  hud.show()
+ refresh()
  if not OS.has_feature("mobile"): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func pause_game():
@@ -252,6 +273,23 @@ func island(number):
  nav=Coast.grid(worlds[i])
  items.clear()
  for t in worlds[i].things: items[t.id]=t
+ suspense=0
+ next_event=clock+rng.randf_range(13,28)
+ if items.has("trace"):
+  var t=items.trace.duplicate()
+  var sites=lore[i][3]
+  var site=sites[(seed_id+i)%sites.size()]
+  var cell=Vector2i(site[0],site[1])
+  if not nav.is_point_solid(cell) and not Coast.route(nav,Vector2(14,19),cell).is_empty():
+   t.u=cell.x+.5
+   t.v=cell.y+.5
+  items.trace=t
+  clue.position=Vector3(t.u,.65,t.v)
+ for k in hazards.size():
+  hazards[k].visible=k<worlds[i].pits.size()
+  if hazards[k].visible:
+   var pit=worlds[i].pits[k]
+   hazards[k].position=Vector3(pit[0],.38,pit[1])
  terrain.mesh=Coast.build(i)
  terrain.show()
  actor.show()
@@ -277,6 +315,7 @@ func point(t):
  return Vector2(t.u,t.v)
 
 func refresh():
+ clue.visible=voyage==0 and items.has("trace") and not journal.has(str(i+1)+" · "+items.trace.label)
  if i==0 and stage>=3: nav.set_point_solid(Vector2i(12,9),false)
  if i==3 and stage>=8: nav.set_point_solid(Vector2i(14,21),false)
  var t=items[target()]
@@ -295,13 +334,14 @@ func refresh():
 func save():
  var f=FileAccess.open(checkpoint+".new",FileAccess.WRITE)
  if not f: return
- f.store_string(JSON.stringify([i,stage,pos.x,pos.y,yaw,hp,meds,journal,rescued]))
+ f.store_string(JSON.stringify([i,stage,pos.x,pos.y,yaw,hp,meds,journal,rescued,seed_id]))
  f.close()
  DirAccess.rename_absolute(ProjectSettings.globalize_path(checkpoint+".new"),ProjectSettings.globalize_path(checkpoint))
 
 func restore():
  var d=JSON.parse_string(FileAccess.get_file_as_string(checkpoint))
- if not d is Array or d.size()!=9: return home()
+ if not d is Array or d.size()<9: return home()
+ seed_id=int(d[9]) if d.size()>9 else 0
  island(int(d[0]))
  stage=int(d[1])
  pos=Vector2(d[2],d[3])
@@ -329,6 +369,11 @@ func interact():
    if k in ["bandage","kit"]: meds+=1
    if k in ["camp","bed"]: hp=100; grace=18
    journal[name]=worlds[i].info[3] if k in ["trace","log","chart","portrait"] else "Recovered · %d bandages · %d survivors"%[meds,rescued]
+   if k=="trace":
+    journal[name]=lore[i][2]
+    if rescued: journal[name]+="\nThe traveller you saved recognised this seal on their boat."
+    if (seed_id+i*17)%9==0: journal[name]+="\nHeld to the sky, the fibres show Iri asleep at the helm. The tide is running upwards."
+    clue.hide()
    save()
    return read(name,journal[name])
   return
@@ -387,6 +432,7 @@ func finish(release):
  button("Main menu",home)
 
 func sail():
+ for h in hazards: h.hide()
  voyage=.01
  wake=0
  terrain.hide()
@@ -508,6 +554,7 @@ func _process(dt):
  var wet=(sin(clock*.16+i)+1)*.5
  material.set_shader_parameter("wet",wet)
  sun.light_energy=1.1-.55*wet
+ suspense=clamp(suspense+dt*(.018+.01*wet+.006*stage+(.012 if not lamp.visible else 0.0)),0,1)
  grace-=dt
  chase-=dt
  var enemy=Vector2(actor.position.x,actor.position.z)
@@ -519,16 +566,20 @@ func _process(dt):
   actor.position=Vector3(enemy.x,abs(sin(clock*6))*.065,enemy.y)
   actor.rotation.y=atan2(pos.x-enemy.x,pos.y-enemy.y)
   if distance<.85: injure(38)
- elif grace<=0 and rng.randf()<dt*.08:
+ elif grace<=0 and clock>next_event and rng.randf()<dt*(.08+suspense*.19):
+  next_event=clock+rng.randf_range(18,36)
+  suspense=0
+  sounds.stream=preload("res://mourner.wav")
   chase=9
   sounds.position=actor.position
-  sounds.pitch_scale=.44
+  sounds.pitch_scale=.66+i*.051
   sounds.play()
  if grace<=0 and alt<.2:
   for pit in worlds[i].pits:
    if pos.distance_to(Vector2(pit[0],pit[1]))<.42: injure(45); break
  var id=target()
  var hint=items[id].label
+ if id=="task": hint="Crouch at white roots · Use"
  if id=="lens": hint+=" · "+("EXPOSE" if fmod(clock,6)<=2 else "wait for eclipse")
  if id in ["westRod","eastRod","mast"]: hint+=" · "+("LOW" if fmod(clock,8)<=5 else "HIGH")
  if pos.distance_to(point(items[id]))<1.65: hint="USE  /  "+hint
@@ -540,6 +591,7 @@ func _process(dt):
 func injure(n):
  hp-=n
  grace=3
+ sounds.stream=preload("res://ouch.wav")
  sounds.position=cam.position
  sounds.pitch_scale=1
  sounds.play()
