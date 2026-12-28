@@ -19,6 +19,7 @@ var next_event=17.0
 var last_cell=Vector2i.ZERO
 const Rig=preload("res://rig.gd")
 var foley=preload("res://foley.gd").new()
+var boughs=preload("res://boughs.gd").new()
 var palms=preload("res://palms.gd").new()
 var faces=[]
 var lights=[]
@@ -34,6 +35,7 @@ var rooms=JSON.parse_string(FileAccess.get_file_as_string("res://rooms.json"))
 var layer=-1
 var anchor=Vector2.ZERO
 var portals=[]
+var badges=[]
 var portalsigns=[]
 var pack=[]
 var weather=GPUParticles3D.new()
@@ -108,6 +110,7 @@ var rng=RandomNumberGenerator.new()
 
 func _ready():
  Input.use_accumulated_input=false
+ add_child(boughs)
  add_child(palms)
  palms.place()
  add_child(skiff)
@@ -216,6 +219,7 @@ func _ready():
   signpost.modulate=Color.GOLD
   signpost.font_size=52
   signpost.outline_size=12
+ badges=[marker,clue,buoy]+portalsigns+hazards
  var center=CenterContainer.new()
  for n in [controls,hud,chart,center]: ui.add_child(n)
  center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -567,7 +571,7 @@ func refresh():
  if layer<0 and i==3 and stage>=8: nav.set_point_solid(Vector2i(14,21),false)
  var t=items[target()]
  path=[] if voyage>0 else Coast.route(nav,pos,point(t))
- marker.text="Use · "+t.label
+ marker.text="+ "+t.label
  marker.position=Vector3(t.u,1.35,t.v)
  marker.visible=help<2 and voyage==0
  for k in arrows.size():
@@ -697,6 +701,7 @@ func finish(release):
  button("Main menu",home)
 
 func sail():
+ boughs.hide()
  palms.hide()
  for light in lights: light.hide()
  for h in hazards: h.hide()
@@ -817,6 +822,18 @@ func camera():
    if k>=5:
     player.visible=true
     cam.position=Vector3(sample.x,1.11+alt,sample.y)
+
+ # Clamp the projected text height. Close objectives switch to a small
+ # glyph since the HUD already gives the name and action.
+ for badge in badges:
+  if not badge.visible: continue
+  var depth=(badge.position-cam.position).dot(-cam.basis.z)
+  var wanted=clampf(depth*.00088,.00001,.006)
+  if absf(badge.pixel_size-wanted)>wanted*.035: badge.pixel_size=wanted
+ if marker.visible:
+  var t=items[target()]
+  var title="+" if pos.distance_to(point(t))<=1.65 else "+ "+t.label
+  if marker.text!=title: marker.text=title
 
 func _process(dt):
  if mode=="intro":
@@ -1106,6 +1123,7 @@ func open_portal(t):
 
 func enter_room(number):
  layer=number
+ boughs.hide()
  palms.hide()
  for light in lights: light.hide()
  var room=rooms.levels[layer]
@@ -1171,6 +1189,7 @@ func stalk(walker,dt):
  walker.pose(dt,.84 if moving else 0.0,false,false,true)
 
 func place_lights():
+ boughs.visible=i==1 and layer<0 and voyage==0
  palms.visible=i==0 and layer<0 and voyage==0
  var positions=[Vector3(13.6,1.16,16.14),Vector3(15.4,1.16,16.14),Vector3(14.5,1.23,11.6)]
  var j=0

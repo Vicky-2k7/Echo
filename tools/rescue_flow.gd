@@ -20,7 +20,15 @@ func run():
  await game.net_call({"op":"join","code":code})
  for n in 3:
   if game.beacon.mission.stage!=n or game.i!=2 or game.path.is_empty(): quit(1); return
-  game.pos=game.point(game.items[game.target()])
+  var destination=game.point(game.items[game.target()])
+  for tick in 1400:
+   if game.pos.distance_to(destination)<1.1: break
+   if game.mode!="play" or game.path.is_empty(): quit(6); return
+   var point=Vector2(game.path[1])+Vector2(.5,.5) if game.path.size()>1 else destination
+   game.stick=(point-game.pos).normalized().rotated(game.yaw)
+   game._process(1./30)
+  game.stick=Vector2.ZERO
+  if game.pos.distance_to(destination)>1.4: quit(7); return
   await create_timer(1.2).timeout
   game.interact()
   while game.beacon.pending: await process_frame

@@ -13,6 +13,14 @@ static func build(index):
  for i in count:
   var j=i*9
   vertices[i]=Vector3(raw.decode_s16(j),raw.decode_s16(j+2),raw.decode_s16(j+4))/256.0
+  # Carve the repeated basalt spires above the playable clearance.
+  # Evaluate displacement in world space so shared corners stay welded.
+  if (index==4 or index==8) and vertices[i].y>1.6:
+   var v=vertices[i]
+   var a=smoothstep(1.6,3.6,v.y)
+   var fold=sin(v.x*1.3+v.z*.75)+.55*cos(v.z*2.9-v.x)
+   var grain=sin(v.y*3.3+v.z*6.4+v.x*4.9)
+   vertices[i]+=Vector3(.34*fold+.14*grain,.42*fold+.19*grain,.18*grain-.1*fold)*a
   colors[i]=Color8(raw[j+6],raw[j+7],raw[j+8]).srgb_to_linear()
   if i%3==2:
    var n=(vertices[i]-vertices[i-2]).cross(vertices[i-1]-vertices[i-2]).normalized()

@@ -151,11 +151,11 @@ Mobile-5.7,Capsule,"Native/mobile.gd, game.gd","Grid calibrated against headers.
 Mobile-5.8,First and third person,"Native/mobile.gd, game.gd","Grid calibrated against headers. Height, speed and FOV revised. No vertical physics body or full furniture survey.",Partially implemented
 Mobile-6.1,Selected entrance crossings in both directions,tools/walk_test.gd,"60 scripted crossings, initial lock and unlock, grid adjacency checks",Implemented and verified
 Mobile-6.2,Grid wall blocking on ten main islands,tools/walk_test.gd,"60 scripted crossings, initial lock and unlock, grid adjacency checks",Implemented and verified
-Mobile-6.3,All building access,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
-Mobile-6.4,Stuck prevention,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
-Mobile-6.5,Stairs and slopes,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
-Mobile-6.6,Caves and underground rooms,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
-Mobile-6.7,All interaction sites,"Native/coast.gd, tools/rooms_test.gd",Optional room transitions tested with injected positions. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.3,All building access,"Native/coast.gd, tools/rooms_test.gd",Six rooms walked from spawn with prerequisite flags using tools/access_test.gd. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.4,Stuck prevention,"Native/coast.gd, tools/rooms_test.gd",Six rooms walked from spawn with prerequisite flags using tools/access_test.gd. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.5,Stairs and slopes,"Native/coast.gd, tools/rooms_test.gd",Six rooms walked from spawn with prerequisite flags using tools/access_test.gd. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.6,Caves and underground rooms,"Native/coast.gd, tools/rooms_test.gd",Six rooms walked from spawn with prerequisite flags using tools/access_test.gd. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
+Mobile-6.7,All interaction sites,"Native/coast.gd, tools/rooms_test.gd",Six rooms walked from spawn with prerequisite flags using tools/access_test.gd. Mesh alignment and vertical slopes not fully simulated.,Partially implemented
 Mobile-7.1,Independent move and look indices,"tools/input_check.gd, tools/walk_test.gd",Synthetic input and layout tests only.,Implemented and verified
 Mobile-7.2,Look direction and sensitivity arithmetic,"tools/input_check.gd, tools/walk_test.gd",Synthetic input and layout tests only.,Implemented and verified
 Mobile-7.3,Button overlap matrix at test viewport,"tools/input_check.gd, tools/walk_test.gd",Synthetic input and layout tests only.,Implemented and verified

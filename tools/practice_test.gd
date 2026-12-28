@@ -20,6 +20,9 @@ func run():
   tap(at)
  for n in 10:
   if g.practice!=n or g.i!=n or g.mode!="play": print("practice ",g.practice,n,g.mode); quit(1); return
+  await process_frame
+  if n==1 and (not g.boughs.visible or g.boughs.multimesh.instance_count<40): quit(6); return
+  if n==2 and (g.marker.text!="+" or g.marker.pixel_size>.002): quit(7); return
   g.save()
   if FileAccess.get_file_as_bytes(g.checkpoint)!=original: quit(2); return
   for frame in 4: await process_frame
