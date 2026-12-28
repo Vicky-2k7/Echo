@@ -14,6 +14,7 @@ func test():
   await process_frame
   for b in game.controls.get_children():
    if not game.controls.get_global_rect().encloses(b.get_global_rect()): quit(1); return
+   if b.get_global_rect().end.y>game.controls.size.y-86: quit(9); return
   print("Viewport ",root.size," logical ",game.controls.size)
   for k in [0.5,1.0,1.5,2.0]:
    game.sensitivity=k

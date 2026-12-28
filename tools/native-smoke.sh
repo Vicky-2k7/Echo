@@ -17,7 +17,7 @@ for y in 369 391 403 380 415 370 425 360 450; do
   if grep -q ECHO_VOYAGE_STARTED android.log; then break; fi
 done
 grep ECHO_VOYAGE_STARTED android.log
-adb shell input swipe 190 520 190 365 1600
+adb shell input swipe 190 470 190 315 1600
 adb shell input swipe 820 310 970 260 760
 sleep 8
 adb exec-out screencap -p > island.png

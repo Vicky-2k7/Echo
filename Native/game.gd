@@ -100,7 +100,7 @@ func _ready():
  actor=preload("res://Explorer.glb").instantiate()
  add_child(actor)
  add_child(clue)
- clue.text="✧  Field record"
+ clue.text="+  Field record"
  clue.modulate=Color.SKY_BLUE
  clue.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  for k in 8:
@@ -158,7 +158,7 @@ func _ready():
   var b=button(buttons[k],action.bind(buttons[k]),controls)
   b.anchor_left=1
   b.anchor_top=1
-  b.position=controls.size+Vector2(-110-(k%3)*101,-66-floor(k/3.0)*62)
+  b.position=controls.size+Vector2(-110-(k%3)*101,-148-floor(k/3.0)*62)
   b.size=Vector2(97,56)
  load_options()
  island(0)
@@ -329,7 +329,7 @@ func refresh():
  if i==3 and stage>=8: nav.set_point_solid(Vector2i(14,21),false)
  var t=items[target()]
  path=[] if voyage>0 else Coast.route(nav,pos,point(t))
- marker.text="◇  "+t.label
+ marker.text="Use · "+t.label
  marker.position=Vector3(t.u,1.35,t.v)
  marker.visible=help<2 and voyage==0
  for k in arrows.size():
@@ -454,7 +454,7 @@ func sail():
  terrain.hide()
  actor.hide()
  buoy.show()
- buoy.text="◆  "+worlds[i+1].info[0]
+ buoy.text="To · "+worlds[i+1].info[0]
  pos=Vector2(14,40)
  yaw=0
  pitch=0
@@ -501,7 +501,7 @@ func _input(e):
   var size=get_viewport().get_visible_rect().size
   if e.pressed:
    if e.position.x<size.x*.42 and finger<0: finger=e.index; origin=e.position
-   elif eye<0 and (e.position.x<size.x-320 or e.position.y<size.y-200): eye=e.index
+   elif eye<0 and (e.position.x<size.x-320 or e.position.y<size.y-275): eye=e.index
   else:
    if finger==e.index: finger=-1; stick=Vector2.ZERO
    if eye==e.index: eye=-1
@@ -511,7 +511,7 @@ func _input(e):
  controls.queue_redraw()
 
 func draw_stick():
- var p=origin if finger>=0 else Vector2(125,controls.size.y-125)
+ var p=origin if finger>=0 else Vector2(125,controls.size.y-171)
  controls.draw_circle(p,76,Color(1,1,1,.16))
  controls.draw_circle(p+stick*55,29,Color(1,1,1,.44))
 
@@ -610,7 +610,7 @@ func _process(dt):
  else:
   for k in ["bandage","kit","camp","stranger","trace","log","chart","portrait","bed"]:
    if items.has(k) and pos.distance_to(point(items[k]))<=1.5: hint="Optional · Use "+items[k].label; break
- hud.text="%02d   %s   /   %s\n♥ %d     Stamina %d     Bandages %d   %s"%[i+1,worlds[i].info[0],hint,hp,int(stamina),meds,"Low" if crouch else ""]
+ hud.text="%02d   %s   /   %s\nHP %d     Stamina %d     Bandages %d   %s"%[i+1,worlds[i].info[0],hint,hp,int(stamina),meds,"Low" if crouch else ""]
 
 func injure(n):
  hp-=n
