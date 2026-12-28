@@ -56,11 +56,14 @@ function sequenceFrame(){
 }
 function frame(now){
  requestAnimationFrame(frame)
- if(now<nextFrame)return
- nextFrame=now+1000/(active?pref.fps:24)-2
+ const period=1000/(active||mode==='sea'?pref.fps:24)
+ if(now+.75<nextFrame)return
+ // Anchor to the previous deadline so a 24/30 cap works on 60/90/120 Hz.
+ nextFrame=(nextFrame&&now-nextFrame<period*.8?nextFrame:now)+period
  let dt=limit((now-last)/1000,0,.095);last=now;elapsed+=dt
- if(active){while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
- render();if(now>uiClock){hud();uiClock=now+95}}
+ if(active){let start=performance.now();while(dt>.0001&&active){let step=min(.025,dt);update(step);dt-=step}
+ render();if(now>uiClock){hud();uiClock=now+95}
+ if(active)pacing.tick(now,performance.now()-start)}
  else if(['launch','intro','chart'].includes(mode))sequenceFrame()
  else if(mode==='sequence')cutFrame();else if(mode==='sea')pilot(dt);else if(mode=='outfit')coast.draw();else if(mode=='home')landscape(elapsed)
 }

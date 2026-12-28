@@ -10,15 +10,17 @@ function norm(v){let k=1/(hypot(...v)||1);return v.map(t=>t*k)}
 function plus(a,b,k=1){return [a[0]+k*b[0],a[1]+k*b[1],a[2]+k*b[2]]}
 let portrait=false
 function tri(A,B,C,col,fac=1){
- let n=norm(cross(sub(B,A),sub(C,A)))
- let light=(.55+.52*Math.abs(n[0]*.52+n[1]*.66+n[2]*.54))*fac
+ let ax=B[0]-A[0],ay=B[1]-A[1],az=B[2]-A[2],bx=C[0]-A[0],by=C[1]-A[1],bz=C[2]-A[2]
+ let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx
+ let k=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1)
+ let light=(.55+.52*abs(nx*.52+ny*.66+nz*.54)*k)*fac
  let r=(col>>16)*light,l=(col>>8&255)*light,b=(col&255)*light
  if(portrait){
- let rim=Math.pow(1-abs(dot(n,dir)),2.2),dark=1-day()
- let glow=(.26+dark*.74)*rim*(.5+.5*abs(n[2]))
+ let rim=Math.pow(1-abs((nx*dir[0]+ny*dir[1]+nz*dir[2])*k),2.2),dark=1-day()
+ let glow=(.26+dark*.74)*rim*(.5+.5*abs(nz*k))
  r+=glow*88+dark*10;l+=glow*103+dark*15;b+=glow*119+dark*18
  }
- for(let i of [A,B,C])batch.push(i[0],i[1],i[2],r,l,b)
+ batch.push(A[0],A[1],A[2],r,l,b,B[0],B[1],B[2],r,l,b,C[0],C[1],C[2],r,l,b)
 }
 function quad(A,B,C,D,k,m=1){tri(A,B,C,k,m);tri(A,C,D,k,m)}
 function box(u,v,z,dx,dy,dz,col,r=0,m=1){
@@ -606,19 +608,33 @@ function keeper(){
 }
 let cells=[],lamplight=new WeakMap()
 function tileScene(){
- const tiles=new Map()
+ // Two linear passes. The staging array dies after upload. No JS arrays per cell.
+ const tiles=new Map(),ids=new Int32Array(scene.length/18)
  for(let i=0;i<scene.length;i+=18){
- let u=floor(scene[i]/3),v=floor(scene[i+1]/3),key=u+v*256
- if(!tiles.has(key))tiles.set(key,{u:3*u+1.5,v:v*3+1.5,r:2.15,data:[]})
- let c=tiles.get(key)
- for(let k=0;k<18;k++)c.data.push(scene[i+k])
- for(let k=0;k<18;k+=6)c.r=max(c.r,hypot(scene[i+k]-c.u,scene[i+k+1]-c.v))
+  let u=floor(scene[i]/3),v=floor(scene[i+1]/3),key=u+v*256
+  let c=tiles.get(key)
+  if(!c){c={u:3*u+1.5,v:3*v+1.5,r2:4.6,minZ:1e5,maxZ:-1e5,count:0,id:tiles.size};tiles.set(key,c)}
+  ids[i/18]=c.id;c.count+=3
+  for(let k=i;k<i+18;k+=6){
+   let dx=scene[k]-c.u,dy=scene[k+1]-c.v,z=scene[k+2]
+   c.r2=max(c.r2,dx*dx+dy*dy);c.minZ=min(c.minZ,z);c.maxZ=max(c.maxZ,z)
+  }
  }
  cells=Array.from(tiles.values())
- let offset=0
+ let offset=0,sorted=new Float32Array(scene.length)
  for(let c of cells){
- scene.set(c.data,offset);let n=c.data.length
- c.first=offset/6;c.count=n/6;c.data=scene.subarray(offset,offset+n);offset+=n
+  c.first=offset/6;c.offset=offset;c.r=Math.sqrt(c.r2)
+  c.z=(c.maxZ+c.minZ)*.5;c.half=(c.maxZ-c.minZ)*.5
+  offset+=c.count*6
+ }
+ for(let i=0;i<scene.length;i+=18){
+  let c=cells[ids[i/18]]
+  for(let k=i;k<i+18;k++)sorted[c.offset++]=scene[k]
+ }
+ scene=sorted
+ for(let c of cells){
+ let n=c.count*6
+ c.data=scene.subarray(c.first*6,c.offset)
  if(!gpu&&(P.i>=3||P.layer===3)){
   const heat=new Float32Array(n/18)
   for(let t=0;t<n;t+=18)for(let [u,v,z] of sites.lamps){
@@ -631,32 +647,79 @@ function tileScene(){
 }
 function drawTiles(gl=null){
  if(mode==="outfit")return
+ let tanX=w/(2*focal),tanY=h/(2*focal),first=-1,end=0
  if(!gl){
   for(let c of cells)c.depth=(c.u-eye[0])**2+(c.v-eye[1])**2
   cells.sort((a,b)=>a.depth-b.depth)
  }
  for(let c of cells){
- let dx=c.u-eye[0],dy=c.v-eye[1],dist=dx*cos(a)+dy*sin(a)
- if(dist< -c.r||dist-c.r>26)continue
- if(abs(dx*right[0]+dy*right[1])>(max(dist,0)+c.r+4)*w/(2*focal)+c.r)continue
- if(gl)gl.drawArrays(gl.TRIANGLES,c.first,c.count);else drawSoftware(c.data)
- }}
+  let dx=c.u-eye[0],dy=c.v-eye[1],dz=c.z-eye[2]
+  // Conservative finite cylinder vs all four frustum planes, including steep pitch.
+  let far=dx*dir[0]+dy*dir[1]+dz*dir[2]+c.r+abs(dir[2])*c.half
+  if(far<.065||abs(dx*right[0]+dy*right[1])>far*tanX+c.r)continue
+  let vert=dx*up[0]+dy*up[1]+dz*up[2]
+  if(abs(vert)>tanY*far+c.half+c.r*abs(dir[2]))continue
+  if(!gl){drawSoftware(c.data);continue}
+  // Merge adjacent visible ranges to reduce driver traffic.
+  if(first<0)first=c.first
+  else if(end!==c.first){gl.drawArrays(gl.TRIANGLES,first,end-first);first=c.first}
+  end=c.first+c.count
+ }
+ if(first>=0)gl.drawArrays(gl.TRIANGLES,first,end-first)
+}
+let surfaceIDs,shades=new Float32Array(65536),faceCount=0
+// Finish a pixel once after depth testing. Material IDs keep overdraw cheap.
+function resolveLight(){
+ let img=image.data,isCity=P.i===2,fr=isCity?53:84,fg=isCity?67:124,fb=isCity?84:139
+ let ex=eye[0],ey=eye[1],ez=eye[2],rx=right[0]/focal,ry=right[1]/focal
+ let falloff=1/(h*h*.067),range=pref.shadowRange,flash=torch,high=pref.quality>=2
+ let actorX=x,actorY=y
+ for(let j=0;j<h;j++){
+  let sy=h*.5-j,dy=sy/focal,vx=dir[0]+dy*up[0],vy=dir[1]+dy*up[1],vz=dir[2]+dy*up[2]
+  for(let idx=j*w,end=idx+w,col=-w*.5;idx<end;idx++,col++){
+   let inv=zbuf[idx],p=idx<<2
+   if(!inv){img[p+3]=0;continue}
+   let f=surfaceIDs[idx],flags=shades[f+3],d=1/inv
+   let fog=min(.93,haze*d)
+   let X=ex+(vx+col*rx)*d,Y=ey+(vy+col*ry)*d,Z=ez+vz*d
+   let shade=0
+   if(!(flags&1)&&d<range){
+    let u=(X+Z*1.35+1)*32+.5|0,v=(Y+Z*.84+1)*32+.5|0
+    if((u>>>0)<1023&&(v>>>0)<1023){
+     let k=(v<<10)+u,r=Z*48+3
+     shade=high?((shadow[k]>r)+(shadow[k+1]>r)+(shadow[k+1024]>r)+(shadow[k+1025]>r))*.25:+(shadow[k]>r)
+     shade*=min(1,(range-d)*.5)
+    }
+   }
+   let pattern=grain[((((flags&2?Z:Y)*194|0)&255)<<8)+(((X+Y*.19)*91|0)&255)]-130
+   let gain=(1-fog)*(1+pattern*(flags&4?.00083:flags&8?.00255:.0013))*(1-shade*.49)
+   if(!(flags&1)&&Z<.008)gain*=1-.43*max(0,1-(X-actorX)*(X-actorX)*15.21-(Y-actorY)*(Y-actorY)*25)
+   if(flash)gain+=max(0,1.48-(col*col+sy*sy)*falloff-.11*d)
+   img[p]=shades[f]*gain*1.07+fog*fr;img[p+1]=shades[f+1]*gain+fog*fg
+   img[p+2]=shades[f+2]*gain*(1+shade*.38)+fog*fb;img[p+3]=255
+  }
+ }
+}
 function drawSoftware(data){
  let t=0
  // Project, clip near plane, then fill screen spans with reciprocal depth.
- function vertex(j){
- let dx=data[j]-eye[0],dy=data[j+1]-eye[1],dz=data[j+2]-eye[2]
- return [dx*right[0]+dy*right[1],dx*up[0]+dy*up[1]+dz*up[2],dx*dir[0]+dy*dir[1]+dz*dir[2]]
+ let ox=eye[0],oy=eye[1],oz=eye[2],sx=right[0],sy=right[1],ux=up[0],uy=up[1],uz=up[2],dx=dir[0],dy=dir[1],dz=dir[2]
+ function vertex(j,p){
+  let X=data[j]-ox,Y=data[j+1]-oy,Z=data[j+2]-oz
+  p[0]=X*sx+Y*sy;p[1]=X*ux+Y*uy+Z*uz;p[2]=X*dx+Y*dy+Z*dz
  }
  let heat=lamplight.get(data),img=image.data,rx=right[0]/focal,ry=right[1]/focal
+ let A=[.1,.1,.1],B=[.1,.1,.1],C=[.1,.1,.1],trio=[A,B,C]
+ let high=pref.quality>=2
  for(;t<data.length;t+=18){
- let A=vertex(t),B=vertex(t+6),C=vertex(t+12),near=.065
+ vertex(t,A);vertex(t+6,B);vertex(t+12,C)
+ const near=.065
  if(max(A[2],B[2],C[2])<near)continue
- let q=[A,B,C]
+ let q=trio
  if(min(A[2],B[2],C[2])<near){
  q=[];for(let [k,l] of [[A,B],[B,C],[C,A]]){if(k[2]>=near)q.push(k);if((k[2]<near)!=(l[2]<near))q.push(plus(k,sub(l,k),(near-k[2])/(l[2]-k[2])))}
  }
- for(let k of q){k[2]=1/k[2];k[0]=w*.5+focal*k[0]*k[2];k[1]=h*.5-focal*k[1]*k[2]}
+ for(let i=0;i<q.length;i++){let k=q[i];k[2]=1/k[2];k[0]=w*.5+focal*k[0]*k[2];k[1]=h*.5-focal*k[1]*k[2]}
  if(q.length===3&&
  (q[0][0]<0&&q[1][0]<0&&q[2][0]<0||q[0][0]>=w&&q[1][0]>=w&&q[2][0]>=w||
   q[0][1]<0&&q[1][1]<0&&q[2][1]<0||q[0][1]>=h&&q[1][1]>=h&&q[2][1]>=h))continue
@@ -669,7 +732,7 @@ function drawSoftware(data){
  if(heat)warm=heat[t/18];else for(let [u,v,z] of sites.lamps)warm+=.72/(.41+(fx-u)**2+(fy-v)**2+(fz-z)**2)
  }else if(!P.i&&!P.layer&&mode!="outfit")for(let lx of [13.6,15.4])warm+=.92/(.58+((fx-lx)**2+(fy-15.94)**2+(fz-1.09)**2)*2)
  let room=!P.i&&mode!='outfit'&&inside(fx,fy),lit=room?(S.fuse?.84:.47)*(panic>0?.8:1):light
- let textile=data===batch,woodTone=data[t+3]>data[t+5]*1.29&&data[t+3]>data[t+4]&&data[t+5]>8
+ let textile=data.buffer===stream.buffer,woodTone=data[t+3]>data[t+5]*1.29&&data[t+3]>data[t+4]&&data[t+5]>8
  if(room){
  let nearestY=fy>12?13.3:fy>8.85?10.7:7
  let lampX=fx>17?18.68:fx<12?9.64:14.5
@@ -679,15 +742,29 @@ function drawSoftware(data){
  }
  let wallFace=abs(data[t+2]-data[t+8])+abs(data[t+2]-data[t+14])>.05
  let red=data[t+3]*(lit+warm),green=data[t+4]*(lit+warm*.56),blue=data[t+5]*(lit+.12+warm*.18)
+ let material=faceCount
+ if(high){
+  if(material+4>shades.length){let more=new Float32Array(shades.length*2);more.set(shades);shades=more}
+  shades[material]=red;shades[material+1]=green;shades[material+2]=blue
+  shades[material+3]=+(room||mode==='outfit')+2*wallFace+4*textile+8*woodTone
+  faceCount+=4
+ }
  for(let i=2;i<q.length;i++){
  let a=q[0],b=q[i-1],c=q[i]
- if(a[1]>b[1])[a,b]=[b,a];if(b[1]>c[1])[b,c]=[c,b];if(a[1]>b[1])[a,b]=[b,a]
+ let tmp;if(a[1]>b[1]){tmp=a;a=b;b=tmp}if(b[1]>c[1]){tmp=b;b=c;c=tmp}if(a[1]>b[1]){tmp=a;a=b;b=tmp}
  let bot=min(h,Math.ceil(c[1]))
  for(let j=max(0,Math.ceil(a[1]));j<bot;j++){
  let m=j<b[1]?a:b,n=j<b[1]?b:c,f=(j-a[1])/(c[1]-a[1]),k=(j-m[1])/(n[1]-m[1])
  let l=a[0]+f*(c[0]-a[0]),r=m[0]+k*(n[0]-m[0]),u=a[2]+f*(c[2]-a[2]),v=m[2]+k*(n[2]-m[2])
  if(l>r){let tmp=l;l=r;r=tmp;tmp=u;u=v;v=tmp}
  let left=max(0,Math.ceil(l)),end=min(w,Math.ceil(r)),inc=(v-u)/(r-l||1),z=u+(left-l)*inc
+ if(high){
+  for(let idx=j*w+left,stop=j*w+end;idx<stop;idx++,z+=inc){
+   if(z<=zbuf[idx])continue
+   zbuf[idx]=z;surfaceIDs[idx]=material
+  }
+  continue
+ }
  let dy=(h*.5-j)/focal,vx=dir[0]+dy*up[0],vy=dir[1]+dy*up[1],vz=dir[2]+dy*up[2]
  if(pref.quality<2){
   // Low and medium software fallback shades the span once per material and omits shadow PCF.
@@ -696,7 +773,7 @@ function drawSoftware(data){
   for(let col=left;col<end;col++,z+=inc){
    let idx=row+col;if(z<=zbuf[idx])continue;zbuf[idx]=z
    let fog=min(.93,haze/z),gain=(1-fog)*(.95+(grain[(idx*17)&65535]-128)*.00145)
-   if(pref.quality===1&&!room){
+   if(pref.quality===1&&!room&&1/z<pref.shadowRange){
     let X=eye[0]+(vx+(col-w*.5)*rx)/z,Y=eye[1]+(vy+(col-w*.5)*ry)/z,Z=eye[2]+vz/z
     let sample=(((Y+Z*.84+1)*32+.5|0)<<10)+((X+Z*1.35+1)*32+.5|0)
     if(shadow[sample]>Z*48+3)gain*=.52
@@ -707,23 +784,15 @@ function drawSoftware(data){
   }
   continue
  }
- for(let col=left;col<end;col++,z+=inc){
- let idx=j*w+col;if(z<=zbuf[idx])continue;zbuf[idx]=z
- let fog=min(.93,haze/z),d=(col-w/2)**2+(j-h/2)**2
- let X=eye[0]+(vx+(col-w*.5)*rx)/z,Y=eye[1]+(vy+(col-w*.5)*ry)/z,Z=eye[2]+vz/z
- let u=((X+Z*1.35+1)*32+.5)|0,v=((Y+Z*.84+1)*32+.5)|0
- let iz=(v<<10)+u,ref=Z*48+3
- let shade=room||mode=='outfit'?0:((shadow[iz]>ref)+(shadow[iz+1]>ref)+(shadow[iz+1024]>ref)+(shadow[iz+1025]>ref))*.25
- let pattern=grain[((((wallFace?Z:Y)*194|0)&255)<<8)+(((X+Y*.19)*91|0)&255)]-130
- let gain=(1-fog)*(1+pattern*(textile?.00083:woodTone?.00255:.0013))*(1-shade*.49)
- if(!room&&Z<.008)gain*=1-.43*max(0,1-((X-x)*3.9)**2-((Y-y)*5)**2)
- if(torch)gain+=max(0,1.48-d/(h*h*.067)-.11/z)
- let p=idx*4
- img[p]=red*gain*1.07+fog*(P.i===2?53:84);img[p+1]=green*gain+fog*(P.i===2?67:124);img[p+2]=blue*gain*(1+shade*.38)+fog*(P.i===2?84:139);img[p+3]=255
  }
  }
  }
- }
+}
+let stream=new Float32Array(65536),locations={},attrs=[],capacity=0
+function movingVertices(){
+ if(batch.length>stream.length)stream=new Float32Array(2**Math.ceil(Math.log2(batch.length)))
+ stream.set(batch)
+ return stream.subarray(0,batch.length)
 }
 function setupGPU(){
  try{
@@ -798,13 +867,14 @@ function setupGPU(){
  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));gl.attachShader(prog,shader)
  }
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('link')
+ locations={};attrs=['pos','col'].map(n=>gl.getAttribLocation(prog,n));capacity=0;shadowTex=grainTex=null
  gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);stat=gl.createBuffer();dyn=gl.createBuffer();program=prog;gpu=gl
  }catch(e){console.warn(e)}
 }
 function drawGPU(moving,rebuild){
  let gl=gpu
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
- let loc=n=>gl.getUniformLocation(program,n)
+ let loc=n=>n in locations?locations[n]:(locations[n]=gl.getUniformLocation(program,n))
  for(let [k,v] of Object.entries({eye,dir,right,up}))gl.uniform3fv(loc(k),v)
  for(let [k,v] of Object.entries({ambient:light,haze,lamp:+torch,grove:+(P.i===1),town:+(P.i===2&&P.layer!==3),clock:T,house:(S.fuse?.91:.58)*(panic>0?.8:1)}))gl.uniform1f(loc(k),v)
  gl.uniform1f(loc('chapter'),P.i>=3||P.layer===3?1:0)
@@ -820,8 +890,11 @@ function drawGPU(moving,rebuild){
  gl.uniform2f(loc('scale'),2*focal/w,2*focal/h)
  for(let [v,b] of [[scene,stat],[moving,dyn]]){
  gl.bindBuffer(gl.ARRAY_BUFFER,b)
- if(rebuild||b==dyn)gl.bufferData(gl.ARRAY_BUFFER,v,b==dyn?gl.DYNAMIC_DRAW:gl.STATIC_DRAW)
- for(let [n,i] of [['pos',0],['col',12]]){let l=gl.getAttribLocation(program,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i)}
+ if(b===dyn){
+  if(v.byteLength>capacity){capacity=stream.byteLength;gl.bufferData(gl.ARRAY_BUFFER,capacity,gl.DYNAMIC_DRAW)}
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,v)
+ }else if(rebuild)gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW)
+ for(let i=0;i<2;i++){let l=attrs[i];gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i*12)}
  if(b===stat)drawTiles(gl);else gl.drawArrays(gl.TRIANGLES,0,v.length/6)
  }
 }
@@ -863,7 +936,7 @@ function draw(){
 
  let rebuild=false,studio=mode==="outfit"
  if(!canvas){canvas=document.createElement('canvas');setupGPU();if(!gpu){canvas=document.createElement('canvas');context=canvas.getContext('2d')}}
- if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=new Float32Array(w*h)}}
+ if(canvas.width!==W||canvas.height!==H||!w){canvas.width=w=W;canvas.height=h=H;if(!gpu){image=context.createImageData(w,h);zbuf=new Float32Array(w*h);surfaceIDs=new Uint32Array(w*h)}}
  if(layer!==maze){batch=[];seed=164;if(below)roomStone(box,rand);else if(town)urban.still();else if(forest)arch.grove();else if(far)arch.still();else terrainMesh();scene=new Float32Array(batch);bake();tileScene();layer=maze;rebuild=true}
  T=P.time;light=.28+.77*day();haze=(rain()?.039:.019)*(inside()?.65:1)
  if(below){light=.89;haze=.041}
@@ -907,9 +980,12 @@ function draw(){
  rect(ctx,grad,0,0,w,h);focal=h*.93
  }
  batch=[];if(below)roomRecord(box);else if(!studio)storyMeshes(box,T,quad);if(town)urban.moving(T);else if(forest){arch.forestMotion(T);if(panic>0)keeper()}else if(far)arch.moving(T);else if(!studio&&!below)props();if(!fp){portrait=true;explorer(x,y,studio?a+kit.yaw:a);portrait=false}
- if(gpu&&!gpu.isContextLost())drawGPU(new Float32Array(batch),rebuild)
- else if(context){image.data.fill(0);zbuf.fill(0);drawTiles();drawSoftware(batch);context.putImageData(image,0,0)}
- else {canvas=null;layer=null;gpu=null;return}
+ if(gpu&&!gpu.isContextLost())drawGPU(movingVertices(),rebuild)
+ else if(context){if(pref.quality<2)image.data.fill(0)
+  faceCount=0;zbuf.fill(0);drawTiles();drawSoftware(movingVertices())
+  if(pref.quality>=2)resolveLight()
+  context.putImageData(image,0,0)}
+ else {canvas=null;layer=null;gpu=null;w=0;return}
  ctx.drawImage(canvas,0,0)
  if(studio)return
  if(below){for(let [u,v,z] of sites.lamps)glowWorld(u,v,z-.08,.4,P.i===2?'#78ceea6a':'#ffc27374')}
@@ -962,5 +1038,5 @@ function asset(){
  let before=batch;batch=[];explorer(0,0,pi/2,true)
  let raw=batch;batch=before;return raw
 }
-return {draw,asset,mode:()=>gpu?'webgl':'software'}
+return {draw,asset,diagnostics:()=>({error:gpu?gpu.getError():0,vertices:scene.length/6,dynamic:batch.length/6}),mode:()=>gpu?'webgl':'software'}
 })()

@@ -431,7 +431,7 @@ try{
   let old=g.slice();lapse(.18);render()
   ok(!wall(...g)&&hypot(g[0]-old[0],g[1]-old[1])>0,'live enemy navigation '+i)
  }
- for(let k of [0,1,2]){
+ for(let k of [0,1,2,3]){
   pref.quality=k;layout();replay(3);click('Land');render()
   let times=[]
   for(let i=0;i<9;i++){

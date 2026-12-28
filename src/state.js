@@ -7,6 +7,9 @@ const pref=db.prefs
 // The 0.11 reverse-drag flags described scenery movement, not look direction.
 if(pref.mouseSpeed===undefined)pref.mouseSpeed=5
 pref.invertX=pref.invertX===true;pref.invertY=pref.invertY===true
+if(!Number.isInteger(pref.quality)||pref.quality<0||pref.quality>3)pref.quality=1
+if(![24,30,60].includes(pref.fps))pref.fps=30
+for(let [k,v] of Object.entries({adaptive:true,stats:false,shadowRange:18,foliage:true,wet:true,shafts:true}))if(pref[k]===undefined)pref[k]=v
 if(!pref.camera)pref.camera=208
 if(pref.follow===undefined)pref.follow=true
 let P,x,y,a,pitch=0,g,active=false,mode='launch',air=0,stun=0,cool=0,pace=0,walk=0,side=0,forward=0,blink=0,low=false,grace=0,torch=false,noise=0,toast='',ttl=0,stamp=0,fade=0,gesture=0,actionName='',storm=0,panic=0,rescue=null,busy=false

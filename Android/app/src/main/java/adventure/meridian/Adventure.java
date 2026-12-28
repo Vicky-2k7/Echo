@@ -10,6 +10,9 @@ public final class Adventure extends Activity {
     private static final String HOME = "https://offline.invalid/Undertow.html";
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
         game = new WebView(this);
         WebSettings opts = game.getSettings();
         opts.setJavaScriptEnabled(true);

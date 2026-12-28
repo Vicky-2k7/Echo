@@ -1,10 +1,11 @@
 let W,H,depth,ground,gb,buf,px,horizon,sky=0,bob=0
 function resize(){
- let rw=min([480,720,980][pref.quality],Math.round(innerWidth*(devicePixelRatio||1))),rh=max(1,Math.round(rw*innerHeight/innerWidth))
+ let rw=pacing.width(),rh=max(1,Math.round(rw*innerHeight/innerWidth))
  if(W===rw&&H===rh)return
  W=$('c').width=rw;H=$('c').height=rh;depth=new Float32Array(W)
  ground=art(W>>1,max(1,H>>1),()=>{});gb=ground.getContext('2d');buf=gb.createImageData(ground.width,ground.height);px=buf.data
- $('paper').width=1080;$('paper').height=max(1,Math.round(1080*H/W))
+ let ph=max(1,Math.round(1080*innerHeight/max(innerWidth,1)))
+ if($('paper').height!==ph||$('paper').width!==1080){$('paper').width=1080;$('paper').height=ph}
 }
 function vista(b,w,h,t,level=.56,dusk=.76){
  let z=h*level,sky=b.createLinearGradient(0,0,0,max(1,z))
