@@ -28,9 +28,11 @@ jobs:
         with:
           gradle-version: '8.9'
           cache-disabled: true
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
       - name: Compile offline WebView
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
           gradle --no-daemon --console=plain -p Android :app:assembleDebug
       - name: Check signature and contents
         run: |
