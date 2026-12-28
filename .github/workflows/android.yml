@@ -1,0 +1,46 @@
+name: Echo Android playtest
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Android/**'
+      - '.github/workflows/android.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify standalone assets
+        run: |
+          python3 build.py --test
+          git diff --exit-code -- Undertow.html Verify.html Android/app/src/main/assets/Undertow.html
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Compile offline WebView
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          gradle --no-daemon --console=plain -p Android :app:assembleDebug
+      - name: Check signature and contents
+        run: |
+          cp Android/app/build/outputs/apk/debug/app-debug.apk Echo-playtest.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Echo-playtest.apk
+          unzip -p Echo-playtest.apk assets/Undertow.html | cmp - Undertow.html
+          sha256sum Echo-playtest.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Echo-Android
+          path: Echo-playtest.apk
+          if-no-files-found: error
+          retention-days: 14
