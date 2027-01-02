@@ -1,5 +1,19 @@
 # ECHO · Android 0.18 preview 15
 
+[Android preview releases](https://github.com/Vicky-2k7/Echo/releases)
+
+## A reproducible playtest
+
+```mermaid
+flowchart TD
+  A["Touch controls"] --> B["Godot scene"] --> C["Practice or campaign"] --> D["Save boundary"]
+```
+
+For a reproducible smoke check use the 0.18 preview 15 build listed below. Open Island practice, enter Forgotten Island, adjust camera sensitivity, then cycle to the next island. Return to the campaign and check that practice did not advance it.
+
+The bundled preview can be explored without hosting rescue services. Multiplayer rescue needs a separate trusted HTTPS server. The Android emulator frames below document specific builds only.
+
+
 [Get Echo-native.apk](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/Echo-native.apk) · [SHA-256](https://github.com/Vicky-2k7/Echo/releases/download/v0.18-preview.15/SHA256SUMS) · [Build evidence](https://github.com/Vicky-2k7/Echo/actions/runs/52325532594) · [Acceptance gaps](docs/Native-audit.md)
 
 Install **Echo 0.18** alongside 0.17 on Android 8 or later, arm64-v8a or x86_64. This debug-signed playtest uses its own app ID and starts with a fresh save. Keep the earlier app installed to keep its progress. This build targets Android first.
